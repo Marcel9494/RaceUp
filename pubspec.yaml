@@ -30,6 +30,18 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State-Management
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.5
+
+  # Übersetzungen
+  intl: ^0.20.2
+
+  # Lokale Einstellungen auf dem Gerät
+  shared_preferences: ^2.5.5
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -51,6 +63,9 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # Erzeugt die Übersetzungen aus lib/l10n/*.arb (siehe l10n.yaml).
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

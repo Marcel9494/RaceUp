@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../blocs/onboarding/onboarding_bloc.dart';
+import '../../../../blocs/onboarding/onboarding_event.dart';
+import '../../../../blocs/onboarding/onboarding_state.dart';
+import '../../../../core/consts/animation_consts.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../widgets/animations/club_animation.dart';
+import '../widgets/animations/league_table_animation.dart';
+import '../widgets/animations/run_route_animation.dart';
+import '../widgets/animations/world_map_animation.dart';
+import '../widgets/onboarding_page_indicator.dart';
+import '../widgets/onboarding_slide.dart';
+
+/// Erklärt beim ersten Start in vier kurzen Seiten das Spielprinzip der App.
+class OnboardingPage extends StatefulWidget {
+  const OnboardingPage({super.key});
+
+  @override
+  State<OnboardingPage> createState() => _OnboardingPageState();
+}
+
+class _OnboardingPageState extends State<OnboardingPage> {
+  final PageController _pageController = PageController();
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _goToPage(int page) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(page);
+      return;
+    }
+    _pageController.animateToPage(
+      page,
+      duration: pageTransitionDuration,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _completeOnboarding() {
+    context.read<OnboardingBloc>().add(const CompleteOnboarding());
+  }
+
+  List<Widget> _buildSlides(AppLocalizations l10n, int currentPage) {
+    return [
+      OnboardingSlide(
+        title: l10n.onboarding_run_title,
+        description: l10n.onboarding_run_description,
+        illustration: RunRouteAnimation(isActive: currentPage == 0),
+      ),
+      OnboardingSlide(
+        title: l10n.onboarding_league_title,
+        description: l10n.onboarding_league_description,
+        illustration: LeagueTableAnimation(isActive: currentPage == 1),
+      ),
+      OnboardingSlide(
+        title: l10n.onboarding_club_title,
+        description: l10n.onboarding_club_description,
+        illustration: ClubAnimation(isActive: currentPage == 2),
+      ),
+      OnboardingSlide(
+        title: l10n.onboarding_map_title,
+        description: l10n.onboarding_map_description,
+        illustration: WorldMapAnimation(isActive: currentPage == 3),
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return BlocBuilder<OnboardingBloc, OnboardingState>(
+      builder: (context, state) {
+        final currentPage = state is OnboardingLoaded ? state.currentPage : 0;
+        final slides = _buildSlides(l10n, currentPage);
+        final isLastPage = currentPage == slides.length - 1;
+
+        return PopScope(
+          // Die Zurück-Taste führt zuerst zur vorherigen Onboarding-Seite.
+          canPop: currentPage == 0,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) {
+              _goToPage(currentPage - 1);
+            }
+          },
+          child: Scaffold(
+            body: SafeArea(
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4.0, right: 12.0),
+                      // Bleibt auf der letzten Seite unsichtbar im Layout,
+                      // damit der Inhalt nicht springt.
+                      child: Visibility(
+                        visible: !isLastPage,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: TextButton(
+                          onPressed: _completeOnboarding,
+                          child: Text(l10n.onboarding_skip),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: PageView(
+                      controller: _pageController,
+                      onPageChanged: (page) => context
+                          .read<OnboardingBloc>()
+                          .add(ChangeOnboardingPage(page: page)),
+                      children: slides,
+                    ),
+                  ),
+                  const SizedBox(height: 16.0),
+                  OnboardingPageIndicator(
+                    currentPage: currentPage,
+                    pageCount: slides.length,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 16.0),
+                    child: FilledButton(
+                      onPressed: isLastPage
+                          ? _completeOnboarding
+                          : () => _goToPage(currentPage + 1),
+                      child: Text(
+                        isLastPage ? l10n.onboarding_start : l10n.onboarding_next,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
