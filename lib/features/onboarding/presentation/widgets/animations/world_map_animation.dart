@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';
 import 'world_land_points.dart';
@@ -18,7 +19,7 @@ class WorldMapAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
 
     return OnboardingAnimationLoop(
       isActive: isActive,
@@ -44,12 +45,12 @@ class WorldMapAnimation extends StatelessWidget {
                 children: [
                   _LegendEntry(
                     color: AppColors.accent,
-                    text: l10n.onboarding_map_runs,
+                    text: t.translate('onboarding_map_runs'),
                   ),
                   const SizedBox(width: 20.0),
                   _LegendEntry(
                     color: AppColors.club,
-                    text: l10n.onboarding_map_clubs,
+                    text: t.translate('onboarding_map_clubs'),
                   ),
                 ],
               ),
@@ -62,8 +63,17 @@ class WorldMapAnimation extends StatelessWidget {
               child: Opacity(
                 opacity: cardProgress,
                 child: _RunCard(
-                  name: l10n.onboarding_map_run_name,
-                  distance: l10n.onboarding_run_distance(_runDistance),
+                  name: t.translate('onboarding_map_run_name'),
+                  distance: t
+                      .translate('onboarding_run_distance')
+                      .replaceAll(
+                        '{distance}',
+                        formatDistance(
+                          _runDistance,
+                          t.locale,
+                          decimalDigits: 1,
+                        ),
+                      ),
                   routeProgress: const Interval(
                     0.7,
                     0.88,

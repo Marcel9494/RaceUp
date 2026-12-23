@@ -11,7 +11,7 @@ class OnboardingErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -22,7 +22,7 @@ class OnboardingErrorView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.onboarding_load_error,
+                  t.translate('onboarding_load_error'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16.0, height: 1.5),
                 ),
@@ -30,7 +30,7 @@ class OnboardingErrorView extends StatelessWidget {
                 FilledButton(
                   onPressed: () =>
                       context.read<OnboardingBloc>().add(const LoadOnboarding()),
-                  child: Text(l10n.onboarding_retry),
+                  child: Text(t.translate('onboarding_retry')),
                 ),
               ],
             ),

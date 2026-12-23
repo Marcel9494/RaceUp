@@ -9,7 +9,7 @@ class RegisterPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -20,7 +20,7 @@ class RegisterPage extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.auth_register_title,
+                  t.translate('auth_register_title'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 28.0,
@@ -29,7 +29,7 @@ class RegisterPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12.0),
                 Text(
-                  l10n.auth_register_coming_soon,
+                  t.translate('auth_register_coming_soon'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 16.0,

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';
 
@@ -32,7 +33,7 @@ class RunRouteAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
 
     return OnboardingAnimationLoop(
       isActive: isActive,
@@ -69,14 +70,23 @@ class RunRouteAnimation extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.onboarding_run_season_label,
+                    t.translate('onboarding_run_season_label'),
                     style: const TextStyle(
                       fontSize: 14.0,
                       color: AppColors.mutedText,
                     ),
                   ),
                   Text(
-                    l10n.onboarding_run_distance(_totalDistance * runProgress),
+                    t
+                        .translate('onboarding_run_distance')
+                        .replaceAll(
+                          '{distance}',
+                          formatDistance(
+                            _totalDistance * runProgress,
+                            t.locale,
+                            decimalDigits: 1,
+                          ),
+                        ),
                     style: const TextStyle(
                       fontSize: 34.0,
                       height: 1.2,
@@ -98,7 +108,9 @@ class RunRouteAnimation extends StatelessWidget {
               child: Transform.scale(
                 scale: chipScale,
                 child: _PlacesGainedChip(
-                  text: l10n.onboarding_run_places_gained(_placesGained),
+                  text: t
+                      .translate('onboarding_run_places_gained')
+                      .replaceAll('{places}', '$_placesGained'),
                 ),
               ),
             ),

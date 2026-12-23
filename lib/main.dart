@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'blocs/onboarding/onboarding_bloc.dart';
 import 'blocs/onboarding/onboarding_event.dart';
@@ -29,10 +30,16 @@ class RaceUpApp extends StatelessWidget {
         onboardingRepository: context.read<OnboardingRepository>(),
       )..add(const LoadOnboarding()),
       child: MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context)!.app_name,
+        onGenerateTitle: (context) =>
+            AppLocalizations.of(context).translate('app_name'),
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: const OnboardingGatePage(),
       ),

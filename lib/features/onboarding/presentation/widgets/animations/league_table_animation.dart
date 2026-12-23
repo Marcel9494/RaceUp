@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';
 
@@ -66,7 +67,7 @@ class LeagueTableAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
 
     return OnboardingAnimationLoop(
       isActive: isActive,
@@ -106,7 +107,7 @@ class LeagueTableAnimation extends StatelessWidget {
               top: _rowTop(_lastPromotionRow.toDouble()) + _rowHeight,
               height: _promotionLineHeight + _rowSpacing,
               child: _PromotionLine(
-                text: l10n.onboarding_league_promotion_zone,
+                text: t.translate('onboarding_league_promotion_zone'),
               ),
             ),
             for (var row = 0; row < _opponents.length; row++)
@@ -118,9 +119,12 @@ class LeagueTableAnimation extends StatelessWidget {
                 height: _rowHeight,
                 child: _OpponentRow(
                   nameWidth: _opponents[row].nameWidth,
-                  distance: l10n.onboarding_league_distance(
-                    _opponents[row].distance,
-                  ),
+                  distance: t
+                      .translate('onboarding_league_distance')
+                      .replaceAll(
+                        '{distance}',
+                        formatDistance(_opponents[row].distance, t.locale),
+                      ),
                 ),
               ),
             Positioned(
@@ -129,10 +133,13 @@ class LeagueTableAnimation extends StatelessWidget {
               top: _rowTop(user.row) - 2.0,
               height: _rowHeight + 4.0,
               child: _UserRow(
-                name: l10n.onboarding_league_you,
-                distance: l10n.onboarding_league_distance(
-                  user.distance.round(),
-                ),
+                name: t.translate('onboarding_league_you'),
+                distance: t
+                    .translate('onboarding_league_distance')
+                    .replaceAll(
+                      '{distance}',
+                      formatDistance(user.distance, t.locale),
+                    ),
                 promotionScale: promotionScale,
               ),
             ),

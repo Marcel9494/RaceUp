@@ -23,7 +23,9 @@ class OnboardingGatePage extends StatelessWidget {
       listener: (context, state) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.onboarding_save_error),
+            content: Text(
+              AppLocalizations.of(context).translate('onboarding_save_error'),
+            ),
           ),
         );
       },

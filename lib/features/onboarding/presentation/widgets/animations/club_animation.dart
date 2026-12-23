@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';
 
@@ -37,7 +38,7 @@ class ClubAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
 
     return OnboardingAnimationLoop(
       isActive: isActive,
@@ -67,9 +68,12 @@ class ClubAnimation extends StatelessWidget {
                     color: AppColors.club,
                   ),
                   Text(
-                    l10n.onboarding_club_distance(
-                      (_totalDistance * collected).round(),
-                    ),
+                    t
+                        .translate('onboarding_club_distance')
+                        .replaceAll(
+                          '{distance}',
+                          formatDistance(_totalDistance * collected, t.locale),
+                        ),
                     style: const TextStyle(
                       fontSize: 17.0,
                       fontWeight: FontWeight.w800,

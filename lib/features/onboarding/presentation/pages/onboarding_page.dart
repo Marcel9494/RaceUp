@@ -46,26 +46,26 @@ class _OnboardingPageState extends State<OnboardingPage> {
     context.read<OnboardingBloc>().add(const CompleteOnboarding());
   }
 
-  List<Widget> _buildSlides(AppLocalizations l10n, int currentPage) {
+  List<Widget> _buildSlides(AppLocalizations t, int currentPage) {
     return [
       OnboardingSlide(
-        title: l10n.onboarding_run_title,
-        description: l10n.onboarding_run_description,
+        title: t.translate('onboarding_run_title'),
+        description: t.translate('onboarding_run_description'),
         illustration: RunRouteAnimation(isActive: currentPage == 0),
       ),
       OnboardingSlide(
-        title: l10n.onboarding_league_title,
-        description: l10n.onboarding_league_description,
+        title: t.translate('onboarding_league_title'),
+        description: t.translate('onboarding_league_description'),
         illustration: LeagueTableAnimation(isActive: currentPage == 1),
       ),
       OnboardingSlide(
-        title: l10n.onboarding_club_title,
-        description: l10n.onboarding_club_description,
+        title: t.translate('onboarding_club_title'),
+        description: t.translate('onboarding_club_description'),
         illustration: ClubAnimation(isActive: currentPage == 2),
       ),
       OnboardingSlide(
-        title: l10n.onboarding_map_title,
-        description: l10n.onboarding_map_description,
+        title: t.translate('onboarding_map_title'),
+        description: t.translate('onboarding_map_description'),
         illustration: WorldMapAnimation(isActive: currentPage == 3),
       ),
     ];
@@ -73,12 +73,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
 
     return BlocBuilder<OnboardingBloc, OnboardingState>(
       builder: (context, state) {
         final currentPage = state is OnboardingLoaded ? state.currentPage : 0;
-        final slides = _buildSlides(l10n, currentPage);
+        final slides = _buildSlides(t, currentPage);
         final isLastPage = currentPage == slides.length - 1;
 
         return PopScope(
@@ -106,7 +106,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         maintainState: true,
                         child: TextButton(
                           onPressed: _completeOnboarding,
-                          child: Text(l10n.onboarding_skip),
+                          child: Text(t.translate('onboarding_skip')),
                         ),
                       ),
                     ),
@@ -132,7 +132,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           ? _completeOnboarding
                           : () => _goToPage(currentPage + 1),
                       child: Text(
-                        isLastPage ? l10n.onboarding_start : l10n.onboarding_next,
+                        t.translate(
+                          isLastPage ? 'onboarding_start' : 'onboarding_next',
+                        ),
                       ),
                     ),
                   ),

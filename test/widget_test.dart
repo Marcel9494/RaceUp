@@ -9,7 +9,7 @@ import 'package:race_up/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  final l10n = lookupAppLocalizations(const Locale('de'));
+  final t = AppLocalizations(const Locale('de'));
 
   /// Die Onboarding-Animationen laufen in Dauerschleife, daher würde
   /// `pumpAndSettle` nie fertig werden.
@@ -43,19 +43,19 @@ void main() {
 
   testWidgets('führt durch alle Seiten bis zur Registrierung', (tester) async {
     await pumpApp(tester);
-    expect(find.text(l10n.onboarding_run_title), findsOneWidget);
+    expect(find.text(t.translate('onboarding_run_title')), findsOneWidget);
 
     for (final title in [
-      l10n.onboarding_league_title,
-      l10n.onboarding_club_title,
-      l10n.onboarding_map_title,
+      t.translate('onboarding_league_title'),
+      t.translate('onboarding_club_title'),
+      t.translate('onboarding_map_title'),
     ]) {
-      await tester.tap(find.text(l10n.onboarding_next));
+      await tester.tap(find.text(t.translate('onboarding_next')));
       await pumpTransition(tester);
       expect(find.text(title), findsOneWidget);
     }
 
-    await tester.tap(find.text(l10n.onboarding_start));
+    await tester.tap(find.text(t.translate('onboarding_start')));
     await pumpTransition(tester);
 
     expect(find.byType(RegisterPage), findsOneWidget);
@@ -66,7 +66,7 @@ void main() {
   testWidgets('kann übersprungen werden', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text(l10n.onboarding_skip));
+    await tester.tap(find.text(t.translate('onboarding_skip')));
     await pumpTransition(tester);
 
     expect(find.byType(RegisterPage), findsOneWidget);

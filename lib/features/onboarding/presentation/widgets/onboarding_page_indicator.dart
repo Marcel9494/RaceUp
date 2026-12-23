@@ -17,10 +17,13 @@ class OnboardingPageIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+
     return Semantics(
-      label: AppLocalizations.of(
-        context,
-      )!.onboarding_page_indicator(currentPage + 1, pageCount),
+      label: t
+          .translate('onboarding_page_indicator')
+          .replaceAll('{current}', '${currentPage + 1}')
+          .replaceAll('{total}', '$pageCount'),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

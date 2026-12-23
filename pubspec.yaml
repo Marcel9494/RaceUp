@@ -37,7 +37,7 @@ dependencies:
   flutter_bloc: ^9.1.1
   equatable: ^2.0.5
 
-  # Übersetzungen
+  # Zahlenformate je Sprache
   intl: ^0.20.2
 
   # Lokale Einstellungen auf dem Gerät
@@ -63,9 +63,6 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
-  # Erzeugt die Übersetzungen aus lib/l10n/*.arb (siehe l10n.yaml).
-  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
