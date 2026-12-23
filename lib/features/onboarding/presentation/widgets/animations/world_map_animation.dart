@@ -49,7 +49,7 @@ class WorldMapAnimation extends StatelessWidget {
                   ),
                   const SizedBox(width: 20.0),
                   _LegendEntry(
-                    color: AppColors.club,
+                    color: AppColors.text,
                     text: t.translate('onboarding_map_clubs'),
                   ),
                 ],
@@ -259,7 +259,7 @@ class _GlobePainter extends CustomPainter {
         ..shader = const RadialGradient(
           center: Alignment(-0.35, -0.45),
           radius: 0.95,
-          colors: [Color(0xFF22325A), AppColors.surface],
+          colors: [Color(0xFF1C4043), AppColors.surface],
         ).createShader(globe),
     );
 
@@ -289,7 +289,7 @@ class _GlobePainter extends CustomPainter {
     if (progress <= pin.appearsAt || point.depth <= 0.05) {
       return;
     }
-    final color = pin.isClub ? AppColors.club : AppColors.accent;
+    final color = pin.isClub ? AppColors.text : AppColors.accent;
     final ripple = Interval(
       pin.appearsAt,
       pin.appearsAt + 0.14,

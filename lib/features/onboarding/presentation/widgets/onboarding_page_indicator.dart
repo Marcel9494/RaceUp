@@ -4,8 +4,14 @@ import '../../../../core/consts/animation_consts.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Punkte unter den Onboarding-Seiten, der aktuelle ist breiter und farbig.
+/// Fortschrittsbalken der Onboarding-Seiten.
+///
+/// Zeigt pro Seite einen schmalen Balken, der sich beim Erreichen der Seite
+/// in der Signalfarbe füllt.
 class OnboardingPageIndicator extends StatelessWidget {
+  static const double _barHeight = 5.0;
+  static const double _barSpacing = 6.0;
+
   final int currentPage;
   final int pageCount;
 
@@ -25,22 +31,30 @@ class OnboardingPageIndicator extends StatelessWidget {
           .replaceAll('{current}', '${currentPage + 1}')
           .replaceAll('{total}', '$pageCount'),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          for (var page = 0; page < pageCount; page++)
-            AnimatedContainer(
-              duration: stateChangeDuration,
-              margin: const EdgeInsets.symmetric(horizontal: 4.0),
-              width: page == currentPage ? 24.0 : 8.0,
-              height: 8.0,
-              decoration: BoxDecoration(
-                color: page == currentPage
-                    ? AppColors.accent
-                    : AppColors.outline,
-                borderRadius: BorderRadius.circular(4.0),
-              ),
-            ),
+          for (var page = 0; page < pageCount; page++) ...[
+            if (page > 0) const SizedBox(width: _barSpacing),
+            Expanded(child: _buildBar(isReached: page <= currentPage)),
+          ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildBar({required bool isReached}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_barHeight / 2.0),
+      child: Container(
+        height: _barHeight,
+        color: AppColors.outline,
+        child: AnimatedFractionallySizedBox(
+          duration: pageTransitionDuration,
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.centerLeft,
+          widthFactor: isReached ? 1.0 : 0.0,
+          heightFactor: 1.0,
+          child: const ColoredBox(color: AppColors.accent),
+        ),
       ),
     );
   }

@@ -5,6 +5,8 @@ import '../../../../blocs/onboarding/onboarding_bloc.dart';
 import '../../../../blocs/onboarding/onboarding_event.dart';
 import '../../../../blocs/onboarding/onboarding_state.dart';
 import '../../../../core/consts/animation_consts.dart';
+import '../../../../core/styles/app_colors.dart';
+import '../../../../core/widgets/accent_glow_background.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/animations/club_animation.dart';
 import '../widgets/animations/league_table_animation.dart';
@@ -90,60 +92,110 @@ class _OnboardingPageState extends State<OnboardingPage> {
             }
           },
           child: Scaffold(
-            body: SafeArea(
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 4.0, right: 12.0),
-                      // Bleibt auf der letzten Seite unsichtbar im Layout,
-                      // damit der Inhalt nicht springt.
-                      child: Visibility(
-                        visible: !isLastPage,
-                        maintainSize: true,
-                        maintainAnimation: true,
-                        maintainState: true,
-                        child: TextButton(
-                          onPressed: _completeOnboarding,
-                          child: Text(t.translate('onboarding_skip')),
+            body: Stack(
+              children: [
+                const AccentGlowBackground(),
+                SafeArea(
+                  child: Column(
+                    children: [
+                      _buildTopBar(
+                        t,
+                        currentPage: currentPage,
+                        pageCount: slides.length,
+                        isLastPage: isLastPage,
+                      ),
+                      Expanded(
+                        child: PageView(
+                          controller: _pageController,
+                          onPageChanged: (page) => context
+                              .read<OnboardingBloc>()
+                              .add(ChangeOnboardingPage(page: page)),
+                          children: slides,
                         ),
                       ),
-                    ),
-                  ),
-                  Expanded(
-                    child: PageView(
-                      controller: _pageController,
-                      onPageChanged: (page) => context
-                          .read<OnboardingBloc>()
-                          .add(ChangeOnboardingPage(page: page)),
-                      children: slides,
-                    ),
-                  ),
-                  const SizedBox(height: 16.0),
-                  OnboardingPageIndicator(
-                    currentPage: currentPage,
-                    pageCount: slides.length,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 16.0),
-                    child: FilledButton(
-                      onPressed: isLastPage
-                          ? _completeOnboarding
-                          : () => _goToPage(currentPage + 1),
-                      child: Text(
-                        t.translate(
-                          isLastPage ? 'onboarding_start' : 'onboarding_next',
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          24.0,
+                          16.0,
+                          24.0,
+                          16.0,
+                        ),
+                        child: _buildPrimaryButton(
+                          t,
+                          currentPage: currentPage,
+                          isLastPage: isLastPage,
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
       },
+    );
+  }
+
+  /// Fortschrittsbalken und daneben die Möglichkeit zum Überspringen.
+  Widget _buildTopBar(
+    AppLocalizations t, {
+    required int currentPage,
+    required int pageCount,
+    required bool isLastPage,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24.0, 8.0, 12.0, 0.0),
+      child: Row(
+        children: [
+          Expanded(
+            child: OnboardingPageIndicator(
+              currentPage: currentPage,
+              pageCount: pageCount,
+            ),
+          ),
+          const SizedBox(width: 8.0),
+          // Bleibt auf der letzten Seite unsichtbar im Layout, damit die
+          // Fortschrittsbalken nicht springen.
+          Visibility(
+            visible: !isLastPage,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: TextButton(
+              onPressed: _completeOnboarding,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.mutedText,
+              ),
+              child: Text(t.translate('onboarding_skip')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPrimaryButton(
+    AppLocalizations t, {
+    required int currentPage,
+    required bool isLastPage,
+  }) {
+    return FilledButton(
+      onPressed: isLastPage
+          ? _completeOnboarding
+          : () => _goToPage(currentPage + 1),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              t.translate(isLastPage ? 'onboarding_start' : 'onboarding_next'),
+            ),
+          ),
+          const SizedBox(width: 8.0),
+          const Icon(Icons.arrow_forward_rounded, size: 18.0),
+        ],
+      ),
     );
   }
 }

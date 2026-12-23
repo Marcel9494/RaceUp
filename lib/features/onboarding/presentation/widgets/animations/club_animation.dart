@@ -65,7 +65,7 @@ class ClubAnimation extends StatelessWidget {
                   const Icon(
                     Icons.groups_rounded,
                     size: 38.0,
-                    color: AppColors.club,
+                    color: AppColors.accent,
                   ),
                   Text(
                     t
@@ -166,7 +166,7 @@ class _ClubPainter extends CustomPainter {
         -math.pi / 2.0,
         2.0 * math.pi * collected,
         false,
-        ringPaint..color = AppColors.club,
+        ringPaint..color = AppColors.accent,
       );
     }
   }
@@ -200,7 +200,7 @@ class _ClubPainter extends CustomPainter {
       Offset.lerp(start, end, Curves.easeIn.transform(pulseProgress))!,
       4.5,
       Paint()
-        ..color = (member == 0 ? AppColors.accent : AppColors.club).withValues(
+        ..color = (member == 0 ? AppColors.accent : AppColors.text).withValues(
           alpha: math.sin(math.pi * pulseProgress).clamp(0.0, 1.0),
         ),
     );
