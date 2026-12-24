@@ -9,6 +9,7 @@ enum AuthAction {
   register,
   confirmationEmail,
   googleSignIn,
+  guestSignIn,
   passwordReset,
   passwordUpdate,
   signOut,

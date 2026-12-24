@@ -4,6 +4,7 @@ const Map<String, String> en = {
   'auth_register_subtitle': 'Join the run and move up in your league.',
   'auth_register_button': 'Sign up',
   'auth_register_with_google': 'Sign up with Google',
+  'auth_continue_as_guest': 'Continue as guest',
   'auth_already_registered_question': 'Already have an account?',
   'auth_go_to_login': 'Log in now',
   'auth_login_title': 'Welcome back',

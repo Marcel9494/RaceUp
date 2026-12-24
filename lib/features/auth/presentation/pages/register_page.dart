@@ -54,8 +54,20 @@ class _RegisterPageState extends State<RegisterPage> {
         firstName: _firstNameController.text,
         email: _emailController.text,
         password: _passwordController.text,
-        countryCode: View.of(context).platformDispatcher.locale.countryCode,
+        countryCode: _deviceCountryCode(),
       ),
+    );
+  }
+
+  /// Land aus den Geräteeinstellungen, z. B. `DE`.
+  String? _deviceCountryCode() {
+    return View.of(context).platformDispatcher.locale.countryCode;
+  }
+
+  void _continueAsGuest() {
+    FocusScope.of(context).unfocus();
+    context.read<AuthBloc>().add(
+      AuthGuestSignInRequested(countryCode: _deviceCountryCode()),
     );
   }
 
@@ -164,6 +176,14 @@ class _RegisterPageState extends State<RegisterPage> {
                       const SizedBox(height: 12.0),
                       GoogleSignInButton(
                         text: t.translate('auth_register_with_google'),
+                      ),
+                      const SizedBox(height: 10.0),
+                      AuthButton(
+                        text: t.translate('auth_continue_as_guest'),
+                        isPrimary: false,
+                        isLoading:
+                            state == const AuthLoading(AuthAction.guestSignIn),
+                        onPressed: _continueAsGuest,
                       ),
                     ],
                   ),

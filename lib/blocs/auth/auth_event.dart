@@ -50,6 +50,17 @@ final class AuthGoogleSignInRequested extends AuthEvent {
   const AuthGoogleSignInRequested();
 }
 
+/// Nutzt die App als Gast, ohne sich zu registrieren.
+final class AuthGuestSignInRequested extends AuthEvent {
+  /// Land aus den Geräteeinstellungen, falls bekannt.
+  final String? countryCode;
+
+  const AuthGuestSignInRequested({this.countryCode});
+
+  @override
+  List<Object?> get props => [countryCode];
+}
+
 /// Fordert die E-Mail zum Zurücksetzen des Passworts an.
 final class AuthPasswordResetRequested extends AuthEvent {
   final String email;

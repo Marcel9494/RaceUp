@@ -71,6 +71,13 @@ void main() {
     ]);
   });
 
+  test('meldet einen Gast an', () async {
+    await expectStates(const AuthGuestSignInRequested(), const [
+      AuthLoading(AuthAction.guestSignIn),
+      AuthSuccess(AuthAction.guestSignIn),
+    ]);
+  });
+
   test('fordert einen Link zum Zurücksetzen des Passworts an', () async {
     await expectStates(
       const AuthPasswordResetRequested(email: 'lena@example.com'),

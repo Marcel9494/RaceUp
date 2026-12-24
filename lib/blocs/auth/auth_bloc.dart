@@ -37,6 +37,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         authRepository.signInWithGoogle,
       ),
     );
+    on<AuthGuestSignInRequested>(
+      (event, emit) => _perform(
+        AuthAction.guestSignIn,
+        emit,
+        () =>
+            authRepository.signInAnonymously(countryCode: event.countryCode),
+      ),
+    );
     on<AuthPasswordResetRequested>(
       (event, emit) => _perform(
         AuthAction.passwordReset,

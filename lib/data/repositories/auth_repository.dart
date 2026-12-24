@@ -90,6 +90,15 @@ class AuthRepository {
     }
   }
 
+  /// Legt ein Gastkonto ohne E-Mail-Adresse und Passwort an.
+  Future<void> signInAnonymously({String? countryCode}) async {
+    await _guard(
+      () => _auth.signInAnonymously(
+        data: {if (countryCode != null) 'country_code': countryCode},
+      ),
+    );
+  }
+
   Future<void> sendPasswordResetEmail(String email) async {
     await _guard(
       () => _auth.resetPasswordForEmail(

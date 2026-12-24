@@ -159,6 +159,13 @@ void main() {
       expect(find.byType(RegisterPage), findsOneWidget);
     });
 
+    testWidgets('lässt Gäste ohne Eingaben weiter', (tester) async {
+      await pumpApp(tester);
+      await tapText(tester, 'auth_continue_as_guest');
+
+      expect(find.byType(TrackingHintPage), findsOneWidget);
+    });
+
     testWidgets('fordert zur Bestätigung der E-Mail auf', (tester) async {
       authRepository.isConfirmationRequired = true;
       await pumpApp(tester);

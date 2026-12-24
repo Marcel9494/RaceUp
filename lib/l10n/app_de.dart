@@ -4,6 +4,7 @@ const Map<String, String> de = {
   'auth_register_subtitle': 'Lauf mit und steig in deiner Liga auf.',
   'auth_register_button': 'Registrieren',
   'auth_register_with_google': 'Mit Google registrieren',
+  'auth_continue_as_guest': 'Weiter als Gast',
   'auth_already_registered_question': 'Bereits registriert?',
   'auth_go_to_login': 'Jetzt anmelden',
   'auth_login_title': 'Willkommen zurück',
