@@ -38,6 +38,38 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surface,
+        labelStyle: const TextStyle(color: AppColors.mutedText),
+        floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+          (states) => TextStyle(
+            color: states.contains(WidgetState.error)
+                ? AppColors.error
+                : states.contains(WidgetState.focused)
+                ? AppColors.accent
+                : AppColors.mutedText,
+          ),
+        ),
+        prefixIconColor: AppColors.mutedText,
+        suffixIconColor: AppColors.mutedText,
+        errorMaxLines: 2,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.0)),
+        enabledBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: AppColors.outline),
+          borderRadius: BorderRadius.circular(12.0),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: AppColors.accent),
+          borderRadius: BorderRadius.circular(12.0),
+        ),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.accent,
+        selectionColor: AppColors.accent.withValues(alpha: 0.3),
+        selectionHandleColor: AppColors.accent,
+      ),
+      dialogTheme: const DialogThemeData(backgroundColor: AppColors.surface),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: AppColors.accent),
       ),

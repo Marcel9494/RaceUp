@@ -104,19 +104,24 @@ class LeagueSystemAnimation extends StatelessWidget {
               left: 0.0,
               right: 0.0,
               top: 0.0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _LeagueTypeChip(
-                    icon: Icons.flag_rounded,
-                    text: t.translate('onboarding_league_system_national'),
-                  ),
-                  const SizedBox(width: 10.0),
-                  _LeagueTypeChip(
-                    icon: Icons.public_rounded,
-                    text: t.translate('onboarding_league_system_international'),
-                  ),
-                ],
+              // Verkleinert die Chips, falls eine Schrift breiter ausfällt.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  children: [
+                    _LeagueTypeChip(
+                      icon: Icons.flag_rounded,
+                      text: t.translate('onboarding_league_system_national'),
+                    ),
+                    const SizedBox(width: 10.0),
+                    _LeagueTypeChip(
+                      icon: Icons.public_rounded,
+                      text: t.translate(
+                        'onboarding_league_system_international',
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Positioned.fill(

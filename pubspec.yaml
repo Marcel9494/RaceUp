@@ -37,6 +37,16 @@ dependencies:
   flutter_bloc: ^9.1.1
   equatable: ^2.0.5
 
+  # Backend und Links zurück in die App
+  supabase_flutter: ^2.18.0
+  app_links: ^6.4.1
+
+  # Prüfung von E-Mail-Eingaben
+  email_validator: ^2.1.17
+
+  # SVG-Bilder
+  flutter_svg: ^2.0.10
+
   # Zahlenformate je Sprache
   intl: ^0.20.2
 
@@ -68,6 +78,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/icons/google_logo.svg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

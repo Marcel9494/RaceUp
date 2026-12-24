@@ -1,0 +1,4 @@
+{
+  "SUPABASE_URL": "https://<projekt-id>.supabase.co",
+  "SUPABASE_KEY": "<publishable key>"
+}

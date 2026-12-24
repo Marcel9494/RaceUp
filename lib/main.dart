@@ -2,23 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'blocs/auth/auth_bloc.dart';
 import 'blocs/onboarding/onboarding_bloc.dart';
 import 'blocs/onboarding/onboarding_event.dart';
+import 'blocs/session/session_bloc.dart';
+import 'blocs/session/session_event.dart';
+import 'blocs/user/user_bloc.dart';
+import 'core/consts/route_consts.dart';
 import 'core/styles/app_theme.dart';
+import 'data/repositories/auth_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
+import 'data/repositories/user_repository.dart';
+import 'features/auth/presentation/pages/forgot_password_page.dart';
+import 'features/auth/presentation/pages/login_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_gate_page.dart';
 import 'l10n/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Helle Symbole in Status- und Navigationsleiste, passend zum dunklen Design.
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
 
+  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  const supabaseKey = String.fromEnvironment('SUPABASE_KEY');
+  if (supabaseUrl.isEmpty || supabaseKey.isEmpty) {
+    throw StateError(
+      'Supabase ist nicht eingerichtet. Starte die App mit '
+      '--dart-define-from-file=supabase.json',
+    );
+  }
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
+
   runApp(
-    RepositoryProvider(
-      create: (context) => OnboardingRepository(),
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider(create: (context) => OnboardingRepository()),
+        RepositoryProvider(create: (context) => AuthRepository()),
+        RepositoryProvider(create: (context) => UserRepository()),
+      ],
       child: const RaceUpApp(),
     ),
   );
@@ -29,10 +53,29 @@ class RaceUpApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => OnboardingBloc(
-        onboardingRepository: context.read<OnboardingRepository>(),
-      )..add(const LoadOnboarding()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => OnboardingBloc(
+            onboardingRepository: context.read<OnboardingRepository>(),
+          )..add(const LoadOnboarding()),
+        ),
+        BlocProvider(
+          // Sofort starten, damit kein Link verloren geht, der die App öffnet.
+          lazy: false,
+          create: (context) => SessionBloc(
+            authRepository: context.read<AuthRepository>(),
+          )..add(const WatchSession()),
+        ),
+        BlocProvider(
+          create: (context) =>
+              AuthBloc(authRepository: context.read<AuthRepository>()),
+        ),
+        BlocProvider(
+          create: (context) =>
+              UserBloc(userRepository: context.read<UserRepository>()),
+        ),
+      ],
       child: MaterialApp(
         onGenerateTitle: (context) =>
             AppLocalizations.of(context).translate('app_name'),
@@ -46,6 +89,13 @@ class RaceUpApp extends StatelessWidget {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: const OnboardingGatePage(),
+        routes: {
+          loginRoute: (context) => const LoginPage(),
+          forgotPasswordRoute: (context) => ForgotPasswordPage(
+            initialEmail:
+                ModalRoute.of(context)?.settings.arguments as String? ?? '',
+          ),
+        },
       ),
     );
   }

@@ -5,13 +5,13 @@ import '../../../../blocs/onboarding/onboarding_bloc.dart';
 import '../../../../blocs/onboarding/onboarding_state.dart';
 import '../../../../core/consts/animation_consts.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/presentation/pages/register_page.dart';
+import '../../../auth/presentation/pages/authentication_gate_page.dart';
 import '../widgets/onboarding_error_view.dart';
 import 'onboarding_page.dart';
 
 /// Einstieg in die App.
 ///
-/// Zeigt beim ersten Start das Onboarding und danach die Registrierung.
+/// Zeigt beim ersten Start das Onboarding und danach die Authentifizierung.
 class OnboardingGatePage extends StatelessWidget {
   const OnboardingGatePage({super.key});
 
@@ -39,7 +39,7 @@ class OnboardingGatePage extends StatelessWidget {
             OnboardingFailure() => const OnboardingErrorView(),
             OnboardingLoaded(:final onboardingStatus) =>
               onboardingStatus.isCompleted
-                  ? const RegisterPage()
+                  ? const AuthenticationGatePage()
                   : const OnboardingPage(),
           },
         );
