@@ -31,7 +31,7 @@ const Map<String, String> de = {
   'onboarding_club_description':
       'Tritt einem Laufclub bei oder gründe deinen eigenen. Die Kilometer aller Mitglieder zählen gemeinsam für eure Clubliga.',
   'onboarding_club_distance': '{distance} km',
-  'onboarding_map_title': 'Die ganze Welt läuft mit',
+  'onboarding_map_title': 'Läufer aus verschiedenen Ländern',
   'onboarding_map_description':
       'Entdecke Läufe von anderen Spielern und Clubs auf der Karte. Start und Ziel deiner Läufe kannst du für andere verbergen, damit dein Zuhause privat bleibt.',
   'onboarding_map_runs': 'Läufe',
