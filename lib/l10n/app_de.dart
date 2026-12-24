@@ -17,7 +17,7 @@ const Map<String, String> de = {
   'onboarding_run_places_gained': '+{places} Plätze',
   'onboarding_league_title': 'Jeder Monat ist eine Saison',
   'onboarding_league_description':
-      'Eine Saison dauert einen Monat. In jeder Liga laufen bis zu 100 Läufer. Die 10 Läufer die am Ende einer Saison am meisten Kilometer gelaufen sind steigen eine Liga auf, die 20 Läufer mit den wenigsten Kilometern steigen eine Liga ab.',
+      'Eine Saison dauert einen Monat. In jeder Liga laufen bis zu 100 Läufer. Die 10 Läufer, die am Ende einer Saison die meisten Kilometer gelaufen sind, steigen eine Liga auf, die 20 Läufer mit den wenigsten Kilometern steigen eine Liga ab.',
   'onboarding_league_you': 'Du',
   'onboarding_league_distance': '{distance} km',
   'onboarding_league_promotion_zone': 'Aufstiegszone',
