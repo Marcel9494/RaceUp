@@ -47,6 +47,7 @@ void main() {
 
     for (final title in [
       t.translate('onboarding_league_title'),
+      t.translate('onboarding_league_system_title'),
       t.translate('onboarding_club_title'),
       t.translate('onboarding_map_title'),
     ]) {

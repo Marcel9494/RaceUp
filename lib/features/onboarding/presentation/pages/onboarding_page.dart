@@ -9,13 +9,14 @@ import '../../../../core/styles/app_colors.dart';
 import '../../../../core/widgets/accent_glow_background.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/animations/club_animation.dart';
+import '../widgets/animations/league_system_animation.dart';
 import '../widgets/animations/league_table_animation.dart';
 import '../widgets/animations/run_route_animation.dart';
 import '../widgets/animations/world_map_animation.dart';
 import '../widgets/onboarding_page_indicator.dart';
 import '../widgets/onboarding_slide.dart';
 
-/// Erklärt beim ersten Start in vier kurzen Seiten das Spielprinzip der App.
+/// Erklärt beim ersten Start in fünf kurzen Seiten das Spielprinzip der App.
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
 
@@ -61,14 +62,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
         illustration: LeagueTableAnimation(isActive: currentPage == 1),
       ),
       OnboardingSlide(
+        title: t.translate('onboarding_league_system_title'),
+        description: t.translate('onboarding_league_system_description'),
+        illustration: LeagueSystemAnimation(isActive: currentPage == 2),
+      ),
+      OnboardingSlide(
         title: t.translate('onboarding_club_title'),
         description: t.translate('onboarding_club_description'),
-        illustration: ClubAnimation(isActive: currentPage == 2),
+        illustration: ClubAnimation(isActive: currentPage == 3),
       ),
       OnboardingSlide(
         title: t.translate('onboarding_map_title'),
         description: t.translate('onboarding_map_description'),
-        illustration: WorldMapAnimation(isActive: currentPage == 3),
+        illustration: WorldMapAnimation(isActive: currentPage == 4),
       ),
     ];
   }
