@@ -15,6 +15,10 @@ class UserRepository {
     return User.fromJson(json);
   }
 
+  Future<void> updateLocale(String userId, String locale) async {
+    await _client.from(_table).update({'locale': locale}).eq('id', userId);
+  }
+
   Future<void> markTrackingHintSeen(String userId) async {
     await _client
         .from(_table)

@@ -41,16 +41,13 @@ class AuthRepository {
     required String firstName,
     required String email,
     required String password,
-    String? countryCode,
+    required String locale,
   }) async {
     final response = await _guard(
       () => _auth.signUp(
         email: email,
         password: password,
-        data: {
-          'first_name': firstName,
-          if (countryCode != null) 'country_code': countryCode,
-        },
+        data: {'first_name': firstName, 'locale': locale},
       ),
     );
     // Passiert nur, wenn in Supabase „Confirm email“ eingeschaltet ist.
@@ -72,12 +69,8 @@ class AuthRepository {
   }
 
   /// Legt ein Gastkonto ohne E-Mail-Adresse und Passwort an.
-  Future<void> signInAnonymously({String? countryCode}) async {
-    await _guard(
-      () => _auth.signInAnonymously(
-        data: {if (countryCode != null) 'country_code': countryCode},
-      ),
-    );
+  Future<void> signInAnonymously({required String locale}) async {
+    await _guard(() => _auth.signInAnonymously(data: {'locale': locale}));
   }
 
   Future<void> sendPasswordResetEmail(String email) async {

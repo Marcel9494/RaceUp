@@ -25,6 +25,7 @@ void main() {
     firstName: 'Lena',
     email: 'lena@example.com',
     password: 'geheim123',
+    locale: 'de_DE',
   );
 
   Future<void> expectStates(AuthEvent event, List<AuthState> states) async {
@@ -64,7 +65,7 @@ void main() {
   });
 
   test('meldet einen Gast an', () async {
-    await expectStates(const AuthGuestSignInRequested(), const [
+    await expectStates(const AuthGuestSignInRequested(locale: 'de_DE'), const [
       AuthLoading(AuthAction.guestSignIn),
       AuthSuccess(AuthAction.guestSignIn),
     ]);

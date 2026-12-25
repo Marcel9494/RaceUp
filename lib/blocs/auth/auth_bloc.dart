@@ -30,7 +30,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           firstName: event.firstName.trim(),
           email: event.email.trim(),
           password: event.password,
-          countryCode: event.countryCode,
+          locale: event.locale,
         ),
       ),
     );
@@ -45,8 +45,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (event, emit) => _perform(
         AuthAction.guestSignIn,
         emit,
-        () =>
-            authRepository.signInAnonymously(countryCode: event.countryCode),
+        () => authRepository.signInAnonymously(locale: event.locale),
       ),
     );
     on<AuthPasswordResetRequested>(

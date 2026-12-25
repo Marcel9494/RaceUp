@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../data/models/user.dart';
 import '../../data/repositories/user_repository.dart';
 import 'user_event.dart';
 import 'user_state.dart';
@@ -15,10 +16,28 @@ class UserBloc extends Bloc<UserEvent, UserState> {
   Future<void> _onLoadUser(LoadUser event, Emitter<UserState> emit) async {
     emit(const UserLoading());
     try {
-      emit(UserLoaded(user: await userRepository.loadUser(event.userId)));
+      final user = await userRepository.loadUser(event.userId);
+      emit(
+        UserLoaded(
+          user: user.locale == null
+              ? await _addLocale(user, event.deviceLocale)
+              : user,
+        ),
+      );
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       emit(const UserFailure());
+    }
+  }
+
+  /// Schlägt das Speichern fehl, wird es beim nächsten Start erneut versucht.
+  Future<User> _addLocale(User user, String locale) async {
+    try {
+      await userRepository.updateLocale(user.id, locale);
+      return user.copyWith(locale: locale);
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      return user;
     }
   }
 

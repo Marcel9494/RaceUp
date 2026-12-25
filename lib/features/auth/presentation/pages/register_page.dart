@@ -7,6 +7,7 @@ import '../../../../blocs/auth/auth_state.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/app_snack_bar.dart';
 import '../../../../core/utils/input_validators.dart';
+import '../../../../core/utils/locale_code.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/buttons/auth_button.dart';
 import '../widgets/buttons/auth_switch_prompt.dart';
@@ -49,20 +50,15 @@ class _RegisterPageState extends State<RegisterPage> {
         firstName: _firstNameController.text,
         email: _emailController.text,
         password: _passwordController.text,
-        countryCode: _deviceCountryCode(),
+        locale: deviceLocaleCode(),
       ),
     );
-  }
-
-  /// Land aus den Geräteeinstellungen, z. B. `DE`.
-  String? _deviceCountryCode() {
-    return View.of(context).platformDispatcher.locale.countryCode;
   }
 
   void _continueAsGuest() {
     FocusScope.of(context).unfocus();
     context.read<AuthBloc>().add(
-      AuthGuestSignInRequested(countryCode: _deviceCountryCode()),
+      AuthGuestSignInRequested(locale: deviceLocaleCode()),
     );
   }
 

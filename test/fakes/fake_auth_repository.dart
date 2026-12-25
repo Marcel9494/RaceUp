@@ -57,14 +57,14 @@ class FakeAuthRepository implements AuthRepository {
     required String firstName,
     required String email,
     required String password,
-    String? countryCode,
+    required String locale,
   }) => _respond(AuthSessionStatus.signedIn);
 
   @override
   Future<void> signInWithGoogle() => _respond();
 
   @override
-  Future<void> signInAnonymously({String? countryCode}) =>
+  Future<void> signInAnonymously({required String locale}) =>
       _respond(AuthSessionStatus.signedIn);
 
   @override

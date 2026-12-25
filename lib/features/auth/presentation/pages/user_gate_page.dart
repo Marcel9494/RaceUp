@@ -7,6 +7,7 @@ import '../../../../blocs/user/user_bloc.dart';
 import '../../../../blocs/user/user_event.dart';
 import '../../../../blocs/user/user_state.dart';
 import '../../../../core/consts/animation_consts.dart';
+import '../../../../core/utils/locale_code.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../world_map/presentation/pages/world_map_page.dart';
 import '../widgets/layout/auth_scaffold.dart';
@@ -33,7 +34,9 @@ class _UserGatePageState extends State<UserGatePage> {
   }
 
   void _loadUser() {
-    context.read<UserBloc>().add(LoadUser(userId: widget.userId));
+    context.read<UserBloc>().add(
+      LoadUser(userId: widget.userId, deviceLocale: deviceLocaleCode()),
+    );
   }
 
   @override

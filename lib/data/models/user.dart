@@ -6,9 +6,9 @@ class User extends Equatable {
   final String firstName;
   final String? lastName;
 
-  /// Zweistelliger ISO-Code des Landes, z. B. `DE`. Relevant für die
-  /// nationalen Ligen.
-  final String? countryCode;
+  /// Sprache (ISO 639) und Land (ISO 3166-1), z. B. `de_AT`. Das Land ist
+  /// relevant für die nationalen Ligen.
+  final String? locale;
 
   /// Ob der Hinweis auf das automatische Lauftracking schon gezeigt wurde.
   final bool hasTrackingHintSeen;
@@ -18,7 +18,7 @@ class User extends Equatable {
     required this.id,
     required this.firstName,
     this.lastName,
-    this.countryCode,
+    this.locale,
     required this.hasTrackingHintSeen,
     required this.createdAt,
   });
@@ -28,18 +28,18 @@ class User extends Equatable {
       id: json['id'] as String,
       firstName: json['first_name'] as String,
       lastName: json['last_name'] as String?,
-      countryCode: json['country_code'] as String?,
+      locale: json['locale'] as String?,
       hasTrackingHintSeen: json['has_tracking_hint_seen'] as bool,
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
 
-  User copyWith({bool? hasTrackingHintSeen}) {
+  User copyWith({String? locale, bool? hasTrackingHintSeen}) {
     return User(
       id: id,
       firstName: firstName,
       lastName: lastName,
-      countryCode: countryCode,
+      locale: locale ?? this.locale,
       hasTrackingHintSeen: hasTrackingHintSeen ?? this.hasTrackingHintSeen,
       createdAt: createdAt,
     );
@@ -50,7 +50,7 @@ class User extends Equatable {
     id,
     firstName,
     lastName,
-    countryCode,
+    locale,
     hasTrackingHintSeen,
     createdAt,
   ];
