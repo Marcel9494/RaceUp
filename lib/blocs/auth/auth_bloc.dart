@@ -22,12 +22,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         ),
       ),
     );
-    on<AuthRegisterRequested>(_onRegisterRequested);
-    on<AuthConfirmationEmailRequested>(
+    on<AuthRegisterRequested>(
       (event, emit) => _perform(
-        AuthAction.confirmationEmail,
+        AuthAction.register,
         emit,
-        () => authRepository.resendConfirmationEmail(event.email.trim()),
+        () => authRepository.signUp(
+          firstName: event.firstName.trim(),
+          email: event.email.trim(),
+          password: event.password,
+          countryCode: event.countryCode,
+        ),
       ),
     );
     on<AuthGoogleSignInRequested>(
@@ -65,38 +69,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onRegisterRequested(
-    AuthRegisterRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    var isSignedIn = true;
-    await _perform(
-      AuthAction.register,
-      emit,
-      () async {
-        isSignedIn = await authRepository.signUp(
-          firstName: event.firstName.trim(),
-          email: event.email.trim(),
-          password: event.password,
-          countryCode: event.countryCode,
-        );
-      },
-      successState: () => isSignedIn
-          ? const AuthSuccess(AuthAction.register)
-          : const AuthConfirmationRequired(),
-    );
-  }
-
   Future<void> _perform(
     AuthAction action,
     Emitter<AuthState> emit,
-    Future<void> Function() request, {
-    AuthState Function()? successState,
-  }) async {
+    Future<void> Function() request,
+  ) async {
     emit(AuthLoading(action));
     try {
       await request();
-      emit(successState?.call() ?? AuthSuccess(action));
+      emit(AuthSuccess(action));
     } on AuthRequestException catch (exception) {
       emit(AuthFailure(action, _messageKeyFor(exception.type)));
     } catch (error, stackTrace) {

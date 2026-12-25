@@ -28,7 +28,7 @@
               android:value="false"
               />
 
-            <!-- Anmeldung mit Google und Bestätigung der E-Mail-Adresse -->
+            <!-- Anmeldung mit Google -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

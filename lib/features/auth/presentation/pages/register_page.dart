@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../blocs/auth/auth_bloc.dart';
 import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/auth/auth_state.dart';
-import '../../../../core/consts/animation_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/app_snack_bar.dart';
 import '../../../../core/utils/input_validators.dart';
@@ -18,7 +17,6 @@ import '../widgets/deco/divider_with_text.dart';
 import '../widgets/input_fields/auth_text_field.dart';
 import '../widgets/input_fields/password_field.dart';
 import '../widgets/layout/auth_scaffold.dart';
-import '../widgets/layout/email_sent_view.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -32,9 +30,6 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-
-  /// Nach der Registrierung muss zuerst die E-Mail-Adresse bestätigt werden.
-  bool _isConfirmationRequired = false;
 
   @override
   void dispose() {
@@ -80,16 +75,10 @@ class _RegisterPageState extends State<RegisterPage> {
     if (ModalRoute.of(context)?.isCurrent == false) {
       return;
     }
-    final t = AppLocalizations.of(context);
-    if (state is AuthConfirmationRequired) {
-      setState(() => _isConfirmationRequired = true);
-    } else if (state is AuthFailure && state.action != AuthAction.signOut) {
-      showAppSnackBar(context, message: t.translate(state.messageKey));
-    } else if (state == const AuthSuccess(AuthAction.confirmationEmail)) {
+    if (state is AuthFailure && state.action != AuthAction.signOut) {
       showAppSnackBar(
         context,
-        message: t.translate('auth_confirmation_email_sent'),
-        isError: false,
+        message: AppLocalizations.of(context).translate(state.messageKey),
       );
     }
   }
@@ -100,28 +89,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     return BlocListener<AuthBloc, AuthState>(
       listener: _onAuthStateChanged,
-      child: AuthScaffold(
-        child: AnimatedSwitcher(
-          duration: pageTransitionDuration,
-          child: _isConfirmationRequired
-              ? EmailSentView(
-                  title: t.translate('auth_confirmation_title'),
-                  description: t
-                      .translate('auth_confirmation_description')
-                      .replaceAll('{email}', _emailController.text.trim()),
-                  onBackToLogin: () {
-                    setState(() => _isConfirmationRequired = false);
-                    _goToLogin();
-                  },
-                  onResend: () => context.read<AuthBloc>().add(
-                    AuthConfirmationEmailRequested(
-                      email: _emailController.text,
-                    ),
-                  ),
-                )
-              : _buildForm(t),
-        ),
-      ),
+      child: AuthScaffold(child: _buildForm(t)),
     );
   }
 

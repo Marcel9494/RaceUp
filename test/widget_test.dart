@@ -166,17 +166,6 @@ void main() {
       expect(find.byType(TrackingHintPage), findsOneWidget);
     });
 
-    testWidgets('fordert zur Bestätigung der E-Mail auf', (tester) async {
-      authRepository.isConfirmationRequired = true;
-      await pumpApp(tester);
-      await enterText(tester, 'auth_first_name', 'Lena');
-      await enterText(tester, 'auth_email', 'lena@example.com');
-      await enterText(tester, 'auth_password', 'geheim123');
-      await tapText(tester, 'auth_register_button');
-
-      expect(find.text(t.translate('auth_confirmation_title')), findsOneWidget);
-    });
-
     testWidgets('zeigt falsche Anmeldedaten an und meldet danach an', (
       tester,
     ) async {

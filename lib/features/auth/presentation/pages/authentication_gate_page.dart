@@ -50,12 +50,12 @@ class _AuthenticationGatePageState extends State<AuthenticationGatePage> {
         return;
       case ExpiredLinkType.passwordReset:
         showResetLinkExpiredDialog(context);
-      case ExpiredLinkType.emailConfirmation:
+      case ExpiredLinkType.login:
         showAppSnackBar(
           context,
           message: AppLocalizations.of(
             context,
-          ).translate('auth_confirmation_link_expired'),
+          ).translate('auth_login_link_expired'),
         );
     }
     _reportedState = state;

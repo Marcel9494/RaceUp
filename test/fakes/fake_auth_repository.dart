@@ -11,8 +11,6 @@ class FakeAuthRepository implements AuthRepository {
   /// Wird bei der nächsten Anfrage geworfen.
   AuthErrorType? nextError;
 
-  /// Ob nach der Registrierung zuerst die E-Mail bestätigt werden muss.
-  bool isConfirmationRequired = false;
   bool isPasswordResetLink = true;
 
   final StreamController<AuthSession> sessions =
@@ -55,18 +53,12 @@ class FakeAuthRepository implements AuthRepository {
   }) => _respond(AuthSessionStatus.signedIn);
 
   @override
-  Future<bool> signUp({
+  Future<void> signUp({
     required String firstName,
     required String email,
     required String password,
     String? countryCode,
-  }) async {
-    await _respond(isConfirmationRequired ? null : AuthSessionStatus.signedIn);
-    return !isConfirmationRequired;
-  }
-
-  @override
-  Future<void> resendConfirmationEmail(String email) => _respond();
+  }) => _respond(AuthSessionStatus.signedIn);
 
   @override
   Future<void> signInWithGoogle() => _respond();

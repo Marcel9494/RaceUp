@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// Wofür ein abgelaufener oder schon benutzter Link gedacht war.
-enum ExpiredLinkType { passwordReset, emailConfirmation }
+enum ExpiredLinkType { passwordReset, login }
 
 sealed class SessionState extends Equatable {
   const SessionState();

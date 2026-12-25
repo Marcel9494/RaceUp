@@ -49,7 +49,7 @@ class SessionBloc extends Bloc<SessionEvent, SessionState> {
         SessionSignedOut(
           expiredLink: isPasswordReset
               ? ExpiredLinkType.passwordReset
-              : ExpiredLinkType.emailConfirmation,
+              : ExpiredLinkType.login,
         ),
       );
       return;

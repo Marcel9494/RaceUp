@@ -36,16 +36,6 @@ final class AuthRegisterRequested extends AuthEvent {
   List<Object?> get props => [firstName, email, password, countryCode];
 }
 
-/// Fordert die E-Mail zum Bestätigen der Adresse erneut an.
-final class AuthConfirmationEmailRequested extends AuthEvent {
-  final String email;
-
-  const AuthConfirmationEmailRequested({required this.email});
-
-  @override
-  List<Object?> get props => [email];
-}
-
 final class AuthGoogleSignInRequested extends AuthEvent {
   const AuthGoogleSignInRequested();
 }

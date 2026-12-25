@@ -7,7 +7,6 @@ import 'package:equatable/equatable.dart';
 enum AuthAction {
   login,
   register,
-  confirmationEmail,
   googleSignIn,
   guestSignIn,
   passwordReset,
@@ -35,12 +34,6 @@ final class AuthLoading extends AuthState {
 
 final class AuthSuccess extends AuthState {
   const AuthSuccess(AuthAction super.action);
-}
-
-/// Das Konto ist angelegt, der Benutzer muss aber noch seine E-Mail-Adresse
-/// bestätigen.
-final class AuthConfirmationRequired extends AuthState {
-  const AuthConfirmationRequired() : super(AuthAction.register);
 }
 
 final class AuthFailure extends AuthState {

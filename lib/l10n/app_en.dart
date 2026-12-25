@@ -20,10 +20,6 @@ const Map<String, String> en = {
   'auth_password_helper': 'At least {count} characters',
   'auth_show_password': 'Show password',
   'auth_hide_password': 'Hide password',
-  'auth_confirmation_title': 'Confirm your email',
-  'auth_confirmation_description':
-      'We sent a link to {email}. Open it on this device to activate your account. Check your spam folder too.',
-  'auth_confirmation_email_sent': 'The confirmation email has been sent again.',
   'auth_forgot_password': 'Forgot password?',
   'auth_forgot_password_subtitle':
       'No problem! Enter the email address of your account and we’ll send you a link to set a new password.',
@@ -47,8 +43,8 @@ const Map<String, String> en = {
   'auth_reset_link_expired_description':
       'The link to reset your password has expired or is invalid. Each link works only once and only for a limited time. Just request a new one.',
   'auth_request_new_link': 'Request new link',
-  'auth_confirmation_link_expired':
-      'This link has expired or has already been used. Try logging in, or sign up again to get a new link.',
+  'auth_login_link_expired':
+      'This login has expired or has already been used. Please try again.',
   'auth_load_user_error': 'Your profile couldn’t be loaded. Please check your internet connection.',
   'auth_retry': 'Try again',
   'auth_sign_out': 'Log out',

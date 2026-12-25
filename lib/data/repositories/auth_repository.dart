@@ -36,11 +36,8 @@ class AuthRepository {
     );
   }
 
-  /// Registriert einen neuen Benutzer.
-  ///
-  /// Gibt `true` zurück, wenn er direkt angemeldet ist, und `false`, wenn er
-  /// zuerst seine E-Mail-Adresse bestätigen muss.
-  Future<bool> signUp({
+  /// Registriert einen neuen Benutzer und meldet ihn direkt an.
+  Future<void> signUp({
     required String firstName,
     required String email,
     required String password,
@@ -50,32 +47,16 @@ class AuthRepository {
       () => _auth.signUp(
         email: email,
         password: password,
-        emailRedirectTo: loginRedirectUrl,
         data: {
           'first_name': firstName,
           if (countryCode != null) 'country_code': countryCode,
         },
       ),
     );
-    if (response.session != null) {
-      return true;
+    // Passiert nur, wenn in Supabase „Confirm email“ eingeschaltet ist.
+    if (response.session == null) {
+      throw const AuthRequestException(AuthErrorType.emailNotConfirmed);
     }
-    // Ist die Bestätigung per E-Mail aktiv, meldet Supabase eine schon
-    // vergebene Adresse nicht als Fehler, sondern nur über leere Identitäten.
-    if (response.user?.identities?.isEmpty ?? false) {
-      throw const AuthRequestException(AuthErrorType.userAlreadyExists);
-    }
-    return false;
-  }
-
-  Future<void> resendConfirmationEmail(String email) async {
-    await _guard(
-      () => _auth.resend(
-        type: OtpType.signup,
-        email: email,
-        emailRedirectTo: loginRedirectUrl,
-      ),
-    );
   }
 
   Future<void> signInWithGoogle() async {

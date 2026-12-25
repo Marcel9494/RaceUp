@@ -55,14 +55,6 @@ void main() {
     ]);
   });
 
-  test('verlangt nach der Registrierung die Bestätigung der E-Mail', () async {
-    repository.isConfirmationRequired = true;
-    await expectStates(registerEvent, const [
-      AuthLoading(AuthAction.register),
-      AuthConfirmationRequired(),
-    ]);
-  });
-
   test('meldet eine schon registrierte E-Mail-Adresse', () async {
     repository.nextError = AuthErrorType.userAlreadyExists;
     await expectStates(registerEvent, const [

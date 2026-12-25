@@ -20,10 +20,6 @@ const Map<String, String> de = {
   'auth_password_helper': 'Mindestens {count} Zeichen',
   'auth_show_password': 'Passwort anzeigen',
   'auth_hide_password': 'Passwort verbergen',
-  'auth_confirmation_title': 'Bestätige deine E-Mail',
-  'auth_confirmation_description':
-      'Wir haben dir einen Link an {email} gesendet. Öffne ihn auf diesem Gerät, um dein Konto zu aktivieren. Schau auch in deinem Spam-Ordner nach.',
-  'auth_confirmation_email_sent': 'Die Bestätigungs-E-Mail wurde erneut gesendet.',
   'auth_forgot_password': 'Passwort vergessen?',
   'auth_forgot_password_subtitle':
       'Kein Problem! Gib die E-Mail-Adresse deines Kontos ein und wir senden dir einen Link, mit dem du ein neues Passwort festlegen kannst.',
@@ -47,8 +43,8 @@ const Map<String, String> de = {
   'auth_reset_link_expired_description':
       'Der Link zum Zurücksetzen deines Passworts ist abgelaufen oder ungültig. Jeder Link funktioniert nur einmal und nur für begrenzte Zeit. Fordere einfach einen neuen an.',
   'auth_request_new_link': 'Neuen Link anfordern',
-  'auth_confirmation_link_expired':
-      'Dieser Link ist abgelaufen oder wurde schon benutzt. Versuche dich anzumelden oder registriere dich noch einmal, um einen neuen Link zu bekommen.',
+  'auth_login_link_expired':
+      'Die Anmeldung ist abgelaufen oder wurde schon verwendet. Bitte versuche es noch einmal.',
   'auth_load_user_error': 'Dein Profil konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.',
   'auth_retry': 'Erneut versuchen',
   'auth_sign_out': 'Abmelden',
