@@ -9,7 +9,7 @@ import '../../../../blocs/user/user_state.dart';
 import '../../../../core/consts/animation_consts.dart';
 import '../../../../core/utils/locale_code.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../world_map/presentation/pages/world_map_page.dart';
+import '../../../home/presentation/pages/home_page.dart';
 import '../widgets/layout/auth_scaffold.dart';
 import 'tracking_hint_page.dart';
 
@@ -49,7 +49,7 @@ class _UserGatePageState extends State<UserGatePage> {
           // Direkt nach einem Kontowechsel ist noch das alte Profil geladen.
           UserLoaded(:final user) when user.id == widget.userId =>
             user.hasTrackingHintSeen
-                ? WorldMapPage(name: user.name)
+                ? HomePage(name: user.name)
                 : const TrackingHintPage(),
           _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
         },

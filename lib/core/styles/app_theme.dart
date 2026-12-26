@@ -22,6 +22,13 @@ abstract final class AppTheme {
     return ThemeData(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.background,
+      appBarTheme: const AppBarTheme(scrolledUnderElevation: 0.0),
+      bottomAppBarTheme: const BottomAppBarThemeData(
+        color: AppColors.background,
+      ),
+      drawerTheme: const DrawerThemeData(
+        backgroundColor: AppColors.background,
+      ),
       filledButtonTheme: FilledButtonThemeData(
         // Dezent getönte Fläche, Schrift und feiner Rahmen in der Signalfarbe.
         style: FilledButton.styleFrom(

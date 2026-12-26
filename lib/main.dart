@@ -18,6 +18,7 @@ import 'data/repositories/user_repository.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_gate_page.dart';
+import 'features/settings/presentation/pages/settings_page.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -95,6 +96,7 @@ class RaceUpApp extends StatelessWidget {
             initialEmail:
                 ModalRoute.of(context)?.settings.arguments as String? ?? '',
           ),
+          settingsRoute: (context) => const SettingsPage(),
         },
       ),
     );

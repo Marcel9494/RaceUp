@@ -1,9 +1,22 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Der Schlüssel für Google Maps steht wie die Zugangsdaten für Supabase in der
+// supabase.json. Flutter übergibt die Werte daraus Base64-kodiert an Gradle.
+val googleMapsKey =
+    (project.findProperty("dart-defines") as String?)
+        .orEmpty()
+        .split(",")
+        .map { String(Base64.getDecoder().decode(it)) }
+        .firstOrNull { it.startsWith("GOOGLE_MAPS_KEY=") }
+        ?.substringAfter("=")
+        .orEmpty()
 
 android {
     namespace = "de.mdm.race_up"
@@ -28,6 +41,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["GOOGLE_MAPS_KEY"] = googleMapsKey
     }
 
     buildTypes {

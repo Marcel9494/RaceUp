@@ -11,7 +11,12 @@ import 'package:race_up/features/auth/presentation/pages/login_page.dart';
 import 'package:race_up/features/auth/presentation/pages/register_page.dart';
 import 'package:race_up/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:race_up/features/auth/presentation/pages/tracking_hint_page.dart';
+import 'package:race_up/features/club/presentation/pages/club_page.dart';
+import 'package:race_up/features/home/presentation/widgets/home_bottom_bar.dart';
+import 'package:race_up/features/home/presentation/widgets/home_drawer.dart';
+import 'package:race_up/features/league/presentation/pages/league_ranking_page.dart';
 import 'package:race_up/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:race_up/features/settings/presentation/pages/settings_page.dart';
 import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
 import 'package:race_up/l10n/app_localizations.dart';
 import 'package:race_up/main.dart';
@@ -81,6 +86,22 @@ void main() {
       text,
     );
     await tester.pump();
+  }
+
+  /// Tippt auf einen Eintrag in der unteren Leiste oder in der Sidebar.
+  Future<void> tapEntry(WidgetTester tester, Type menu, String key) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(menu),
+        matching: find.text(t.translate(key)),
+      ),
+    );
+    await pumpTransition(tester);
+  }
+
+  Future<void> openDrawer(WidgetTester tester) async {
+    await tester.tap(find.byType(DrawerButton));
+    await pumpTransition(tester);
   }
 
   Future<bool?> loadStoredValue() async {
@@ -186,9 +207,6 @@ void main() {
       await tapText(tester, 'auth_login_button');
       expect(find.byType(LoginPage), findsNothing);
       expect(find.byType(WorldMapPage), findsOneWidget);
-
-      await tapText(tester, 'auth_sign_out');
-      expect(find.byType(RegisterPage), findsOneWidget);
     });
 
     testWidgets('übernimmt die E-Mail beim Zurücksetzen des Passworts', (
@@ -227,6 +245,77 @@ void main() {
       await tester.enterText(fields.last, 'neuesPasswort');
       await tapText(tester, 'auth_save_password');
       expect(find.byType(WorldMapPage), findsOneWidget);
+    });
+  });
+
+  group('Startseite', () {
+    Future<void> pumpHomePage(WidgetTester tester) async {
+      authRepository.currentUserId = FakeAuthRepository.userId;
+      userRepository.hasTrackingHintSeen = true;
+      await pumpApp(tester);
+    }
+
+    testWidgets('beginnt mit der Karte und wechselt über die untere Leiste', (
+      tester,
+    ) async {
+      await pumpHomePage(tester);
+      expect(find.byType(WorldMapPage), findsOneWidget);
+      expect(find.byType(LeagueRankingPage), findsNothing);
+
+      await tapEntry(tester, HomeBottomBar, 'league_title');
+      expect(find.byType(LeagueRankingPage), findsOneWidget);
+      expect(find.byType(WorldMapPage), findsNothing);
+
+      await tapEntry(tester, HomeBottomBar, 'club_title');
+      expect(find.byType(ClubPage), findsOneWidget);
+
+      await tapEntry(tester, HomeBottomBar, 'world_map_title');
+      expect(find.byType(WorldMapPage), findsOneWidget);
+    });
+
+    testWidgets('wechselt über die Sidebar und schließt sie danach', (
+      tester,
+    ) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'club_title');
+
+      expect(find.byType(HomeDrawer), findsNothing);
+      expect(find.byType(ClubPage), findsOneWidget);
+    });
+
+    testWidgets('führt mit der Zurück-Taste zur Karte', (tester) async {
+      await pumpHomePage(tester);
+      await tapEntry(tester, HomeBottomBar, 'club_title');
+      await openDrawer(tester);
+
+      await tester.binding.handlePopRoute();
+      await pumpTransition(tester);
+      expect(find.byType(HomeDrawer), findsNothing);
+      expect(find.byType(ClubPage), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await pumpTransition(tester);
+      expect(find.byType(WorldMapPage), findsOneWidget);
+    });
+
+    testWidgets('meldet in den Einstellungen ab', (tester) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'settings_title');
+      expect(find.byType(SettingsPage), findsOneWidget);
+
+      authRepository.nextError = AuthErrorType.noConnection;
+      await tapText(tester, 'auth_sign_out');
+      expect(
+        find.text(t.translate('auth_no_connection_error')),
+        findsOneWidget,
+      );
+      expect(find.byType(SettingsPage), findsOneWidget);
+
+      await tapText(tester, 'auth_sign_out');
+      expect(find.byType(SettingsPage), findsNothing);
+      expect(find.byType(RegisterPage), findsOneWidget);
     });
   });
 }

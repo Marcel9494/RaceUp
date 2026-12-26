@@ -6,12 +6,12 @@ import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/auth/auth_state.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/app_snack_bar.dart';
+import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/buttons/auth_button.dart';
 import '../widgets/buttons/auth_switch_prompt.dart';
 import '../widgets/buttons/google_sign_in_button.dart';
 import '../widgets/cards/auth_form_card.dart';
-import '../widgets/deco/auth_header.dart';
 import '../widgets/deco/divider_with_text.dart';
 import '../widgets/input_fields/auth_text_field.dart';
 import '../widgets/input_fields/password_field.dart';
@@ -73,7 +73,7 @@ class _LoginPageState extends State<LoginPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AuthHeader(
+            IconHeader(
               title: t.translate('auth_login_title'),
               subtitle: t.translate('auth_login_subtitle'),
             ),

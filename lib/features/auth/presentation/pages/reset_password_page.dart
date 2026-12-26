@@ -6,10 +6,10 @@ import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/auth/auth_state.dart';
 import '../../../../core/utils/app_snack_bar.dart';
 import '../../../../core/utils/input_validators.dart';
+import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/buttons/auth_button.dart';
 import '../widgets/cards/auth_form_card.dart';
-import '../widgets/deco/auth_header.dart';
 import '../widgets/input_fields/password_field.dart';
 import '../widgets/layout/auth_scaffold.dart';
 
@@ -81,7 +81,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AuthHeader(
+              IconHeader(
                 icon: Icons.lock_reset_rounded,
                 title: t.translate('auth_new_password_title'),
                 subtitle: t.translate('auth_new_password_subtitle'),
