@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/blocs/onboarding/onboarding_bloc.dart';
 import 'package:race_up/blocs/onboarding/onboarding_event.dart';
 import 'package:race_up/blocs/onboarding/onboarding_state.dart';
-import 'package:race_up/data/models/onboarding_status.dart';
+import 'package:race_up/data/helper_models/onboarding_status.dart';
 import 'package:race_up/data/repositories/onboarding_repository.dart';
 
 class _FakeOnboardingRepository implements OnboardingRepository {

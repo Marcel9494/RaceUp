@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../data/models/onboarding_status.dart';
+import '../../data/helper_models/onboarding_status.dart';
 
 sealed class OnboardingState extends Equatable {
   const OnboardingState();

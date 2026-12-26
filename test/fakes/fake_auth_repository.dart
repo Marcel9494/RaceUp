@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:race_up/data/models/auth_request_exception.dart';
-import 'package:race_up/data/models/auth_session.dart';
+import 'package:race_up/data/helper_models/auth_request_exception.dart';
+import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/repositories/auth_repository.dart';
 
 /// Ersetzt Supabase in den Tests. Beginnt abgemeldet.

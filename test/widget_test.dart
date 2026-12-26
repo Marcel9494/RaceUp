@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/data/models/auth_request_exception.dart';
-import 'package:race_up/data/models/auth_session.dart';
+import 'package:race_up/data/helper_models/auth_request_exception.dart';
+import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/repositories/auth_repository.dart';
 import 'package:race_up/data/repositories/onboarding_repository.dart';
 import 'package:race_up/data/repositories/user_repository.dart';

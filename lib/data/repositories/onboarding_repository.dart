@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/onboarding_status.dart';
+import '../helper_models/onboarding_status.dart';
 
 /// Lädt und speichert den Onboarding-Status lokal auf dem Gerät.
 ///

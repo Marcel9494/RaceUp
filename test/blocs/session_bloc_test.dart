@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/blocs/session/session_bloc.dart';
 import 'package:race_up/blocs/session/session_event.dart';
 import 'package:race_up/blocs/session/session_state.dart';
-import 'package:race_up/data/models/auth_request_exception.dart';
-import 'package:race_up/data/models/auth_session.dart';
+import 'package:race_up/data/helper_models/auth_request_exception.dart';
+import 'package:race_up/data/helper_models/auth_session.dart';
 
 import '../fakes/fake_auth_repository.dart';
 

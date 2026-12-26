@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/models/auth_request_exception.dart';
-import '../../data/models/auth_session.dart';
+import '../../data/helper_models/auth_request_exception.dart';
+import '../../data/helper_models/auth_session.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'session_event.dart';
 import 'session_state.dart';

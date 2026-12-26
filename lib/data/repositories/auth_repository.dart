@@ -4,8 +4,8 @@ import 'package:app_links/app_links.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/consts/deep_link_consts.dart';
-import '../models/auth_request_exception.dart';
-import '../models/auth_session.dart';
+import '../helper_models/auth_request_exception.dart';
+import '../helper_models/auth_session.dart';
 
 /// Einzige Stelle mit Zugriff auf die Authentifizierung von Supabase.
 ///

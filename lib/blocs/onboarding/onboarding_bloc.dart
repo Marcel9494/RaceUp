@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/models/onboarding_status.dart';
+import '../../data/helper_models/onboarding_status.dart';
 import '../../data/repositories/onboarding_repository.dart';
 import 'onboarding_event.dart';
 import 'onboarding_state.dart';
