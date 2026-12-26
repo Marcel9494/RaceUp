@@ -44,5 +44,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Zugangsdaten für Supabase (siehe supabase.example.json)
+# Zugangsdaten für Supabase
 /supabase.json
