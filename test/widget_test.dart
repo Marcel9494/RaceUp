@@ -1,30 +1,232 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:race_up/data/helper_models/auth_request_exception.dart';
+import 'package:race_up/data/helper_models/auth_session.dart';
+import 'package:race_up/data/repositories/auth_repository.dart';
+import 'package:race_up/data/repositories/onboarding_repository.dart';
+import 'package:race_up/data/repositories/user_repository.dart';
+import 'package:race_up/features/auth/presentation/pages/forgot_password_page.dart';
+import 'package:race_up/features/auth/presentation/pages/login_page.dart';
+import 'package:race_up/features/auth/presentation/pages/register_page.dart';
+import 'package:race_up/features/auth/presentation/pages/reset_password_page.dart';
+import 'package:race_up/features/auth/presentation/pages/tracking_hint_page.dart';
+import 'package:race_up/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
+import 'package:race_up/l10n/app_localizations.dart';
 import 'package:race_up/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fakes/fake_auth_repository.dart';
+import 'fakes/fake_user_repository.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  final t = AppLocalizations(const Locale('de'));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  late FakeAuthRepository authRepository;
+  late FakeUserRepository userRepository;
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  setUp(() {
+    authRepository = FakeAuthRepository();
+    userRepository = FakeUserRepository();
+  });
+
+  /// Die Onboarding-Animationen laufen in Dauerschleife, daher würde
+  /// `pumpAndSettle` nie fertig werden.
+  Future<void> pumpTransition(WidgetTester tester) async {
+    for (var frame = 0; frame < 5; frame++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+  }
+
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    bool isOnboardingCompleted = true,
+  }) async {
+    // Hoher Bildschirm, damit alle Buttons ohne Scrollen erreichbar sind.
+    tester.view.physicalSize = const Size(420.0, 1000.0);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    SharedPreferences.setMockInitialValues({
+      if (isOnboardingCompleted) OnboardingRepository.completedKey: true,
+    });
+
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider(create: (context) => OnboardingRepository()),
+          RepositoryProvider<AuthRepository>(
+            create: (context) => authRepository,
+          ),
+          RepositoryProvider<UserRepository>(
+            create: (context) => userRepository,
+          ),
+        ],
+        child: const RaceUpApp(),
+      ),
+    );
+    await pumpTransition(tester);
+  }
+
+  Future<void> tapText(WidgetTester tester, String key) async {
+    await tester.tap(find.text(t.translate(key)));
+    await pumpTransition(tester);
+  }
+
+  Future<void> enterText(WidgetTester tester, String key, String text) async {
+    await tester.enterText(
+      find.widgetWithText(TextFormField, t.translate(key)),
+      text,
+    );
     await tester.pump();
+  }
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  Future<bool?> loadStoredValue() async {
+    final preferences = await SharedPreferences.getInstance();
+    return preferences.getBool(OnboardingRepository.completedKey);
+  }
+
+  group('Onboarding', () {
+    testWidgets('führt durch alle Seiten bis zur Registrierung', (
+      tester,
+    ) async {
+      await pumpApp(tester, isOnboardingCompleted: false);
+      expect(find.text(t.translate('onboarding_run_title')), findsOneWidget);
+
+      for (final titleKey in [
+        'onboarding_league_title',
+        'onboarding_league_system_title',
+        'onboarding_club_title',
+        'onboarding_map_title',
+      ]) {
+        await tapText(tester, 'onboarding_next');
+        expect(find.text(t.translate(titleKey)), findsOneWidget);
+      }
+      await tapText(tester, 'onboarding_start');
+
+      expect(find.byType(RegisterPage), findsOneWidget);
+      expect(find.byType(OnboardingPage), findsNothing);
+      expect(await loadStoredValue(), isTrue);
+    });
+
+    testWidgets('kann übersprungen werden', (tester) async {
+      await pumpApp(tester, isOnboardingCompleted: false);
+      await tapText(tester, 'onboarding_skip');
+
+      expect(find.byType(RegisterPage), findsOneWidget);
+      expect(await loadStoredValue(), isTrue);
+    });
+
+    testWidgets('erscheint nach dem Abschluss nicht noch einmal', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      expect(find.byType(RegisterPage), findsOneWidget);
+      expect(find.byType(OnboardingPage), findsNothing);
+    });
+  });
+
+  group('Authentifizierung', () {
+    testWidgets('führt von der Registrierung zur Weltkarte', (tester) async {
+      await pumpApp(tester);
+      await enterText(tester, 'auth_name', 'Lena');
+      await enterText(tester, 'auth_email', 'lena@example.com');
+      await enterText(tester, 'auth_password', 'geheim123');
+      await tapText(tester, 'auth_register_button');
+      expect(find.byType(TrackingHintPage), findsOneWidget);
+
+      await tapText(tester, 'auth_tracking_hint_button');
+      expect(find.byType(WorldMapPage), findsOneWidget);
+      expect(userRepository.hasTrackingHintSeen, isTrue);
+    });
+
+    testWidgets('prüft die Eingaben vor der Registrierung', (tester) async {
+      await pumpApp(tester);
+      await enterText(tester, 'auth_email', 'keine-adresse');
+      await enterText(tester, 'auth_password', '123');
+      await tapText(tester, 'auth_register_button');
+
+      for (final errorKey in [
+        'auth_empty_name_error',
+        'auth_invalid_email_error',
+        'auth_short_password_error',
+      ]) {
+        expect(find.text(t.translate(errorKey)), findsOneWidget);
+      }
+      expect(find.byType(RegisterPage), findsOneWidget);
+    });
+
+    testWidgets('lässt Gäste ohne Eingaben weiter', (tester) async {
+      await pumpApp(tester);
+      await tapText(tester, 'auth_continue_as_guest');
+
+      expect(find.byType(TrackingHintPage), findsOneWidget);
+    });
+
+    testWidgets('zeigt falsche Anmeldedaten an und meldet danach an', (
+      tester,
+    ) async {
+      userRepository.hasTrackingHintSeen = true;
+      await pumpApp(tester);
+      await tapText(tester, 'auth_go_to_login');
+      expect(find.byType(LoginPage), findsOneWidget);
+
+      await enterText(tester, 'auth_email', 'lena@example.com');
+      await enterText(tester, 'auth_password', 'geheim123');
+      authRepository.nextError = AuthErrorType.invalidCredentials;
+      await tapText(tester, 'auth_login_button');
+      expect(
+        find.text(t.translate('auth_invalid_credentials_error')),
+        findsOneWidget,
+      );
+
+      await tapText(tester, 'auth_login_button');
+      expect(find.byType(LoginPage), findsNothing);
+      expect(find.byType(WorldMapPage), findsOneWidget);
+
+      await tapText(tester, 'auth_sign_out');
+      expect(find.byType(RegisterPage), findsOneWidget);
+    });
+
+    testWidgets('übernimmt die E-Mail beim Zurücksetzen des Passworts', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tapText(tester, 'auth_go_to_login');
+      await enterText(tester, 'auth_email', 'lena@example.com');
+      await tapText(tester, 'auth_forgot_password');
+      expect(find.byType(ForgotPasswordPage), findsOneWidget);
+      expect(find.text('lena@example.com'), findsOneWidget);
+
+      await tapText(tester, 'auth_send_link');
+      expect(
+        find.text(t.translate('auth_reset_email_sent_title')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('legt über den Link ein neues Passwort fest', (tester) async {
+      userRepository.hasTrackingHintSeen = true;
+      await pumpApp(tester);
+      authRepository.addSession(AuthSessionStatus.passwordRecovery);
+      await pumpTransition(tester);
+      expect(find.byType(ResetPasswordPage), findsOneWidget);
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.first, 'neuesPasswort');
+      await tester.enterText(fields.last, 'anderesPasswort');
+      await tapText(tester, 'auth_save_password');
+      expect(
+        find.text(t.translate('auth_passwords_do_not_match_error')),
+        findsOneWidget,
+      );
+
+      await tester.enterText(fields.last, 'neuesPasswort');
+      await tapText(tester, 'auth_save_password');
+      expect(find.byType(WorldMapPage), findsOneWidget);
+    });
   });
 }
