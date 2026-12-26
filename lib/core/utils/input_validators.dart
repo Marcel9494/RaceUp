@@ -6,8 +6,8 @@ const int maxNameLength = 50;
 // Die Funktionen geben den Übersetzungsschlüssel des Fehlers zurück oder
 // `null`, wenn die Eingabe gültig ist.
 
-String? validateFirstNameInput(String? input) {
-  return (input ?? '').trim().isEmpty ? 'auth_empty_first_name_error' : null;
+String? validateNameInput(String? input) {
+  return (input ?? '').trim().isEmpty ? 'auth_empty_name_error' : null;
 }
 
 String? validateEmailInput(String? input) {

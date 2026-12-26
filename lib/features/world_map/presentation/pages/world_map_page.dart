@@ -9,9 +9,9 @@ import '../../../../l10n/app_localizations.dart';
 
 /// Platzhalter für die Weltkarte, die Startseite nach der Anmeldung.
 class WorldMapPage extends StatelessWidget {
-  final String firstName;
+  final String name;
 
-  const WorldMapPage({super.key, required this.firstName});
+  const WorldMapPage({super.key, required this.name});
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +29,11 @@ class WorldMapPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      firstName.isEmpty
+                      name.isEmpty
                           ? t.translate('world_map_title_without_name')
                           : t
                                 .translate('world_map_title')
-                                .replaceAll('{name}', firstName),
+                                .replaceAll('{name}', name),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 28.0,

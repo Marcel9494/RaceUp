@@ -3,8 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Profil eines Läufers aus der Tabelle `users`.
 class User extends Equatable {
   final String id;
-  final String firstName;
-  final String? lastName;
+  final String name;
 
   /// Sprache (ISO 639) und Land (ISO 3166-1), z. B. `de_AT`. Das Land ist
   /// relevant für die nationalen Ligen.
@@ -16,8 +15,7 @@ class User extends Equatable {
 
   const User({
     required this.id,
-    required this.firstName,
-    this.lastName,
+    required this.name,
     this.locale,
     required this.hasTrackingHintSeen,
     required this.createdAt,
@@ -26,8 +24,7 @@ class User extends Equatable {
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'] as String,
-      firstName: json['first_name'] as String,
-      lastName: json['last_name'] as String?,
+      name: json['name'] as String,
       locale: json['locale'] as String?,
       hasTrackingHintSeen: json['has_tracking_hint_seen'] as bool,
       createdAt: DateTime.parse(json['created_at'] as String),
@@ -37,8 +34,7 @@ class User extends Equatable {
   User copyWith({String? locale, bool? hasTrackingHintSeen}) {
     return User(
       id: id,
-      firstName: firstName,
-      lastName: lastName,
+      name: name,
       locale: locale ?? this.locale,
       hasTrackingHintSeen: hasTrackingHintSeen ?? this.hasTrackingHintSeen,
       createdAt: createdAt,
@@ -48,8 +44,7 @@ class User extends Equatable {
   @override
   List<Object?> get props => [
     id,
-    firstName,
-    lastName,
+    name,
     locale,
     hasTrackingHintSeen,
     createdAt,

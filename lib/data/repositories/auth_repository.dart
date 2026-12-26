@@ -38,7 +38,7 @@ class AuthRepository {
 
   /// Registriert einen neuen Benutzer und meldet ihn direkt an.
   Future<void> signUp({
-    required String firstName,
+    required String name,
     required String email,
     required String password,
     required String locale,
@@ -47,7 +47,7 @@ class AuthRepository {
       () => _auth.signUp(
         email: email,
         password: password,
-        data: {'first_name': firstName, 'locale': locale},
+        data: {'name': name, 'locale': locale},
       ),
     );
     // Passiert nur, wenn in Supabase „Confirm email“ eingeschaltet ist.

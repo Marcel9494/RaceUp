@@ -28,13 +28,13 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
   @override
   void dispose() {
-    _firstNameController.dispose();
+    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -47,7 +47,7 @@ class _RegisterPageState extends State<RegisterPage> {
     }
     context.read<AuthBloc>().add(
       AuthRegisterRequested(
-        firstName: _firstNameController.text,
+        name: _nameController.text,
         email: _emailController.text,
         password: _passwordController.text,
         locale: deviceLocaleCode(),
@@ -109,9 +109,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AuthTextField.firstName(
-                        controller: _firstNameController,
-                        label: t.translate('auth_first_name'),
+                      AuthTextField.name(
+                        controller: _nameController,
+                        label: t.translate('auth_name'),
                       ),
                       const SizedBox(height: 16.0),
                       AuthTextField.email(

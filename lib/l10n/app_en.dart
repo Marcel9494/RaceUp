@@ -14,7 +14,7 @@ const Map<String, String> en = {
   'auth_no_account_question': 'No account yet?',
   'auth_go_to_register': 'Sign up now',
   'auth_or': 'or',
-  'auth_first_name': 'First name',
+  'auth_name': 'Name',
   'auth_email': 'Email',
   'auth_password': 'Password',
   'auth_password_helper': 'At least {count} characters',
@@ -54,7 +54,7 @@ const Map<String, String> en = {
   'auth_tracking_hint_settings':
       'You can connect it in the settings at any time. Without a connection, you record your runs directly in RaceUp.',
   'auth_tracking_hint_button': 'Got it',
-  'auth_empty_first_name_error': 'Please enter your first name.',
+  'auth_empty_name_error': 'Please enter your name.',
   'auth_empty_email_error': 'Please enter an email address.',
   'auth_invalid_email_error': 'Please enter a valid email address.',
   'auth_empty_password_error': 'Please enter a password.',

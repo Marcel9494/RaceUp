@@ -132,7 +132,7 @@ void main() {
   group('Authentifizierung', () {
     testWidgets('führt von der Registrierung zur Weltkarte', (tester) async {
       await pumpApp(tester);
-      await enterText(tester, 'auth_first_name', 'Lena');
+      await enterText(tester, 'auth_name', 'Lena');
       await enterText(tester, 'auth_email', 'lena@example.com');
       await enterText(tester, 'auth_password', 'geheim123');
       await tapText(tester, 'auth_register_button');
@@ -150,7 +150,7 @@ void main() {
       await tapText(tester, 'auth_register_button');
 
       for (final errorKey in [
-        'auth_empty_first_name_error',
+        'auth_empty_name_error',
         'auth_invalid_email_error',
         'auth_short_password_error',
       ]) {

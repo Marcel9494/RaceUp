@@ -10,7 +10,7 @@ class FakeUserRepository implements UserRepository {
   Future<User> loadUser(String userId) async {
     return User(
       id: userId,
-      firstName: 'Lena',
+      name: 'Lena',
       locale: locale,
       hasTrackingHintSeen: hasTrackingHintSeen,
       createdAt: DateTime.utc(2026, 12, 24),

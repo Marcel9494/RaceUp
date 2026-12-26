@@ -54,7 +54,7 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signUp({
-    required String firstName,
+    required String name,
     required String email,
     required String password,
     required String locale,

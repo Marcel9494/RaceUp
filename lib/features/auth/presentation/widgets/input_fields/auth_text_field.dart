@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/utils/input_validators.dart';
 import '../../../../../l10n/app_localizations.dart';
 
-/// Eingabefeld für Vorname und E-Mail-Adresse.
+/// Eingabefeld für Name und E-Mail-Adresse.
 class AuthTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
@@ -18,13 +18,13 @@ class AuthTextField extends StatelessWidget {
   final int? maxLength;
   final VoidCallback? onSubmitted;
 
-  const AuthTextField.firstName({
+  const AuthTextField.name({
     super.key,
     required this.controller,
     required this.label,
   }) : icon = Icons.person_rounded,
-       validator = validateFirstNameInput,
-       autofillHints = const [AutofillHints.givenName],
+       validator = validateNameInput,
+       autofillHints = const [AutofillHints.name],
        keyboardType = TextInputType.name,
        textCapitalization = TextCapitalization.words,
        textInputAction = TextInputAction.next,

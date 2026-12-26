@@ -22,7 +22,7 @@ void main() {
     password: 'geheim123',
   );
   const registerEvent = AuthRegisterRequested(
-    firstName: 'Lena',
+    name: 'Lena',
     email: 'lena@example.com',
     password: 'geheim123',
     locale: 'de_DE',

@@ -27,7 +27,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         AuthAction.register,
         emit,
         () => authRepository.signUp(
-          firstName: event.firstName.trim(),
+          name: event.name.trim(),
           email: event.email.trim(),
           password: event.password,
           locale: event.locale,

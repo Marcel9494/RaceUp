@@ -18,7 +18,7 @@ final class AuthLoginRequested extends AuthEvent {
 }
 
 final class AuthRegisterRequested extends AuthEvent {
-  final String firstName;
+  final String name;
   final String email;
   final String password;
 
@@ -26,14 +26,14 @@ final class AuthRegisterRequested extends AuthEvent {
   final String locale;
 
   const AuthRegisterRequested({
-    required this.firstName,
+    required this.name,
     required this.email,
     required this.password,
     required this.locale,
   });
 
   @override
-  List<Object?> get props => [firstName, email, password, locale];
+  List<Object?> get props => [name, email, password, locale];
 }
 
 final class AuthGoogleSignInRequested extends AuthEvent {
