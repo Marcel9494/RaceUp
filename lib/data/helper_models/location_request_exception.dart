@@ -6,6 +6,9 @@ enum LocationErrorType {
   /// Einstellungen des Geräts erlauben.
   accessDeniedForever,
 
+  /// Der Benutzer hat nur den ungefähren Standort erlaubt.
+  accessImprecise,
+
   /// Die Standortdienste des Geräts sind ausgeschaltet.
   serviceDisabled,
   unknown,

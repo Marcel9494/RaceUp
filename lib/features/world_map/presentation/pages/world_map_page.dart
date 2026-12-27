@@ -9,9 +9,9 @@ import '../../../../blocs/run/run_bloc.dart';
 import '../../../../blocs/run/run_event.dart';
 import '../../../../blocs/run/run_state.dart';
 import '../../../../core/consts/google_maps_consts.dart';
-import '../../../../core/styles/app_colors.dart';
 import '../../../../core/styles/map_style.dart';
 import '../../../../core/utils/app_snack_bar.dart';
+import '../../../../core/utils/map_route.dart';
 import '../../../../core/widgets/info_view.dart';
 import '../../../../data/helper_models/geo_position.dart';
 import '../../../../data/helper_models/home_tab.dart';
@@ -20,6 +20,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../widgets/current_position_button.dart';
 import '../widgets/run_info_card.dart';
 import '../widgets/run_marker_icon.dart';
+import '../widgets/start_run_button.dart';
 
 /// Weltkarte mit dem eigenen Standort und Läufen, die sich antippen lassen.
 ///
@@ -72,9 +73,6 @@ class _WorldMapPageState extends State<WorldMapPage> {
     }
   }
 
-  LatLng _toLatLng(GeoPosition position) =>
-      LatLng(position.latitude, position.longitude);
-
   void _onMapCreated(GoogleMapController controller) {
     _mapController = controller;
     final locationState = context.read<LocationBloc>().state;
@@ -90,7 +88,7 @@ class _WorldMapPageState extends State<WorldMapPage> {
       return;
     }
     final cameraUpdate = CameraUpdate.newLatLngZoom(
-      _toLatLng(position),
+      toLatLng(position),
       _currentPositionZoom,
     );
     if (_isCentered) {
@@ -149,7 +147,7 @@ class _WorldMapPageState extends State<WorldMapPage> {
       for (final run in runs)
         Marker(
           markerId: MarkerId(run.id),
-          position: _toLatLng(run.route.first),
+          position: toLatLng(run.route.first),
           icon: icon,
           anchor: const Offset(0.5, 0.5),
           consumeTapEvents: true,
@@ -158,27 +156,15 @@ class _WorldMapPageState extends State<WorldMapPage> {
     };
   }
 
-  /// Jede Strecke besteht aus einer Linie und einem breiteren Schein darunter.
   Set<Polyline> _buildRunRoutes(List<Run> runs) {
     return {
       for (final run in runs)
-        for (final isGlow in [true, false])
-          Polyline(
-            polylineId: PolylineId(isGlow ? '${run.id}-glow' : run.id),
-            points: [for (final position in run.route) _toLatLng(position)],
-            color: isGlow
-                ? AppColors.accent.withValues(
-                    alpha: run.id == _selectedRunId ? 0.4 : 0.2,
-                  )
-                : AppColors.accent,
-            width: isGlow ? 14 : 5,
-            zIndex: isGlow ? 0 : 1,
-            startCap: Cap.roundCap,
-            endCap: Cap.roundCap,
-            jointType: JointType.round,
-            consumeTapEvents: true,
-            onTap: () => _selectRun(run.id),
-          ),
+        ...createRoutePolylines(
+          id: run.id,
+          route: run.route,
+          isHighlighted: run.id == _selectedRunId,
+          onTap: () => _selectRun(run.id),
+        ),
     };
   }
 
@@ -207,7 +193,7 @@ class _WorldMapPageState extends State<WorldMapPage> {
             children: [
               GoogleMap(
                 initialCameraPosition: CameraPosition(
-                  target: _toLatLng(_defaultPosition),
+                  target: toLatLng(_defaultPosition),
                   zoom: _defaultZoom,
                 ),
                 style: darkMapStyle,
@@ -241,16 +227,24 @@ class _WorldMapPageState extends State<WorldMapPage> {
     );
   }
 
-  /// Button für den eigenen Standort und darunter der ausgewählte Lauf.
+  /// Buttons für einen neuen Lauf und den eigenen Standort, darunter der
+  /// ausgewählte Lauf.
   Widget _buildOverlay(List<Run> runs, {required bool isLocating}) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        CurrentPositionButton(
-          isLoading: isLocating,
-          onPressed: () =>
-              context.read<LocationBloc>().add(const CurrentPositionRequested()),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Flexible(child: StartRunButton()),
+            const SizedBox(width: 16.0),
+            CurrentPositionButton(
+              isLoading: isLocating,
+              onPressed: () => context.read<LocationBloc>().add(
+                const CurrentPositionRequested(),
+              ),
+            ),
+          ],
         ),
         for (final run in runs)
           if (run.id == _selectedRunId) ...[

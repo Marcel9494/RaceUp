@@ -56,7 +56,7 @@ void main() {
       LocationLoading(hasAccess: false),
       LocationFailure(
         hasAccess: false,
-        messageKey: 'world_map_location_denied_forever_error',
+        messageKey: 'location_denied_forever_error',
       ),
     ]);
   });
@@ -68,7 +68,7 @@ void main() {
       LocationLoading(hasAccess: true),
       LocationFailure(
         hasAccess: true,
-        messageKey: 'world_map_location_service_disabled_error',
+        messageKey: 'location_service_disabled_error',
       ),
     ]);
   });

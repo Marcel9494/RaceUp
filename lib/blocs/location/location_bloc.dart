@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/utils/location_error_message.dart';
 import '../../data/helper_models/location_request_exception.dart';
 import '../../data/repositories/location_repository.dart';
 import 'location_event.dart';
@@ -57,7 +58,7 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
       emit(
         LocationFailure(
           hasAccess: hasAccess,
-          messageKey: _messageKeyFor(exception.type),
+          messageKey: locationErrorMessageKey(exception.type),
         ),
       );
     } catch (error, stackTrace) {
@@ -65,20 +66,9 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
       emit(
         LocationFailure(
           hasAccess: hasAccess,
-          messageKey: _messageKeyFor(LocationErrorType.unknown),
+          messageKey: locationErrorMessageKey(LocationErrorType.unknown),
         ),
       );
     }
-  }
-
-  String _messageKeyFor(LocationErrorType type) {
-    return switch (type) {
-      LocationErrorType.accessDenied => 'world_map_location_denied_error',
-      LocationErrorType.accessDeniedForever =>
-        'world_map_location_denied_forever_error',
-      LocationErrorType.serviceDisabled =>
-        'world_map_location_service_disabled_error',
-      LocationErrorType.unknown => 'world_map_location_unknown_error',
-    };
   }
 }

@@ -1,0 +1,236 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../core/utils/geo_distance.dart';
+import '../../core/utils/location_error_message.dart';
+import '../../core/utils/pace_calculator.dart';
+import '../../data/helper_models/geo_position.dart';
+import '../../data/helper_models/location_request_exception.dart';
+import '../../data/helper_models/run_recording.dart';
+import '../../data/helper_models/track_point.dart';
+import '../../data/repositories/location_repository.dart';
+import '../../data/repositories/run_repository.dart';
+import 'run_recording_event.dart';
+import 'run_recording_state.dart';
+
+/// Zeichnet einen Lauf auf und speichert ihn am Ende.
+///
+/// Gehört zu genau einem Lauf. Wird der Bloc geschlossen, endet auch die
+/// Messung der Position.
+class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
+  /// Ungenauere Punkte würden die Strecke verfälschen.
+  static const double _maxAccuracyInMeters = 30.0;
+
+  /// Kürzere Aufzeichnungen sind kein Lauf, sondern Schwankungen des GPS.
+  static const double _minDistanceInMeters = 10.0;
+
+  /// Zeitraum, aus dem die aktuelle Pace berechnet wird.
+  static const Duration _currentPaceWindow = Duration(seconds: 30);
+
+  /// Danach gilt der Benutzer ohne neue Position als stehend.
+  static const Duration _standingTimeout = Duration(seconds: 15);
+
+  final LocationRepository locationRepository;
+  final RunRepository runRepository;
+  final DateTime Function() _now;
+
+  StreamSubscription<TrackPoint>? _trackSubscription;
+  Timer? _timer;
+
+  DateTime? _startedAt;
+  DateTime? _lastPointReceivedAt;
+  double _distanceInMeters = 0.0;
+  List<GeoPosition> _route = const [];
+  List<TrackPoint> _recentPoints = const [];
+
+  RunRecordingBloc({
+    required this.locationRepository,
+    required this.runRepository,
+    DateTime Function() now = DateTime.now,
+  }) : _now = now,
+       super(const RunRecordingInitial()) {
+    on<StartRunRecording>(_onStart);
+    on<TrackPointReceived>(_onTrackPointReceived);
+    on<TrackingFailed>(_onTrackingFailed);
+    on<RunRecordingTicked>(_onTicked);
+    on<FinishRunRecording>(_onFinish);
+    on<SaveRunRecording>(_onSave);
+  }
+
+  Future<void> _onStart(
+    StartRunRecording event,
+    Emitter<RunRecordingState> emit,
+  ) async {
+    if (state is! RunRecordingInitial && state is! RunRecordingFailure) {
+      return;
+    }
+    _reset();
+    emit(const RunRecordingStarting());
+    try {
+      await locationRepository.requestPreciseAccess();
+    } catch (error, stackTrace) {
+      emit(_createFailure(error, stackTrace));
+      return;
+    }
+    // Der Benutzer kann die Seite in der Zwischenzeit verlassen haben.
+    if (emit.isDone) {
+      return;
+    }
+    _trackSubscription = locationRepository
+        .watchTrackPoints(
+          notificationTitle: event.notificationTitle,
+          notificationText: event.notificationText,
+        )
+        .listen(
+          (point) => add(TrackPointReceived(point: point)),
+          onError: (Object error) => add(TrackingFailed(error: error)),
+        );
+  }
+
+  void _onTrackPointReceived(
+    TrackPointReceived event,
+    Emitter<RunRecordingState> emit,
+  ) {
+    final point = event.point;
+    if (!_isTracking || point.accuracyInMeters > _maxAccuracyInMeters) {
+      return;
+    }
+    _startedAt ??= _now();
+    _lastPointReceivedAt = _now();
+    if (_route.isNotEmpty) {
+      _distanceInMeters += calculateDistance(_route.last, point.position);
+    }
+    _route = List.unmodifiable([..._route, point.position]);
+    _recentPoints = [
+      for (final recentPoint in _recentPoints)
+        if (point.recordedAt.difference(recentPoint.recordedAt) <=
+            _currentPaceWindow)
+          recentPoint,
+      point,
+    ];
+    _timer ??= Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => add(const RunRecordingTicked()),
+    );
+    emit(_createInProgress());
+  }
+
+  Future<void> _onTrackingFailed(
+    TrackingFailed event,
+    Emitter<RunRecordingState> emit,
+  ) async {
+    // Fällt die Ortung während des Laufs aus, geht er danach einfach weiter.
+    if (state is! RunRecordingStarting) {
+      return;
+    }
+    await _stopTracking();
+    emit(_createFailure(event.error, StackTrace.current));
+  }
+
+  void _onTicked(RunRecordingTicked event, Emitter<RunRecordingState> emit) {
+    if (state is RunRecordingInProgress) {
+      emit(_createInProgress());
+    }
+  }
+
+  Future<void> _onFinish(
+    FinishRunRecording event,
+    Emitter<RunRecordingState> emit,
+  ) async {
+    if (state is! RunRecordingInProgress) {
+      return;
+    }
+    final recording = _createRecording();
+    if (recording.distanceInMeters < _minDistanceInMeters ||
+        recording.duration.inSeconds == 0) {
+      emit(const RunRecordingFailure(messageKey: 'run_recording_empty_error'));
+      await _stopTracking();
+      return;
+    }
+    emit(RunRecordingSaving(recording: recording));
+    await _stopTracking();
+    await _save(recording, emit);
+  }
+
+  Future<void> _onSave(
+    SaveRunRecording event,
+    Emitter<RunRecordingState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is RunRecordingSaveFailure) {
+      final recording = currentState.recording!;
+      emit(RunRecordingSaving(recording: recording));
+      await _save(recording, emit);
+    }
+  }
+
+  Future<void> _save(
+    RunRecording recording,
+    Emitter<RunRecordingState> emit,
+  ) async {
+    try {
+      await runRepository.saveRun(recording);
+      emit(RunRecordingSaved(recording: recording));
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      emit(RunRecordingSaveFailure(recording: recording));
+    }
+  }
+
+  bool get _isTracking =>
+      state is RunRecordingStarting || state is RunRecordingInProgress;
+
+  RunRecordingInProgress _createInProgress() {
+    final isStanding =
+        _now().difference(_lastPointReceivedAt!) > _standingTimeout;
+    return RunRecordingInProgress(
+      recording: _createRecording(),
+      currentPace: isStanding ? null : calculateCurrentPace(_recentPoints),
+    );
+  }
+
+  RunRecording _createRecording() {
+    final startedAt = _startedAt!;
+    return RunRecording(
+      startedAt: startedAt,
+      duration: Duration(seconds: _now().difference(startedAt).inSeconds),
+      distanceInMeters: _distanceInMeters,
+      route: _route,
+    );
+  }
+
+  RunRecordingFailure _createFailure(Object error, StackTrace stackTrace) {
+    if (error is LocationRequestException) {
+      return RunRecordingFailure(
+        messageKey: locationErrorMessageKey(error.type),
+      );
+    }
+    addError(error, stackTrace);
+    return RunRecordingFailure(
+      messageKey: locationErrorMessageKey(LocationErrorType.unknown),
+    );
+  }
+
+  void _reset() {
+    _startedAt = null;
+    _lastPointReceivedAt = null;
+    _distanceInMeters = 0.0;
+    _route = const [];
+    _recentPoints = const [];
+  }
+
+  Future<void> _stopTracking() async {
+    _timer?.cancel();
+    _timer = null;
+    final trackSubscription = _trackSubscription;
+    _trackSubscription = null;
+    await trackSubscription?.cancel();
+  }
+
+  @override
+  Future<void> close() async {
+    await _stopTracking();
+    return super.close();
+  }
+}

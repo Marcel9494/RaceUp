@@ -2,6 +2,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../helper_models/geo_position.dart';
 import '../helper_models/location_request_exception.dart';
+import '../helper_models/track_point.dart';
 
 /// Einzige Stelle mit Zugriff auf den Standort des Geräts.
 ///
@@ -11,6 +12,10 @@ class LocationRepository {
 
   /// So alt darf die letzte bekannte Position beim Öffnen der Karte sein.
   static const Duration _maxPositionAge = Duration(minutes: 10);
+
+  /// Abstände, in denen während eines Laufs neue Punkte gemessen werden.
+  static const Duration _trackInterval = Duration(seconds: 2);
+  static const int _trackDistanceInMeters = 5;
 
   /// Fragt den Benutzer nach dem Zugriff, falls er ihn noch nicht erlaubt hat.
   Future<void> requestAccess() async {
@@ -28,6 +33,59 @@ class LocationRepository {
       case LocationPermission.denied || LocationPermission.unableToDetermine:
         throw const LocationRequestException(LocationErrorType.accessDenied);
     }
+  }
+
+  /// Wie [requestAccess], verlangt aber den genauen Standort. Mit dem
+  /// ungefähren lässt sich keine Strecke messen.
+  Future<void> requestPreciseAccess() async {
+    await requestAccess();
+    if (await _isAccessImprecise()) {
+      // Android bietet hier an, auf den genauen Standort umzustellen.
+      await Geolocator.requestPermission();
+      if (await _isAccessImprecise()) {
+        throw const LocationRequestException(LocationErrorType.accessImprecise);
+      }
+    }
+  }
+
+  Future<bool> _isAccessImprecise() async =>
+      await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.reduced;
+
+  /// Misst laufend die Position, auch bei gesperrtem Bildschirm.
+  ///
+  /// Android zeigt dafür eine Benachrichtigung an. Die Messung endet, sobald
+  /// niemand mehr zuhört.
+  Stream<TrackPoint> watchTrackPoints({
+    required String notificationTitle,
+    required String notificationText,
+  }) {
+    return Geolocator.getPositionStream(
+          locationSettings: AndroidSettings(
+            accuracy: LocationAccuracy.best,
+            distanceFilter: _trackDistanceInMeters,
+            intervalDuration: _trackInterval,
+            foregroundNotificationConfig: ForegroundNotificationConfig(
+              notificationTitle: notificationTitle,
+              notificationText: notificationText,
+              notificationChannelName: notificationTitle,
+              enableWakeLock: true,
+              setOngoing: true,
+            ),
+          ),
+        )
+        .map(
+          (position) => TrackPoint(
+            position: _mapPosition(position),
+            recordedAt: position.timestamp,
+            accuracyInMeters: position.accuracy,
+          ),
+        )
+        .handleError(
+          (Object error) => throw const LocationRequestException(
+            LocationErrorType.serviceDisabled,
+          ),
+          test: (error) => error is LocationServiceDisabledException,
+        );
   }
 
   /// Nutzt die letzte bekannte Position, damit die Karte ohne Wartezeit beim

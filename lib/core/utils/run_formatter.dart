@@ -8,14 +8,18 @@ String formatDuration(Duration duration) {
       : '$hours:${_twoDigits(minutes)}:$seconds';
 }
 
-/// Formatiert die Pace in Minuten pro Kilometer, z. B. 5:30.
-String formatPace(Duration duration, double distanceInMeters) {
-  if (distanceInMeters <= 0.0) {
-    return '-';
-  }
-  return formatDuration(
-    Duration(seconds: (duration.inSeconds * 1000.0 / distanceInMeters).round()),
-  );
+/// Formatiert die Zeit pro Kilometer, z. B. 5:30.
+String formatPace(Duration? pace) => pace == null ? '-' : formatDuration(pace);
+
+/// Übersetzungsschlüssel für den Titel eines Laufs, je nach Tageszeit.
+String runTitleKey(DateTime startedAt) {
+  return switch (startedAt.hour) {
+    >= 5 && < 11 => 'run_title_morning',
+    >= 11 && < 14 => 'run_title_midday',
+    >= 14 && < 18 => 'run_title_afternoon',
+    >= 18 && < 22 => 'run_title_evening',
+    _ => 'run_title_night',
+  };
 }
 
 String _twoDigits(int value) => value.toString().padLeft(2, '0');

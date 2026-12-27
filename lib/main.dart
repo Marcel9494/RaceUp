@@ -9,6 +9,7 @@ import 'blocs/location/location_bloc.dart';
 import 'blocs/onboarding/onboarding_bloc.dart';
 import 'blocs/onboarding/onboarding_event.dart';
 import 'blocs/run/run_bloc.dart';
+import 'blocs/run_recording/run_recording_bloc.dart';
 import 'blocs/session/session_bloc.dart';
 import 'blocs/session/session_event.dart';
 import 'blocs/user/user_bloc.dart';
@@ -23,6 +24,7 @@ import 'data/repositories/user_repository.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_gate_page.dart';
+import 'features/run_recording/presentation/pages/run_recording_page.dart';
 import 'features/settings/presentation/pages/settings_page.dart';
 import 'features/user_profile/presentation/pages/user_profile_page.dart';
 import 'l10n/app_localizations.dart';
@@ -114,6 +116,13 @@ class RaceUpApp extends StatelessWidget {
                 ModalRoute.of(context)?.settings.arguments as String? ?? '',
           ),
           settingsRoute: (context) => const SettingsPage(),
+          runRecordingRoute: (context) => BlocProvider(
+            create: (context) => RunRecordingBloc(
+              locationRepository: context.read<LocationRepository>(),
+              runRepository: context.read<RunRepository>(),
+            ),
+            child: const RunRecordingPage(),
+          ),
           userProfileRoute: (context) => UserProfilePage(
             user: ModalRoute.of(context)!.settings.arguments! as UserPreview,
           ),
