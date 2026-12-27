@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Profil eines Läufers aus der Tabelle `users`.
+/// Profil eines Benutzers aus der Tabelle `users`.
 class User extends Equatable {
   final String id;
   final String name;

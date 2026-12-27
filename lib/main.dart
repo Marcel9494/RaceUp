@@ -14,7 +14,7 @@ import 'blocs/session/session_event.dart';
 import 'blocs/user/user_bloc.dart';
 import 'core/consts/route_consts.dart';
 import 'core/styles/app_theme.dart';
-import 'data/helper_models/runner.dart';
+import 'data/helper_models/user_preview.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
@@ -23,8 +23,8 @@ import 'data/repositories/user_repository.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_gate_page.dart';
-import 'features/profile/presentation/pages/runner_profile_page.dart';
 import 'features/settings/presentation/pages/settings_page.dart';
+import 'features/user_profile/presentation/pages/user_profile_page.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -114,8 +114,8 @@ class RaceUpApp extends StatelessWidget {
                 ModalRoute.of(context)?.settings.arguments as String? ?? '',
           ),
           settingsRoute: (context) => const SettingsPage(),
-          runnerProfileRoute: (context) => RunnerProfilePage(
-            runner: ModalRoute.of(context)!.settings.arguments! as Runner,
+          userProfileRoute: (context) => UserProfilePage(
+            user: ModalRoute.of(context)!.settings.arguments! as UserPreview,
           ),
         },
       ),

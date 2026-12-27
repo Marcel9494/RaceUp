@@ -4,7 +4,7 @@ import '../../../../core/consts/route_consts.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../core/utils/distance_formatter.dart';
 import '../../../../core/utils/run_formatter.dart';
-import '../../../../data/helper_models/runner.dart';
+import '../../../../data/helper_models/user_preview.dart';
 import '../../../../data/models/run.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -76,7 +76,7 @@ class RunInfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4.0),
-            _RunnerTile(runner: run.runner),
+            _UserTile(user: run.user),
             const SizedBox(height: 8.0),
             Row(
               children: [
@@ -115,11 +115,11 @@ class RunInfoCard extends StatelessWidget {
   }
 }
 
-/// Läufer des Laufs. Öffnet beim Antippen sein Profil.
-class _RunnerTile extends StatelessWidget {
-  final Runner runner;
+/// Benutzer, der den Lauf gelaufen ist. Öffnet beim Antippen sein Profil.
+class _UserTile extends StatelessWidget {
+  final UserPreview user;
 
-  const _RunnerTile({required this.runner});
+  const _UserTile({required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -133,14 +133,14 @@ class _RunnerTile extends StatelessWidget {
         foregroundColor: AppColors.accent,
         child: const Icon(Icons.person_rounded, size: 20.0),
       ),
-      title: Text(runner.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: const Icon(
         Icons.chevron_right_rounded,
         color: AppColors.mutedText,
       ),
       onTap: () => Navigator.of(
         context,
-      ).pushNamed(runnerProfileRoute, arguments: runner),
+      ).pushNamed(userProfileRoute, arguments: user),
     );
   }
 }
