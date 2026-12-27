@@ -25,6 +25,7 @@ class CurrentPositionButton extends StatelessWidget {
       ).translate('world_map_current_position_button'),
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.accent,
+      shape: const CircleBorder(side: BorderSide(color: AppColors.outline)),
       child: isLoading
           ? const SizedBox.square(
               dimension: 20.0,

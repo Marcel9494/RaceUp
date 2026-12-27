@@ -21,6 +21,9 @@ class FakeLocationRepository implements LocationRepository {
   }
 
   @override
+  Future<GeoPosition> loadStartPosition() => loadCurrentPosition();
+
+  @override
   Future<GeoPosition> loadCurrentPosition() async {
     final error = positionError;
     if (error != null) {

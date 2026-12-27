@@ -1,0 +1,20 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:race_up/core/utils/run_formatter.dart';
+
+void main() {
+  test('formatiert die Dauer mit und ohne Stunden', () {
+    expect(formatDuration(const Duration(minutes: 26, seconds: 4)), '26:04');
+    expect(
+      formatDuration(const Duration(hours: 1, minutes: 5, seconds: 9)),
+      '1:05:09',
+    );
+  });
+
+  test('berechnet die Pace pro Kilometer', () {
+    expect(
+      formatPace(const Duration(minutes: 26, seconds: 24), 4800.0),
+      '5:30',
+    );
+    expect(formatPace(const Duration(minutes: 5), 0.0), '-');
+  });
+}

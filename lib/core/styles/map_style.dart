@@ -1,11 +1,12 @@
 /// Dunkles Design für Google Maps, passend zu den Farben der App.
 ///
+/// Land in neutralem Grau, Wasser und wichtige Wege dezent in Richtung Cyan.
 /// Aufbau: https://developers.google.com/maps/documentation/android-sdk/style-reference
 const String darkMapStyle = '''
 [
   {
     "elementType": "geometry",
-    "stylers": [{"color": "#2a2a2a"}]
+    "stylers": [{"color": "#262c2e"}]
   },
   {
     "elementType": "labels.icon",
@@ -13,7 +14,7 @@ const String darkMapStyle = '''
   },
   {
     "elementType": "labels.text.fill",
-    "stylers": [{"color": "#b3b3b3"}]
+    "stylers": [{"color": "#9fb0b3"}]
   },
   {
     "elementType": "labels.text.stroke",
@@ -22,16 +23,35 @@ const String darkMapStyle = '''
   {
     "featureType": "administrative",
     "elementType": "geometry.stroke",
-    "stylers": [{"color": "#555555"}]
+    "stylers": [{"color": "#4d6b70"}]
+  },
+  {
+    "featureType": "administrative.land_parcel",
+    "stylers": [{"visibility": "off"}]
+  },
+  {
+    "featureType": "administrative.locality",
+    "elementType": "labels.text.fill",
+    "stylers": [{"color": "#e0e6e7"}]
   },
   {
     "featureType": "poi",
     "stylers": [{"visibility": "off"}]
   },
   {
+    "featureType": "poi.park",
+    "elementType": "geometry",
+    "stylers": [{"visibility": "on"}, {"color": "#1f3a34"}]
+  },
+  {
     "featureType": "road",
     "elementType": "geometry",
-    "stylers": [{"color": "#3a3a3a"}]
+    "stylers": [{"color": "#3a4447"}]
+  },
+  {
+    "featureType": "road.highway",
+    "elementType": "geometry",
+    "stylers": [{"color": "#46656a"}]
   },
   {
     "featureType": "transit",
@@ -40,7 +60,12 @@ const String darkMapStyle = '''
   {
     "featureType": "water",
     "elementType": "geometry",
-    "stylers": [{"color": "#0c1f22"}]
+    "stylers": [{"color": "#08262b"}]
+  },
+  {
+    "featureType": "water",
+    "elementType": "labels.text.fill",
+    "stylers": [{"color": "#4f8f98"}]
   }
 ]
 ''';

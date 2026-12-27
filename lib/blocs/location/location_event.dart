@@ -7,7 +7,7 @@ sealed class LocationEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Die Karte wurde geöffnet und möchte den eigenen Standort anzeigen.
+/// Die Karte wurde geöffnet und möchte beim eigenen Standort beginnen.
 final class LocationAccessRequested extends LocationEvent {
   const LocationAccessRequested();
 }

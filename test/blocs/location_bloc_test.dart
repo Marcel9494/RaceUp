@@ -26,15 +26,18 @@ void main() {
     await expectation;
   }
 
-  test('zeigt den Standort an, wenn der Zugriff erlaubt ist', () async {
+  test('beginnt beim Standort, wenn der Zugriff erlaubt ist', () async {
     await expectStates(const LocationAccessRequested(), const [
-      LocationInitial(hasAccess: true),
+      LocationLoading(hasAccess: false),
+      LocationLoading(hasAccess: true),
+      LocationLoaded(position: FakeLocationRepository.position),
     ]);
   });
 
   test('meldet beim Öffnen der Karte keinen Fehler ohne Zugriff', () async {
     repository.accessError = LocationErrorType.accessDenied;
     await expectStates(const LocationAccessRequested(), const [
+      LocationLoading(hasAccess: false),
       LocationInitial(),
     ]);
   });

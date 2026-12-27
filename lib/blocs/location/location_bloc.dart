@@ -19,15 +19,21 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     LocationAccessRequested event,
     Emitter<LocationState> emit,
   ) async {
+    // Die Karte funktioniert auch ohne Standort, daher folgt hier keine
+    // Fehlermeldung.
+    var hasAccess = false;
+    emit(const LocationLoading(hasAccess: false));
     try {
       await locationRepository.requestAccess();
-      emit(const LocationInitial(hasAccess: true));
+      hasAccess = true;
+      emit(const LocationLoading(hasAccess: true));
+      final position = await locationRepository.loadStartPosition();
+      emit(LocationLoaded(position: position));
     } on LocationRequestException {
-      // Die Karte funktioniert auch ohne Standort, daher folgt hier keine
-      // Fehlermeldung.
-      emit(const LocationInitial());
+      emit(LocationInitial(hasAccess: hasAccess));
     } catch (error, stackTrace) {
       addError(error, stackTrace);
+      emit(LocationInitial(hasAccess: hasAccess));
     }
   }
 
