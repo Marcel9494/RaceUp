@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'blocs/auth/auth_bloc.dart';
+import 'blocs/location/location_bloc.dart';
 import 'blocs/onboarding/onboarding_bloc.dart';
 import 'blocs/onboarding/onboarding_event.dart';
 import 'blocs/session/session_bloc.dart';
@@ -13,6 +14,7 @@ import 'blocs/user/user_bloc.dart';
 import 'core/consts/route_consts.dart';
 import 'core/styles/app_theme.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/location_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
 import 'data/repositories/user_repository.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
@@ -43,6 +45,7 @@ Future<void> main() async {
         RepositoryProvider(create: (context) => OnboardingRepository()),
         RepositoryProvider(create: (context) => AuthRepository()),
         RepositoryProvider(create: (context) => UserRepository()),
+        RepositoryProvider(create: (context) => LocationRepository()),
       ],
       child: const RaceUpApp(),
     ),
@@ -75,6 +78,11 @@ class RaceUpApp extends StatelessWidget {
         BlocProvider(
           create: (context) =>
               UserBloc(userRepository: context.read<UserRepository>()),
+        ),
+        BlocProvider(
+          create: (context) => LocationBloc(
+            locationRepository: context.read<LocationRepository>(),
+          ),
         ),
       ],
       child: MaterialApp(
