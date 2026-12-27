@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/styles/app_colors.dart';
+import '../styles/app_colors.dart';
 
-/// Kopfbereich der Authentifizierungsseiten mit Icon, Titel und Untertitel.
-class AuthHeader extends StatelessWidget {
+/// Kopfbereich einer Seite mit Icon, Titel und Untertitel.
+class IconHeader extends StatelessWidget {
   static const double _iconSize = 72.0;
 
   final IconData icon;
   final String title;
   final String subtitle;
 
-  const AuthHeader({
+  const IconHeader({
     super.key,
     this.icon = Icons.directions_run_rounded,
     required this.title,

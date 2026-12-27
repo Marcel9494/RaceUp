@@ -5,19 +5,26 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'blocs/auth/auth_bloc.dart';
+import 'blocs/location/location_bloc.dart';
 import 'blocs/onboarding/onboarding_bloc.dart';
 import 'blocs/onboarding/onboarding_event.dart';
+import 'blocs/run/run_bloc.dart';
 import 'blocs/session/session_bloc.dart';
 import 'blocs/session/session_event.dart';
 import 'blocs/user/user_bloc.dart';
 import 'core/consts/route_consts.dart';
 import 'core/styles/app_theme.dart';
+import 'data/helper_models/user_preview.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/location_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
+import 'data/repositories/run_repository.dart';
 import 'data/repositories/user_repository.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_gate_page.dart';
+import 'features/settings/presentation/pages/settings_page.dart';
+import 'features/user_profile/presentation/pages/user_profile_page.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -42,6 +49,8 @@ Future<void> main() async {
         RepositoryProvider(create: (context) => OnboardingRepository()),
         RepositoryProvider(create: (context) => AuthRepository()),
         RepositoryProvider(create: (context) => UserRepository()),
+        RepositoryProvider(create: (context) => LocationRepository()),
+        RepositoryProvider(create: (context) => RunRepository()),
       ],
       child: const RaceUpApp(),
     ),
@@ -75,6 +84,15 @@ class RaceUpApp extends StatelessWidget {
           create: (context) =>
               UserBloc(userRepository: context.read<UserRepository>()),
         ),
+        BlocProvider(
+          create: (context) => LocationBloc(
+            locationRepository: context.read<LocationRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) =>
+              RunBloc(runRepository: context.read<RunRepository>()),
+        ),
       ],
       child: MaterialApp(
         onGenerateTitle: (context) =>
@@ -94,6 +112,10 @@ class RaceUpApp extends StatelessWidget {
           forgotPasswordRoute: (context) => ForgotPasswordPage(
             initialEmail:
                 ModalRoute.of(context)?.settings.arguments as String? ?? '',
+          ),
+          settingsRoute: (context) => const SettingsPage(),
+          userProfileRoute: (context) => UserProfilePage(
+            user: ModalRoute.of(context)!.settings.arguments! as UserPreview,
           ),
         },
       ),

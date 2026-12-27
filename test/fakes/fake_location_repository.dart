@@ -1,0 +1,34 @@
+import 'package:race_up/data/helper_models/geo_position.dart';
+import 'package:race_up/data/helper_models/location_request_exception.dart';
+import 'package:race_up/data/repositories/location_repository.dart';
+
+/// Ersetzt den Standort des Geräts in den Tests.
+class FakeLocationRepository implements LocationRepository {
+  static const GeoPosition position = GeoPosition(
+    latitude: 48.4,
+    longitude: 10.0,
+  );
+
+  LocationErrorType? accessError;
+  LocationErrorType? positionError;
+
+  @override
+  Future<void> requestAccess() async {
+    final error = accessError;
+    if (error != null) {
+      throw LocationRequestException(error);
+    }
+  }
+
+  @override
+  Future<GeoPosition> loadStartPosition() => loadCurrentPosition();
+
+  @override
+  Future<GeoPosition> loadCurrentPosition() async {
+    final error = positionError;
+    if (error != null) {
+      throw LocationRequestException(error);
+    }
+    return position;
+  }
+}

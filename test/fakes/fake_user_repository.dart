@@ -1,7 +1,7 @@
 import 'package:race_up/data/models/user.dart';
 import 'package:race_up/data/repositories/user_repository.dart';
 
-/// Hält das Profil eines Läufers im Speicher statt in Supabase.
+/// Hält das Profil eines Benutzers im Speicher statt in Supabase.
 class FakeUserRepository implements UserRepository {
   bool hasTrackingHintSeen = false;
   String? locale;

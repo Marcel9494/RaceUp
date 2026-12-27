@@ -3,10 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../blocs/auth/auth_bloc.dart';
 import '../../../../../blocs/auth/auth_state.dart';
+import '../../../../../core/widgets/icon_header.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../buttons/auth_button.dart';
 import '../buttons/auth_switch_prompt.dart';
-import '../deco/auth_header.dart';
 
 /// Hinweis nach dem Versand einer E-Mail, die sich erneut anfordern lässt.
 class EmailSentView extends StatelessWidget {
@@ -31,7 +31,7 @@ class EmailSentView extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AuthHeader(
+        IconHeader(
           icon: Icons.mark_email_read_rounded,
           title: title,
           subtitle: description,

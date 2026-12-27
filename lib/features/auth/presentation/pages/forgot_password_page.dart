@@ -7,11 +7,11 @@ import '../../../../blocs/auth/auth_state.dart';
 import '../../../../core/consts/animation_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/app_snack_bar.dart';
+import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/buttons/auth_button.dart';
 import '../widgets/buttons/auth_switch_prompt.dart';
 import '../widgets/cards/auth_form_card.dart';
-import '../widgets/deco/auth_header.dart';
 import '../widgets/input_fields/auth_text_field.dart';
 import '../widgets/layout/auth_scaffold.dart';
 import '../widgets/layout/email_sent_view.dart';
@@ -113,7 +113,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AuthHeader(
+        IconHeader(
           icon: Icons.lock_reset_rounded,
           title: t.translate('auth_forgot_password'),
           subtitle: t.translate('auth_forgot_password_subtitle'),

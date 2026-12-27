@@ -2,7 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 
 import '../models/user.dart';
 
-/// Lädt und bearbeitet die Profile der Läufer.
+/// Lädt und bearbeitet die Profile der Benutzer.
 ///
 /// Neue Profile legt ein Trigger in der Datenbank bei der Registrierung an.
 class UserRepository {
