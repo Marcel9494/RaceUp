@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/consts/route_consts.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../core/utils/distance_formatter.dart';
 import '../../../../core/utils/run_formatter.dart';
+import '../../../../data/helper_models/runner.dart';
 import '../../../../data/models/run.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -73,6 +75,8 @@ class RunInfoCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 4.0),
+            _RunnerTile(runner: run.runner),
             const SizedBox(height: 8.0),
             Row(
               children: [
@@ -107,6 +111,36 @@ class RunInfoCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Läufer des Laufs. Öffnet beim Antippen sein Profil.
+class _RunnerTile extends StatelessWidget {
+  final Runner runner;
+
+  const _RunnerTile({required this.runner});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      horizontalTitleGap: 12.0,
+      leading: CircleAvatar(
+        radius: 16.0,
+        backgroundColor: AppColors.accent.withValues(alpha: 0.14),
+        foregroundColor: AppColors.accent,
+        child: const Icon(Icons.person_rounded, size: 20.0),
+      ),
+      title: Text(runner.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: const Icon(
+        Icons.chevron_right_rounded,
+        color: AppColors.mutedText,
+      ),
+      onTap: () => Navigator.of(
+        context,
+      ).pushNamed(runnerProfileRoute, arguments: runner),
     );
   }
 }

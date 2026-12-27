@@ -123,5 +123,7 @@ const Map<String, String> en = {
   'club_title': 'My club',
   'club_coming_soon_title': 'Your running club',
   'club_coming_soon_description': 'You’ll soon find your club’s page here.',
+  'profile_title': 'Profile',
+  'profile_coming_soon_description': 'You’ll soon find all the information about this runner here.',
   'settings_title': 'Settings',
 };

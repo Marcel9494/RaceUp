@@ -13,6 +13,8 @@ class HomeBottomBar extends StatelessWidget {
     Radius.circular(28.0),
   );
 
+  static const double _height = 64.0;
+
   /// Größer würde die Schrift nicht mehr in die Leiste passen.
   static const double _maxTextScaleFactor = 1.3;
 
@@ -50,6 +52,7 @@ class HomeBottomBar extends StatelessWidget {
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: _maxTextScaleFactor,
               child: BottomAppBar(
+                height: _height,
                 color: Colors.transparent,
                 elevation: 0.0,
                 padding: EdgeInsets.zero,
@@ -76,7 +79,7 @@ class HomeBottomBar extends StatelessWidget {
 }
 
 class _HomeBottomBarItem extends StatelessWidget {
-  static const double _iconAreaSize = 48.0;
+  static const double _iconAreaSize = 40.0;
 
   final HomeTab tab;
   final bool isSelected;
@@ -126,6 +129,10 @@ class _HomeBottomBarItem extends StatelessWidget {
       selected: isSelected,
       child: InkWell(
         onTap: onTap,
+        // Der farbige Kreis zeigt die Auswahl, daher blitzt beim Antippen nichts
+        // auf.
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -137,7 +144,7 @@ class _HomeBottomBarItem extends StatelessWidget {
               decoration: _buildIconDecoration(),
               child: Icon(
                 tab.icon,
-                size: _isMain ? 28.0 : 26.0,
+                size: 24.0,
                 color: _iconColor,
               ),
             ),
@@ -148,6 +155,7 @@ class _HomeBottomBarItem extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12.0,
+                height: 1.2,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? AppColors.accent : AppColors.text,
               ),

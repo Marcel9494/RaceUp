@@ -125,5 +125,7 @@ const Map<String, String> de = {
   'club_title': 'Mein Club',
   'club_coming_soon_title': 'Dein Laufclub',
   'club_coming_soon_description': 'Hier findest du bald die Seite deines Clubs.',
+  'profile_title': 'Profil',
+  'profile_coming_soon_description': 'Hier findest du bald alle Informationen zu diesem Läufer.',
   'settings_title': 'Einstellungen',
 };

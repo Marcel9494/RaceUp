@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../helper_models/geo_position.dart';
+import '../helper_models/runner.dart';
 import '../models/run.dart';
 
 /// Lädt die Läufe für die Weltkarte.
@@ -12,6 +13,7 @@ class RunRepository {
       Run(
         id: 'test-run',
         name: 'Testlauf',
+        runner: const Runner(id: 'test-runner', name: 'Testläufer'),
         startedAt: DateTime(2026, 12, 27, 10, 30),
         duration: const Duration(minutes: 26, seconds: 24),
         distanceInMeters: 4800.0,
