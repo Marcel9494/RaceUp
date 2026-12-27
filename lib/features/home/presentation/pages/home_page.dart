@@ -59,7 +59,7 @@ class _HomePageState extends State<HomePage> {
         // Wischen am linken Rand soll die Karte verschieben.
         drawerEnableOpenDragGesture: false,
         onDrawerChanged: (isOpen) => setState(() => _isDrawerOpen = isOpen),
-        // Die Karte füllt auch die abgerundeten Ecken der unteren Leiste.
+        // Die untere Leiste schwebt über der Karte.
         extendBody: true,
         // Behält beim Wechseln den Ausschnitt der Karte.
         body: IndexedStack(

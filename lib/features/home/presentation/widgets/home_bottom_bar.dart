@@ -5,12 +5,12 @@ import '../../../../core/styles/app_colors.dart';
 import '../../../../data/helper_models/home_tab.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Untere Leiste der Startseite mit der Weltkarte in der Mitte.
+/// Schwebende untere Leiste der Startseite mit der Weltkarte in der Mitte.
 ///
-/// Der Inhalt der Seite ist hinter den abgerundeten Ecken zu sehen.
+/// Der Inhalt der Seite ist rundherum und leicht durch die Leiste zu sehen.
 class HomeBottomBar extends StatelessWidget {
-  static const BorderRadius _borderRadius = BorderRadius.vertical(
-    top: Radius.circular(24.0),
+  static const BorderRadius _borderRadius = BorderRadius.all(
+    Radius.circular(28.0),
   );
 
   /// Größer würde die Schrift nicht mehr in die Leiste passen.
@@ -27,35 +27,46 @@ class HomeBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: _borderRadius,
-        border: Border.all(color: AppColors.outline),
-        boxShadow: const [
-          BoxShadow(color: Color(0x80000000), blurRadius: 16.0),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: _borderRadius,
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: _maxTextScaleFactor,
-          child: BottomAppBar(
-            color: Colors.transparent,
-            elevation: 0.0,
-            padding: EdgeInsets.zero,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final tab in HomeTab.values)
-                  Expanded(
-                    child: _HomeBottomBarItem(
-                      tab: tab,
-                      isSelected: tab == selectedTab,
-                      onTap: () => onTabSelected(tab),
-                    ),
-                  ),
-              ],
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 12.0),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surface.withValues(alpha: 0.75),
+            borderRadius: _borderRadius,
+            border: Border.all(color: AppColors.outline),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x80000000),
+                blurRadius: 16.0,
+                // Der Schatten soll nicht durch die Leiste scheinen.
+                blurStyle: BlurStyle.outer,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: _borderRadius,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: _maxTextScaleFactor,
+              child: BottomAppBar(
+                color: Colors.transparent,
+                elevation: 0.0,
+                padding: EdgeInsets.zero,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final tab in HomeTab.values)
+                      Expanded(
+                        child: _HomeBottomBarItem(
+                          tab: tab,
+                          isSelected: tab == selectedTab,
+                          onTap: () => onTabSelected(tab),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -104,7 +115,7 @@ class _HomeBottomBarItem extends StatelessWidget {
     if (_isMain) {
       return isSelected ? AppColors.onAccent : AppColors.accent;
     }
-    return isSelected ? AppColors.accent : AppColors.mutedText;
+    return isSelected ? AppColors.accent : AppColors.text;
   }
 
   @override
@@ -138,7 +149,7 @@ class _HomeBottomBarItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.0,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? AppColors.accent : AppColors.mutedText,
+                color: isSelected ? AppColors.accent : AppColors.text,
               ),
             ),
           ],
