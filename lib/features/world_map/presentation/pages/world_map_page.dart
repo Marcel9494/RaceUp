@@ -193,6 +193,9 @@ class _WorldMapPageState extends State<WorldMapPage> {
         description: t.translate('world_map_unavailable_description'),
       );
     }
+    // Die untere Leiste liegt über der Karte.
+    final bottomBarHeight = MediaQuery.paddingOf(context).bottom;
+
     return BlocConsumer<RunBloc, RunState>(
       listener: _onRunStateChanged,
       builder: (context, runState) {
@@ -208,8 +211,8 @@ class _WorldMapPageState extends State<WorldMapPage> {
                   zoom: _defaultZoom,
                 ),
                 style: darkMapStyle,
-                // Die obere Leiste liegt über der Karte.
-                padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+                // Hält das Google-Logo über der unteren Leiste.
+                padding: EdgeInsets.only(bottom: bottomBarHeight),
                 onMapCreated: _onMapCreated,
                 onTap: (position) => _selectRun(null),
                 markers: _buildRunMarkers(runs),
@@ -225,7 +228,7 @@ class _WorldMapPageState extends State<WorldMapPage> {
                 left: 16.0,
                 right: 16.0,
                 // Lässt das Google-Logo am unteren Rand frei.
-                bottom: 32.0,
+                bottom: bottomBarHeight + 32.0,
                 child: _buildOverlay(
                   runs,
                   isLocating: locationState is LocationLoading,

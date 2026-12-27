@@ -22,19 +22,7 @@ abstract final class AppTheme {
     return ThemeData(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.background,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.transparent,
-        scrolledUnderElevation: 0.0,
-        centerTitle: true,
-        titleTextStyle: TextStyle(
-          fontSize: 20.0,
-          fontWeight: FontWeight.w800,
-          color: AppColors.text,
-        ),
-      ),
-      bottomAppBarTheme: const BottomAppBarThemeData(
-        color: AppColors.background,
-      ),
+      appBarTheme: const AppBarTheme(scrolledUnderElevation: 0.0),
       drawerTheme: const DrawerThemeData(
         backgroundColor: AppColors.background,
       ),
