@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../blocs/run/run_bloc.dart';
-import '../../../../blocs/run/run_event.dart';
+import '../../../../blocs/activity/activity_bloc.dart';
+import '../../../../blocs/activity/activity_event.dart';
 import '../../../../blocs/run_recording/run_recording_bloc.dart';
 import '../../../../blocs/run_recording/run_recording_event.dart';
 import '../../../../blocs/run_recording/run_recording_state.dart';
@@ -49,8 +49,8 @@ class _RunRecordingPageState extends State<RunRecordingPage> {
   void _onStateChanged(BuildContext context, RunRecordingState state) {
     if (state is RunRecordingSaved) {
       // Zeigt den neuen Lauf auch auf der Weltkarte.
-      context.read<RunBloc>().add(
-        LoadRuns(center: state.recording!.route.first),
+      context.read<ActivityBloc>().add(
+        LoadActivities(center: state.recording!.route.first),
       );
     }
   }

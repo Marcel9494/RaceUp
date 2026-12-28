@@ -6,17 +6,17 @@ import '../../../../core/utils/pace_calculator.dart';
 import '../../../../core/utils/run_formatter.dart';
 import '../../../../core/widgets/run_stats_row.dart';
 import '../../../../data/helper_models/user_preview.dart';
-import '../../../../data/models/run.dart';
+import '../../../../data/models/activity.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Zeigt die wichtigsten Informationen zu einem Lauf auf der Karte.
 class RunInfoCard extends StatelessWidget {
-  final Run run;
+  final Activity activity;
   final VoidCallback onClosePressed;
 
   const RunInfoCard({
     super.key,
-    required this.run,
+    required this.activity,
     required this.onClosePressed,
   });
 
@@ -48,7 +48,7 @@ class RunInfoCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        t.translate(runTitleKey(run.startedAt)),
+                        t.translate(runTitleKey(activity.startedAt)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -59,7 +59,7 @@ class RunInfoCard extends StatelessWidget {
                       Text(
                         MaterialLocalizations.of(
                           context,
-                        ).formatMediumDate(run.startedAt),
+                        ).formatMediumDate(activity.startedAt),
                         style: const TextStyle(
                           fontSize: 13.0,
                           color: AppColors.mutedText,
@@ -77,12 +77,12 @@ class RunInfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4.0),
-            _UserTile(user: run.user),
+            _UserTile(user: activity.user),
             const SizedBox(height: 8.0),
             RunStatsRow(
-              distanceInMeters: run.distanceInMeters,
-              duration: run.duration,
-              pace: calculatePace(run.duration, run.distanceInMeters),
+              distanceInMeters: activity.distanceInMeters,
+              duration: activity.duration,
+              pace: calculatePace(activity.duration, activity.distanceInMeters),
             ),
           ],
         ),

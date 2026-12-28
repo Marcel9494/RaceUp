@@ -2,15 +2,18 @@ import 'package:equatable/equatable.dart';
 
 import '../../core/utils/route_codec.dart';
 import 'geo_position.dart';
+import 'sport.dart';
 
-/// Lauf, der gerade aufgezeichnet wird oder noch nicht gespeichert ist.
-class RunRecording extends Equatable {
+/// Aktivität, die gerade aufgezeichnet wird oder noch nicht gespeichert ist.
+class ActivityRecording extends Equatable {
+  final Sport sport;
   final DateTime startedAt;
   final Duration duration;
   final double distanceInMeters;
   final List<GeoPosition> route;
 
-  const RunRecording({
+  const ActivityRecording({
+    required this.sport,
     required this.startedAt,
     required this.duration,
     required this.distanceInMeters,
@@ -20,6 +23,7 @@ class RunRecording extends Equatable {
   /// Den Benutzer ergänzt die Datenbank.
   Map<String, dynamic> toJson() {
     return {
+      'sport': sport.name,
       'started_at': startedAt.toUtc().toIso8601String(),
       'duration_seconds': duration.inSeconds,
       'distance_meters': distanceInMeters.round(),
@@ -28,5 +32,11 @@ class RunRecording extends Equatable {
   }
 
   @override
-  List<Object?> get props => [startedAt, duration, distanceInMeters, route];
+  List<Object?> get props => [
+    sport,
+    startedAt,
+    duration,
+    distanceInMeters,
+    route,
+  ];
 }

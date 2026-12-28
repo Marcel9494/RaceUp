@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 
+import '../../data/helper_models/activity_recording.dart';
 import '../../data/helper_models/geo_position.dart';
-import '../../data/helper_models/run_recording.dart';
 
 sealed class RunRecordingState extends Equatable {
   /// `null`, solange der Lauf noch nicht gestartet ist.
-  final RunRecording? recording;
+  final ActivityRecording? recording;
 
   const RunRecordingState({this.recording});
 
@@ -43,7 +43,7 @@ final class RunRecordingInProgress extends RunRecordingState {
   final Duration? currentPace;
 
   const RunRecordingInProgress({
-    required RunRecording super.recording,
+    required ActivityRecording super.recording,
     this.currentPace,
   });
 
@@ -53,16 +53,16 @@ final class RunRecordingInProgress extends RunRecordingState {
 
 /// Der Lauf ist beendet und wird gespeichert.
 final class RunRecordingSaving extends RunRecordingState {
-  const RunRecordingSaving({required RunRecording super.recording});
+  const RunRecordingSaving({required ActivityRecording super.recording});
 }
 
 final class RunRecordingSaved extends RunRecordingState {
-  const RunRecordingSaved({required RunRecording super.recording});
+  const RunRecordingSaved({required ActivityRecording super.recording});
 }
 
 /// Der Lauf ist beendet, konnte aber nicht gespeichert werden.
 final class RunRecordingSaveFailure extends RunRecordingState {
-  const RunRecordingSaveFailure({required RunRecording super.recording});
+  const RunRecordingSaveFailure({required ActivityRecording super.recording});
 }
 
 /// Es gibt keinen Lauf, z. B. weil der Zugriff auf den Standort fehlt.

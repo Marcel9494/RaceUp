@@ -46,7 +46,7 @@ dependencies:
 
   # Weltkarte
   google_maps_flutter: ^2.14.2
-  geolocator: ^14.1.2
+  geolocator: ^14.0.2
 
   # SVG-Bilder
   flutter_svg: ^2.0.10

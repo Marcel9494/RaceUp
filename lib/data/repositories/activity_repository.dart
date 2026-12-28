@@ -2,45 +2,48 @@ import 'dart:math' as math;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../helper_models/activity_recording.dart';
 import '../helper_models/geo_position.dart';
-import '../helper_models/run_recording.dart';
+import '../helper_models/sport.dart';
 import '../helper_models/user_preview.dart';
-import '../models/run.dart';
+import '../models/activity.dart';
 
-/// Lädt und speichert die Läufe.
-class RunRepository {
-  static const String _table = 'runs';
+/// Lädt und speichert die Aktivitäten.
+class ActivityRepository {
+  static const String _table = 'activities';
   static const String _columns =
-      'id, started_at, duration_seconds, distance_meters, route, '
+      'id, sport, started_at, duration_seconds, distance_meters, route, '
       'user:users(id, name)';
 
-  /// Begrenzt die Datenmenge, da jeder Lauf seine ganze Strecke enthält.
-  static const int _maxRunCount = 100;
+  /// Begrenzt die Datenmenge, da jede Aktivität ihre Strecke enthält.
+  static const int _maxActivityCount = 100;
   static const Duration _saveTimeout = Duration(seconds: 15);
 
   SupabaseClient get _client => Supabase.instance.client;
 
-  /// Lädt die neuesten Läufe für die Weltkarte.
+  /// Lädt die neuesten Aktivitäten für die Weltkarte.
   ///
-  /// Solange es noch keinen gibt, erscheint ein Testlauf in der Nähe von
-  /// [center].
-  Future<List<Run>> loadRuns({required GeoPosition center}) async {
+  /// Sportarten, die diese App-Version noch nicht kennt, werden ausgelassen.
+  /// Solange es noch keine Aktivität gibt, erscheint ein Testlauf in der Nähe
+  /// von [center].
+  Future<List<Activity>> loadActivities({required GeoPosition center}) async {
     final rows = await _client
         .from(_table)
         .select(_columns)
+        .inFilter('sport', [for (final sport in Sport.values) sport.name])
         .order('started_at', ascending: false)
-        .limit(_maxRunCount);
+        .limit(_maxActivityCount);
     if (rows.isEmpty) {
       return [_createTestRun(center)];
     }
-    return [for (final row in rows) Run.fromJson(row)];
+    return [for (final row in rows) Activity.fromJson(row)];
   }
 
-  /// Speichert einen beendeten Lauf für den angemeldeten Benutzer.
+  /// Speichert eine beendete Aktivität für den angemeldeten Benutzer.
   ///
-  /// Kann nach einem Fehler wiederholt werden, ohne dass der Lauf doppelt
-  /// gespeichert wird.
-  Future<void> saveRun(RunRecording recording) async {
+  /// Kann nach einem Fehler wiederholt werden, ohne dass die Aktivität
+  /// doppelt gespeichert wird.
+  Future<void> saveActivity(ActivityRecording recording) async {
     await _client
         .from(_table)
         .upsert(
@@ -51,10 +54,11 @@ class RunRepository {
         .timeout(_saveTimeout);
   }
 
-  Run _createTestRun(GeoPosition center) {
-    return Run(
+  Activity _createTestRun(GeoPosition center) {
+    return Activity(
       id: 'test-run',
       user: const UserPreview(id: 'test-user', name: 'Testbenutzer'),
+      sport: Sport.run,
       startedAt: DateTime(2026, 12, 27, 10, 30),
       duration: const Duration(minutes: 26, seconds: 24),
       distanceInMeters: 4800.0,

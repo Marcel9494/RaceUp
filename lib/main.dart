@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'blocs/activity/activity_bloc.dart';
 import 'blocs/auth/auth_bloc.dart';
 import 'blocs/location/location_bloc.dart';
 import 'blocs/onboarding/onboarding_bloc.dart';
 import 'blocs/onboarding/onboarding_event.dart';
-import 'blocs/run/run_bloc.dart';
 import 'blocs/run_recording/run_recording_bloc.dart';
 import 'blocs/session/session_bloc.dart';
 import 'blocs/session/session_event.dart';
@@ -16,10 +16,10 @@ import 'blocs/user/user_bloc.dart';
 import 'core/consts/route_consts.dart';
 import 'core/styles/app_theme.dart';
 import 'data/helper_models/user_preview.dart';
+import 'data/repositories/activity_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
-import 'data/repositories/run_repository.dart';
 import 'data/repositories/user_repository.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
@@ -52,7 +52,7 @@ Future<void> main() async {
         RepositoryProvider(create: (context) => AuthRepository()),
         RepositoryProvider(create: (context) => UserRepository()),
         RepositoryProvider(create: (context) => LocationRepository()),
-        RepositoryProvider(create: (context) => RunRepository()),
+        RepositoryProvider(create: (context) => ActivityRepository()),
       ],
       child: const RaceUpApp(),
     ),
@@ -92,8 +92,9 @@ class RaceUpApp extends StatelessWidget {
           ),
         ),
         BlocProvider(
-          create: (context) =>
-              RunBloc(runRepository: context.read<RunRepository>()),
+          create: (context) => ActivityBloc(
+            activityRepository: context.read<ActivityRepository>(),
+          ),
         ),
       ],
       child: MaterialApp(
@@ -119,7 +120,7 @@ class RaceUpApp extends StatelessWidget {
           runRecordingRoute: (context) => BlocProvider(
             create: (context) => RunRecordingBloc(
               locationRepository: context.read<LocationRepository>(),
-              runRepository: context.read<RunRepository>(),
+              activityRepository: context.read<ActivityRepository>(),
             ),
             child: const RunRecordingPage(),
           ),

@@ -4,11 +4,12 @@ import 'package:race_up/blocs/run_recording/run_recording_event.dart';
 import 'package:race_up/blocs/run_recording/run_recording_state.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
 import 'package:race_up/data/helper_models/location_request_exception.dart';
+import 'package:race_up/data/helper_models/sport.dart';
 import 'package:race_up/data/helper_models/track_point.dart';
 import 'package:race_up/data/helper_models/tracking_notification.dart';
 
+import '../fakes/fake_activity_repository.dart';
 import '../fakes/fake_location_repository.dart';
-import '../fakes/fake_run_repository.dart';
 
 void main() {
   /// Etwa 11 Meter nach Norden.
@@ -16,17 +17,17 @@ void main() {
   const notification = TrackingNotification(title: 'Titel', text: 'Text');
 
   late FakeLocationRepository locationRepository;
-  late FakeRunRepository runRepository;
+  late FakeActivityRepository activityRepository;
   late RunRecordingBloc bloc;
   late DateTime now;
 
   setUp(() {
     now = DateTime.utc(2026, 12, 27, 10);
     locationRepository = FakeLocationRepository();
-    runRepository = FakeRunRepository();
+    activityRepository = FakeActivityRepository();
     bloc = RunRecordingBloc(
       locationRepository: locationRepository,
-      runRepository: runRepository,
+      activityRepository: activityRepository,
       now: () => now,
     );
   });
@@ -139,23 +140,24 @@ void main() {
     await run();
     await addEvent(const FinishRunRecording());
 
-    final recording = runRepository.savedRecordings.single;
+    final recording = activityRepository.savedRecordings.single;
     expect(bloc.state, RunRecordingSaved(recording: recording));
+    expect(recording.sport, Sport.run);
     expect(recording.duration, const Duration(seconds: 40));
     expect(locationRepository.trackPoints.hasListener, isFalse);
   });
 
   test('behält den Lauf, bis das Speichern gelingt', () async {
-    runRepository.isFailing = true;
+    activityRepository.isFailing = true;
     await run();
     await addEvent(const FinishRunRecording());
     final state = bloc.state;
     expect(state, isA<RunRecordingSaveFailure>());
 
-    runRepository.isFailing = false;
+    activityRepository.isFailing = false;
     await addEvent(const SaveRunRecording());
     expect(bloc.state, isA<RunRecordingSaved>());
-    expect(runRepository.savedRecordings.single, state.recording);
+    expect(activityRepository.savedRecordings.single, state.recording);
   });
 
   test('speichert keinen Lauf ohne Strecke', () async {
@@ -169,7 +171,7 @@ void main() {
       bloc.state,
       const RunRecordingFailure(messageKey: 'run_recording_empty_error'),
     );
-    expect(runRepository.savedRecordings, isEmpty);
+    expect(activityRepository.savedRecordings, isEmpty);
 
     // Danach lässt sich ein neuer Lauf starten.
     await run();

@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:race_up/data/helper_models/activity_recording.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
-import 'package:race_up/data/helper_models/run_recording.dart';
+import 'package:race_up/data/helper_models/sport.dart';
 import 'package:race_up/data/helper_models/user_preview.dart';
-import 'package:race_up/data/models/run.dart';
+import 'package:race_up/data/models/activity.dart';
 
 void main() {
   const route = [
@@ -11,24 +12,26 @@ void main() {
   ];
   final startedAt = DateTime.utc(2026, 12, 27, 10, 30);
 
-  test('liest einen gespeicherten Lauf wieder ein', () {
-    final recordingJson = RunRecording(
+  test('liest eine gespeicherte Aktivität wieder ein', () {
+    final recordingJson = ActivityRecording(
+      sport: Sport.run,
       startedAt: startedAt,
       duration: const Duration(seconds: 61),
       distanceInMeters: 138.6,
       route: route,
     ).toJson();
-    final run = Run.fromJson({
+    final activity = Activity.fromJson({
       ...recordingJson,
-      'id': 'run-1',
+      'id': 'activity-1',
       'user': {'id': 'user-1', 'name': 'Lena'},
     });
 
     expect(
-      run,
-      Run(
-        id: 'run-1',
+      activity,
+      Activity(
+        id: 'activity-1',
         user: const UserPreview(id: 'user-1', name: 'Lena'),
+        sport: Sport.run,
         startedAt: startedAt.toLocal(),
         duration: const Duration(seconds: 61),
         distanceInMeters: 139.0,

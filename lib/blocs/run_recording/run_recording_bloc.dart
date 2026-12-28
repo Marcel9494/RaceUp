@@ -5,13 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/utils/geo_distance.dart';
 import '../../core/utils/location_error_message.dart';
 import '../../core/utils/pace_calculator.dart';
+import '../../data/helper_models/activity_recording.dart';
 import '../../data/helper_models/geo_position.dart';
 import '../../data/helper_models/location_request_exception.dart';
-import '../../data/helper_models/run_recording.dart';
+import '../../data/helper_models/sport.dart';
 import '../../data/helper_models/track_point.dart';
 import '../../data/helper_models/tracking_notification.dart';
+import '../../data/repositories/activity_repository.dart';
 import '../../data/repositories/location_repository.dart';
-import '../../data/repositories/run_repository.dart';
 import 'run_recording_event.dart';
 import 'run_recording_state.dart';
 
@@ -33,7 +34,7 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
   static const Duration _standingTimeout = Duration(seconds: 15);
 
   final LocationRepository locationRepository;
-  final RunRepository runRepository;
+  final ActivityRepository activityRepository;
   final DateTime Function() _now;
 
   StreamSubscription<TrackPoint>? _trackSubscription;
@@ -47,7 +48,7 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
 
   RunRecordingBloc({
     required this.locationRepository,
-    required this.runRepository,
+    required this.activityRepository,
     DateTime Function() now = DateTime.now,
   }) : _now = now,
        super(const RunRecordingInitial()) {
@@ -187,11 +188,11 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
   }
 
   Future<void> _save(
-    RunRecording recording,
+    ActivityRecording recording,
     Emitter<RunRecordingState> emit,
   ) async {
     try {
-      await runRepository.saveRun(recording);
+      await activityRepository.saveActivity(recording);
       emit(RunRecordingSaved(recording: recording));
     } catch (error, stackTrace) {
       addError(error, stackTrace);
@@ -208,9 +209,10 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
     );
   }
 
-  RunRecording _createRecording() {
+  ActivityRecording _createRecording() {
     final startedAt = _startedAt!;
-    return RunRecording(
+    return ActivityRecording(
+      sport: Sport.run,
       startedAt: startedAt,
       duration: Duration(seconds: _now().difference(startedAt).inSeconds),
       distanceInMeters: _distanceInMeters,
