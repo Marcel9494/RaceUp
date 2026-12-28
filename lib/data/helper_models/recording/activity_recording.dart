@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-import '../../core/utils/route_codec.dart';
-import 'geo_position.dart';
-import 'sport.dart';
+import '../../../core/utils/route_codec.dart';
+import '../geo_position.dart';
+import '../sport.dart';
 
 /// Aktivität, die gerade aufgezeichnet wird oder noch nicht gespeichert ist.
 class ActivityRecording extends Equatable {

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/blocs/location/location_bloc.dart';
 import 'package:race_up/blocs/location/location_event.dart';
 import 'package:race_up/blocs/location/location_state.dart';
-import 'package:race_up/data/helper_models/location_request_exception.dart';
+import 'package:race_up/data/helper_models/exceptions/location_request_exception.dart';
 
 import '../fakes/fake_location_repository.dart';
 

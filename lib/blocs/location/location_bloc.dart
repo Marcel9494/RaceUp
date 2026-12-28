@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/utils/location_error_message.dart';
-import '../../data/helper_models/location_request_exception.dart';
+import '../../data/helper_models/exceptions/location_request_exception.dart';
 import '../../data/repositories/location_repository.dart';
 import 'location_event.dart';
 import 'location_state.dart';

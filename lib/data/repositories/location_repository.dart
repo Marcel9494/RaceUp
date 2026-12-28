@@ -1,9 +1,9 @@
 import 'package:geolocator/geolocator.dart';
 
+import '../helper_models/exceptions/location_request_exception.dart';
 import '../helper_models/geo_position.dart';
-import '../helper_models/location_request_exception.dart';
-import '../helper_models/track_point.dart';
-import '../helper_models/tracking_notification.dart';
+import '../helper_models/recording/track_point.dart';
+import '../helper_models/recording/tracking_notification.dart';
 
 /// Einzige Stelle mit Zugriff auf den Standort des Geräts.
 ///

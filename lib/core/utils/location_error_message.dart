@@ -1,4 +1,4 @@
-import '../../data/helper_models/location_request_exception.dart';
+import '../../data/helper_models/exceptions/location_request_exception.dart';
 
 /// Übersetzungsschlüssel der Fehlermeldung zu einem Standortfehler.
 String locationErrorMessageKey(LocationErrorType type) {

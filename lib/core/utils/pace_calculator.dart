@@ -1,4 +1,4 @@
-import '../../data/helper_models/track_point.dart';
+import '../../data/helper_models/recording/track_point.dart';
 import 'geo_distance.dart';
 
 /// Darunter ist die Ortung zu ungenau, um eine Pace zu berechnen.

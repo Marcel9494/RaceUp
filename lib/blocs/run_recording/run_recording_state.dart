@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-import '../../data/helper_models/activity_recording.dart';
 import '../../data/helper_models/geo_position.dart';
+import '../../data/helper_models/recording/activity_recording.dart';
 
 sealed class RunRecordingState extends Equatable {
   /// `null`, solange der Lauf noch nicht gestartet ist.

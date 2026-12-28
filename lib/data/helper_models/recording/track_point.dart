@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'geo_position.dart';
+import '../geo_position.dart';
 
 /// Vom Gerät gemessener Punkt während eines Laufs.
 class TrackPoint extends Equatable {

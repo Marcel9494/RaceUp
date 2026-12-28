@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../helper_models/activity_recording.dart';
 import '../helper_models/geo_position.dart';
+import '../helper_models/recording/activity_recording.dart';
 import '../helper_models/sport.dart';
 import '../helper_models/user_preview.dart';
 import '../models/activity.dart';

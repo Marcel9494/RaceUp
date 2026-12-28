@@ -6,7 +6,7 @@ import '../../../../blocs/activity/activity_event.dart';
 import '../../../../blocs/run_recording/run_recording_bloc.dart';
 import '../../../../blocs/run_recording/run_recording_event.dart';
 import '../../../../blocs/run_recording/run_recording_state.dart';
-import '../../../../data/helper_models/tracking_notification.dart';
+import '../../../../data/helper_models/recording/tracking_notification.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/dialogs/run_recording_dialogs.dart';
 import '../widgets/run_recording_panel.dart';

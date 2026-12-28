@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/blocs/run_recording/run_recording_bloc.dart';
 import 'package:race_up/blocs/run_recording/run_recording_event.dart';
 import 'package:race_up/blocs/run_recording/run_recording_state.dart';
+import 'package:race_up/data/helper_models/exceptions/location_request_exception.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
-import 'package:race_up/data/helper_models/location_request_exception.dart';
+import 'package:race_up/data/helper_models/recording/track_point.dart';
+import 'package:race_up/data/helper_models/recording/tracking_notification.dart';
 import 'package:race_up/data/helper_models/sport.dart';
-import 'package:race_up/data/helper_models/track_point.dart';
-import 'package:race_up/data/helper_models/tracking_notification.dart';
 
 import '../fakes/fake_activity_repository.dart';
 import '../fakes/fake_location_repository.dart';

@@ -1,5 +1,5 @@
-import 'package:race_up/data/helper_models/activity_recording.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
+import 'package:race_up/data/helper_models/recording/activity_recording.dart';
 import 'package:race_up/data/models/activity.dart';
 import 'package:race_up/data/repositories/activity_repository.dart';
 

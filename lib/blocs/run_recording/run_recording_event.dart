@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-import '../../data/helper_models/track_point.dart';
-import '../../data/helper_models/tracking_notification.dart';
+import '../../data/helper_models/recording/track_point.dart';
+import '../../data/helper_models/recording/tracking_notification.dart';
 
 sealed class RunRecordingEvent extends Equatable {
   const RunRecordingEvent();
