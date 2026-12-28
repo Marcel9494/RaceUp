@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../league/league_career.dart';
+import 'activity_summary.dart';
 import 'club_membership.dart';
 import 'season_statistics.dart';
 import 'user_statistics.dart';
@@ -17,7 +18,10 @@ class UserProfile extends Equatable {
   /// Lückenlos von der ersten bis zur aktuellen Saison.
   final List<SeasonStatistics> seasons;
 
-  /// Ob [statistics] und [seasons] aus erfundenen Läufen berechnet wurden.
+  /// Alle Läufe, der neueste zuerst.
+  final List<ActivitySummary> runs;
+
+  /// Ob [statistics], [seasons] und [runs] erfunden sind.
   final bool hasTestStatistics;
 
   const UserProfile({
@@ -26,6 +30,7 @@ class UserProfile extends Equatable {
     required this.leagueCareer,
     required this.statistics,
     required this.seasons,
+    required this.runs,
     required this.hasTestStatistics,
   });
 
@@ -36,6 +41,7 @@ class UserProfile extends Equatable {
     leagueCareer,
     statistics,
     seasons,
+    runs,
     hasTestStatistics,
   ];
 }

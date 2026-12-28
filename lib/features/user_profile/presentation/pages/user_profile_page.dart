@@ -4,19 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../blocs/user_profile/user_profile_bloc.dart';
 import '../../../../blocs/user_profile/user_profile_event.dart';
 import '../../../../blocs/user_profile/user_profile_state.dart';
-import '../../../../core/styles/app_colors.dart';
 import '../../../../core/widgets/accent_glow_background.dart';
 import '../../../../data/helper_models/league/league_scope.dart';
 import '../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../data/helper_models/user_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/cards/club_card.dart';
-import '../widgets/cards/league_history_card.dart';
 import '../widgets/cards/league_standing_card.dart';
-import '../widgets/cards/statistics_card.dart';
-import '../widgets/charts/season_chart_card.dart';
 import '../widgets/layout/profile_header.dart';
 import '../widgets/layout/profile_section.dart';
+import '../widgets/layout/profile_tabs.dart';
 
 /// Profil eines Benutzers mit Club, Ligen, Statistiken und Verläufen.
 class UserProfilePage extends StatefulWidget {
@@ -49,43 +46,55 @@ class _UserProfilePageState extends State<UserProfilePage> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(t.translate('user_profile_title')),
-        // Erst beim Scrollen deckend, damit der Farbverlauf dahinter
-        // durchscheint.
-        backgroundColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.scrolledUnder)
-              ? AppColors.background
-              : Colors.transparent,
-        ),
+        // Der Farbverlauf scheint hinter der Leiste durch.
+        backgroundColor: Colors.transparent,
       ),
       body: Stack(
         children: [
           const AccentGlowBackground(),
-          BlocBuilder<UserProfileBloc, UserProfileState>(
-            builder: (context, state) => ListView(
-              padding:
-                  MediaQuery.paddingOf(context) +
-                  const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 32.0),
-              children: [
-                ProfileHeader(
-                  name: widget.user.name,
-                  registeredAt: state is UserProfileLoaded
-                      ? state.profile.registeredAt
-                      : null,
-                ),
-                ...switch (state) {
-                  UserProfileLoaded(:final profile) => _buildSections(
-                    t,
-                    profile,
+          SafeArea(
+            bottom: false,
+            child: BlocBuilder<UserProfileBloc, UserProfileState>(
+              builder: (context, state) => switch (state) {
+                UserProfileLoaded(:final profile) => ProfileTabs(
+                  profile: profile,
+                  header: _buildHeader(
+                    registeredAt: profile.registeredAt,
+                    children: _buildSections(t, profile),
                   ),
-                  UserProfileFailure() => _buildError(t),
-                  _ => const [
-                    SizedBox(height: 48.0),
-                    Center(child: CircularProgressIndicator()),
-                  ],
-                },
-              ],
+                ),
+                UserProfileFailure() => SingleChildScrollView(
+                  child: _buildHeader(children: _buildError(t)),
+                ),
+                _ => SingleChildScrollView(
+                  child: _buildHeader(
+                    children: const [
+                      SizedBox(height: 48.0),
+                      Center(child: CircularProgressIndicator()),
+                    ],
+                  ),
+                ),
+              },
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Name und Avatar sind schon zu sehen, während das Profil noch lädt.
+  Widget _buildHeader({
+    DateTime? registeredAt,
+    required List<Widget> children,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ProfileHeader(name: widget.user.name, registeredAt: registeredAt),
+          ...children,
         ],
       ),
     );
@@ -116,21 +125,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
             ],
           ),
         ),
-      ),
-      ProfileSection(
-        title: t.translate('user_profile_statistics_section'),
-        isTestData: profile.hasTestStatistics,
-        child: StatisticsCard(statistics: profile.statistics),
-      ),
-      ProfileSection(
-        title: t.translate('user_profile_chart_section'),
-        isTestData: profile.hasTestStatistics,
-        child: SeasonChartCard(seasons: profile.seasons),
-      ),
-      ProfileSection(
-        title: t.translate('user_profile_history_section'),
-        isTestData: leagueCareer.isTestData,
-        child: LeagueHistoryCard(histories: leagueCareer.histories),
       ),
     ];
   }

@@ -21,6 +21,8 @@ import 'package:race_up/features/league/presentation/pages/league_ranking_page.d
 import 'package:race_up/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:race_up/features/settings/presentation/pages/settings_page.dart';
 import 'package:race_up/features/user_profile/presentation/pages/user_profile_page.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/charts/season_chart_card.dart';
 import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
 import 'package:race_up/l10n/app_localizations.dart';
 import 'package:race_up/main.dart';
@@ -302,6 +304,26 @@ void main() {
       expect(find.byType(UserProfilePage), findsOneWidget);
       expect(find.text('Lena'), findsOneWidget);
       expect(find.text('Registriert seit Dezember 2026'), findsOneWidget);
+    });
+
+    testWidgets('wechselt im Profil per Wischen und Antippen den Tab', (
+      tester,
+    ) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+      expect(find.byType(StatisticsCard), findsOneWidget);
+
+      await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1000);
+      await pumpTransition(tester);
+      expect(find.byType(StatisticsCard), findsNothing);
+      expect(find.byType(SeasonChartCard), findsOneWidget);
+
+      await tester.tap(
+        find.widgetWithText(Tab, t.translate('user_profile_runs_tab')),
+      );
+      await pumpTransition(tester);
+      expect(find.text(t.translate('user_profile_no_runs')), findsOneWidget);
     });
 
     testWidgets('führt mit der Zurück-Taste zur Karte', (tester) async {

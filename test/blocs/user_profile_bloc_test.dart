@@ -36,6 +36,11 @@ void main() {
           duration: const Duration(minutes: 50),
           distanceInMeters: 10000.0,
         ),
+        ActivitySummary(
+          startedAt: DateTime.utc(2026, 12, 5),
+          duration: const Duration(minutes: 30),
+          distanceInMeters: 6000.0,
+        ),
       ],
     );
 
@@ -43,8 +48,9 @@ void main() {
     expect(profile.registeredAt, DateTime.utc(2026, 12, 24));
     expect(profile.club!.clubName, isNotEmpty);
     expect(profile.leagueCareer.standings, hasLength(2));
-    expect(profile.statistics.runCount, 1);
+    expect(profile.statistics.runCount, 2);
     expect(profile.seasons, hasLength(2));
+    expect(profile.runs.first.startedAt, DateTime.utc(2026, 12, 5));
     expect(profile.hasTestStatistics, isFalse);
   });
 

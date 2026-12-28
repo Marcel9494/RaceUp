@@ -12,9 +12,9 @@ enum SeasonChartStyle { bars, line }
 
 /// Diagramm mit einem Wert je Saison.
 ///
-/// Durch Antippen oder Wischen wählt der Benutzer eine Saison aus. Ihren Wert
-/// zeigt die Seite als Text an, daher wird das Diagramm für Screenreader
-/// ausgeblendet.
+/// Durch Antippen wählt der Benutzer eine Saison aus. Wischen wechselt dagegen
+/// den Tab. Den Wert der Saison zeigt die Seite als Text an, daher wird das
+/// Diagramm für Screenreader ausgeblendet.
 class SeasonChart extends StatelessWidget {
   static const double _height = 180.0;
   static const double _axisWidth = 40.0;
@@ -55,9 +55,7 @@ class SeasonChart extends StatelessWidget {
 
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapDown: (details) => _selectAt(details.localPosition.dx, width),
-            onHorizontalDragUpdate: (details) =>
-                _selectAt(details.localPosition.dx, width),
+            onTapUp: (details) => _selectAt(details.localPosition.dx, width),
             child: CustomPaint(
               size: Size(width, _height),
               painter: _SeasonChartPainter(

@@ -51,6 +51,7 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
             leagueCareer: leagueCareer,
             statistics: calculateUserStatistics(activities),
             seasons: calculateSeasonStatistics(activities, now: _now()),
+            runs: activities.reversed.toList(),
             hasTestStatistics: activityHistory.isTestData,
           ),
         ),
