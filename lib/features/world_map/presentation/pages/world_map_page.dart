@@ -2,26 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../blocs/activity/activity_bloc.dart';
+import '../../../../blocs/activity/activity_event.dart';
+import '../../../../blocs/activity/activity_state.dart';
 import '../../../../blocs/location/location_bloc.dart';
 import '../../../../blocs/location/location_event.dart';
 import '../../../../blocs/location/location_state.dart';
-import '../../../../blocs/run/run_bloc.dart';
-import '../../../../blocs/run/run_event.dart';
-import '../../../../blocs/run/run_state.dart';
 import '../../../../core/consts/google_maps_consts.dart';
-import '../../../../core/styles/app_colors.dart';
 import '../../../../core/styles/map_style.dart';
 import '../../../../core/utils/app_snack_bar.dart';
+import '../../../../core/utils/map_route.dart';
 import '../../../../core/widgets/info_view.dart';
 import '../../../../data/helper_models/geo_position.dart';
 import '../../../../data/helper_models/home_tab.dart';
-import '../../../../data/models/run.dart';
+import '../../../../data/models/activity.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/current_position_button.dart';
 import '../widgets/run_info_card.dart';
 import '../widgets/run_marker_icon.dart';
+import '../widgets/start_run_button.dart';
 
-/// Weltkarte mit dem eigenen Standort und Läufen, die sich antippen lassen.
+/// Weltkarte mit dem eigenen Standort und Aktivitäten zum Antippen.
 ///
 /// Beginnt beim eigenen Standort. Ohne Zugriff darauf liegt Europa in der
 /// Mitte, da die App zuerst in Deutschland, Österreich und der Schweiz
@@ -43,11 +44,11 @@ class _WorldMapPageState extends State<WorldMapPage> {
 
   GoogleMapController? _mapController;
   BitmapDescriptor? _runMarkerIcon;
-  String? _selectedRunId;
+  String? _selectedActivityId;
 
   /// Ob die Karte schon einmal zum eigenen Standort gesprungen ist.
   bool _isCentered = false;
-  bool _areRunsRequested = false;
+  bool _areActivitiesRequested = false;
 
   @override
   void initState() {
@@ -72,9 +73,6 @@ class _WorldMapPageState extends State<WorldMapPage> {
     }
   }
 
-  LatLng _toLatLng(GeoPosition position) =>
-      LatLng(position.latitude, position.longitude);
-
   void _onMapCreated(GoogleMapController controller) {
     _mapController = controller;
     final locationState = context.read<LocationBloc>().state;
@@ -90,7 +88,7 @@ class _WorldMapPageState extends State<WorldMapPage> {
       return;
     }
     final cameraUpdate = CameraUpdate.newLatLngZoom(
-      _toLatLng(position),
+      toLatLng(position),
       _currentPositionZoom,
     );
     if (_isCentered) {
@@ -102,29 +100,29 @@ class _WorldMapPageState extends State<WorldMapPage> {
     }
   }
 
-  void _loadRuns(GeoPosition center) {
-    if (!_areRunsRequested) {
-      _areRunsRequested = true;
-      context.read<RunBloc>().add(LoadRuns(center: center));
+  void _loadActivities(GeoPosition center) {
+    if (!_areActivitiesRequested) {
+      _areActivitiesRequested = true;
+      context.read<ActivityBloc>().add(LoadActivities(center: center));
     }
   }
 
   void _onLocationStateChanged(BuildContext context, LocationState state) {
     switch (state) {
       case LocationInitial():
-        _loadRuns(_defaultPosition);
+        _loadActivities(_defaultPosition);
       case LocationLoading():
         break;
       case LocationLoaded(:final position):
         _showPosition(position);
-        _loadRuns(position);
+        _loadActivities(position);
       case LocationFailure(:final messageKey):
         _showError(messageKey);
     }
   }
 
-  void _onRunStateChanged(BuildContext context, RunState state) {
-    if (state is RunFailure) {
+  void _onActivityStateChanged(BuildContext context, ActivityState state) {
+    if (state is ActivityFailure) {
       _showError('world_map_runs_error');
     }
   }
@@ -136,49 +134,37 @@ class _WorldMapPageState extends State<WorldMapPage> {
     );
   }
 
-  void _selectRun(String? runId) {
-    setState(() => _selectedRunId = runId);
+  void _selectActivity(String? activityId) {
+    setState(() => _selectedActivityId = activityId);
   }
 
-  Set<Marker> _buildRunMarkers(List<Run> runs) {
+  Set<Marker> _buildActivityMarkers(List<Activity> activities) {
     final icon = _runMarkerIcon;
     if (icon == null) {
       return const {};
     }
     return {
-      for (final run in runs)
+      for (final activity in activities)
         Marker(
-          markerId: MarkerId(run.id),
-          position: _toLatLng(run.route.first),
+          markerId: MarkerId(activity.id),
+          position: toLatLng(activity.route.first),
           icon: icon,
           anchor: const Offset(0.5, 0.5),
           consumeTapEvents: true,
-          onTap: () => _selectRun(run.id),
+          onTap: () => _selectActivity(activity.id),
         ),
     };
   }
 
-  /// Jede Strecke besteht aus einer Linie und einem breiteren Schein darunter.
-  Set<Polyline> _buildRunRoutes(List<Run> runs) {
+  Set<Polyline> _buildActivityRoutes(List<Activity> activities) {
     return {
-      for (final run in runs)
-        for (final isGlow in [true, false])
-          Polyline(
-            polylineId: PolylineId(isGlow ? '${run.id}-glow' : run.id),
-            points: [for (final position in run.route) _toLatLng(position)],
-            color: isGlow
-                ? AppColors.accent.withValues(
-                    alpha: run.id == _selectedRunId ? 0.4 : 0.2,
-                  )
-                : AppColors.accent,
-            width: isGlow ? 14 : 5,
-            zIndex: isGlow ? 0 : 1,
-            startCap: Cap.roundCap,
-            endCap: Cap.roundCap,
-            jointType: JointType.round,
-            consumeTapEvents: true,
-            onTap: () => _selectRun(run.id),
-          ),
+      for (final activity in activities)
+        ...createRoutePolylines(
+          id: activity.id,
+          route: activity.route,
+          isHighlighted: activity.id == _selectedActivityId,
+          onTap: () => _selectActivity(activity.id),
+        ),
     };
   }
 
@@ -196,10 +182,12 @@ class _WorldMapPageState extends State<WorldMapPage> {
     // Die untere Leiste liegt über der Karte.
     final bottomBarHeight = MediaQuery.paddingOf(context).bottom;
 
-    return BlocConsumer<RunBloc, RunState>(
-      listener: _onRunStateChanged,
-      builder: (context, runState) {
-        final runs = runState is RunLoaded ? runState.runs : const <Run>[];
+    return BlocConsumer<ActivityBloc, ActivityState>(
+      listener: _onActivityStateChanged,
+      builder: (context, activityState) {
+        final activities = activityState is ActivityLoaded
+            ? activityState.activities
+            : const <Activity>[];
 
         return BlocConsumer<LocationBloc, LocationState>(
           listener: _onLocationStateChanged,
@@ -207,16 +195,16 @@ class _WorldMapPageState extends State<WorldMapPage> {
             children: [
               GoogleMap(
                 initialCameraPosition: CameraPosition(
-                  target: _toLatLng(_defaultPosition),
+                  target: toLatLng(_defaultPosition),
                   zoom: _defaultZoom,
                 ),
                 style: darkMapStyle,
                 // Hält das Google-Logo über der unteren Leiste.
                 padding: EdgeInsets.only(bottom: bottomBarHeight),
                 onMapCreated: _onMapCreated,
-                onTap: (position) => _selectRun(null),
-                markers: _buildRunMarkers(runs),
-                polylines: _buildRunRoutes(runs),
+                onTap: (position) => _selectActivity(null),
+                markers: _buildActivityMarkers(activities),
+                polylines: _buildActivityRoutes(activities),
                 // Google Maps aktualisiert den Punkt auf der Karte selbst.
                 myLocationEnabled: locationState.hasAccess,
                 myLocationButtonEnabled: false,
@@ -230,7 +218,7 @@ class _WorldMapPageState extends State<WorldMapPage> {
                 // Lässt das Google-Logo am unteren Rand frei.
                 bottom: bottomBarHeight + 32.0,
                 child: _buildOverlay(
-                  runs,
+                  activities,
                   isLocating: locationState is LocationLoading,
                 ),
               ),
@@ -241,21 +229,32 @@ class _WorldMapPageState extends State<WorldMapPage> {
     );
   }
 
-  /// Button für den eigenen Standort und darunter der ausgewählte Lauf.
-  Widget _buildOverlay(List<Run> runs, {required bool isLocating}) {
+  /// Buttons für einen neuen Lauf und den eigenen Standort, darunter die
+  /// ausgewählte Aktivität.
+  Widget _buildOverlay(List<Activity> activities, {required bool isLocating}) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        CurrentPositionButton(
-          isLoading: isLocating,
-          onPressed: () =>
-              context.read<LocationBloc>().add(const CurrentPositionRequested()),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Flexible(child: StartRunButton()),
+            const SizedBox(width: 16.0),
+            CurrentPositionButton(
+              isLoading: isLocating,
+              onPressed: () => context.read<LocationBloc>().add(
+                const CurrentPositionRequested(),
+              ),
+            ),
+          ],
         ),
-        for (final run in runs)
-          if (run.id == _selectedRunId) ...[
+        for (final activity in activities)
+          if (activity.id == _selectedActivityId) ...[
             const SizedBox(height: 16.0),
-            RunInfoCard(run: run, onClosePressed: () => _selectRun(null)),
+            RunInfoCard(
+              activity: activity,
+              onClosePressed: () => _selectActivity(null),
+            ),
           ],
       ],
     );

@@ -1,0 +1,29 @@
+import 'package:race_up/data/helper_models/geo_position.dart';
+import 'package:race_up/data/helper_models/recording/activity_recording.dart';
+import 'package:race_up/data/models/activity.dart';
+import 'package:race_up/data/repositories/activity_repository.dart';
+
+/// Hält die Aktivitäten im Speicher statt in Supabase.
+class FakeActivityRepository implements ActivityRepository {
+  List<Activity> activities = [];
+  final List<ActivityRecording> savedRecordings = [];
+  bool isFailing = false;
+
+  @override
+  Future<List<Activity>> loadActivities({required GeoPosition center}) async {
+    _throwIfFailing();
+    return activities;
+  }
+
+  @override
+  Future<void> saveActivity(ActivityRecording recording) async {
+    _throwIfFailing();
+    savedRecordings.add(recording);
+  }
+
+  void _throwIfFailing() {
+    if (isFailing) {
+      throw Exception('Keine Verbindung');
+    }
+  }
+}

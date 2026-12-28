@@ -2,20 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/styles/app_colors.dart';
-import '../../../../core/utils/distance_formatter.dart';
+import '../../../../core/utils/pace_calculator.dart';
 import '../../../../core/utils/run_formatter.dart';
+import '../../../../core/widgets/run_stats_row.dart';
 import '../../../../data/helper_models/user_preview.dart';
-import '../../../../data/models/run.dart';
+import '../../../../data/models/activity.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Zeigt die wichtigsten Informationen zu einem Lauf auf der Karte.
 class RunInfoCard extends StatelessWidget {
-  final Run run;
+  final Activity activity;
   final VoidCallback onClosePressed;
 
   const RunInfoCard({
     super.key,
-    required this.run,
+    required this.activity,
     required this.onClosePressed,
   });
 
@@ -47,7 +48,7 @@ class RunInfoCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        run.name,
+                        t.translate(runTitleKey(activity.startedAt)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -58,7 +59,7 @@ class RunInfoCard extends StatelessWidget {
                       Text(
                         MaterialLocalizations.of(
                           context,
-                        ).formatMediumDate(run.startedAt),
+                        ).formatMediumDate(activity.startedAt),
                         style: const TextStyle(
                           fontSize: 13.0,
                           color: AppColors.mutedText,
@@ -76,37 +77,12 @@ class RunInfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4.0),
-            _UserTile(user: run.user),
+            _UserTile(user: activity.user),
             const SizedBox(height: 8.0),
-            Row(
-              children: [
-                _RunValue(
-                  label: t.translate('world_map_run_distance_label'),
-                  value: t
-                      .translate('world_map_run_distance')
-                      .replaceAll(
-                        '{distance}',
-                        formatDistance(
-                          run.distanceInMeters / 1000.0,
-                          t.locale,
-                          decimalDigits: 2,
-                        ),
-                      ),
-                ),
-                _RunValue(
-                  label: t.translate('world_map_run_duration_label'),
-                  value: formatDuration(run.duration),
-                ),
-                _RunValue(
-                  label: t.translate('world_map_run_pace_label'),
-                  value: t
-                      .translate('world_map_run_pace')
-                      .replaceAll(
-                        '{pace}',
-                        formatPace(run.duration, run.distanceInMeters),
-                      ),
-                ),
-              ],
+            RunStatsRow(
+              distanceInMeters: activity.distanceInMeters,
+              duration: activity.duration,
+              pace: calculatePace(activity.duration, activity.distanceInMeters),
             ),
           ],
         ),
@@ -133,7 +109,13 @@ class _UserTile extends StatelessWidget {
         foregroundColor: AppColors.accent,
         child: const Icon(Icons.person_rounded, size: 20.0),
       ),
-      title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(
+        user.name.isEmpty
+            ? AppLocalizations.of(context).translate('user_guest_name')
+            : user.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: const Icon(
         Icons.chevron_right_rounded,
         color: AppColors.mutedText,
@@ -141,38 +123,6 @@ class _UserTile extends StatelessWidget {
       onTap: () => Navigator.of(
         context,
       ).pushNamed(userProfileRoute, arguments: user),
-    );
-  }
-}
-
-class _RunValue extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _RunValue({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12.0, color: AppColors.mutedText),
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 16.0,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

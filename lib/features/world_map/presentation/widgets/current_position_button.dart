@@ -19,6 +19,7 @@ class CurrentPositionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
+      heroTag: null,
       onPressed: isLoading ? null : onPressed,
       tooltip: AppLocalizations.of(
         context,

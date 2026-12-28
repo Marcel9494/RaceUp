@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/blocs/location/location_bloc.dart';
 import 'package:race_up/blocs/location/location_event.dart';
 import 'package:race_up/blocs/location/location_state.dart';
-import 'package:race_up/data/helper_models/location_request_exception.dart';
+import 'package:race_up/data/helper_models/exceptions/location_request_exception.dart';
 
 import '../fakes/fake_location_repository.dart';
 
@@ -56,7 +56,7 @@ void main() {
       LocationLoading(hasAccess: false),
       LocationFailure(
         hasAccess: false,
-        messageKey: 'world_map_location_denied_forever_error',
+        messageKey: 'location_denied_forever_error',
       ),
     ]);
   });
@@ -68,7 +68,7 @@ void main() {
       LocationLoading(hasAccess: true),
       LocationFailure(
         hasAccess: true,
-        messageKey: 'world_map_location_service_disabled_error',
+        messageKey: 'location_service_disabled_error',
       ),
     ]);
   });

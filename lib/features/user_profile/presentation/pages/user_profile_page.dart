@@ -18,7 +18,9 @@ class UserProfilePage extends StatelessWidget {
       appBar: AppBar(title: Text(t.translate('user_profile_title'))),
       body: InfoView(
         icon: Icons.person_rounded,
-        title: user.name,
+        title: user.name.isEmpty
+            ? t.translate('user_guest_name')
+            : user.name,
         description: t.translate('user_profile_coming_soon_description'),
       ),
     );

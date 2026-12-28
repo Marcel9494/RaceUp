@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:race_up/core/utils/pace_calculator.dart';
 import 'package:race_up/core/utils/run_formatter.dart';
 
 void main() {
@@ -12,9 +13,20 @@ void main() {
 
   test('berechnet die Pace pro Kilometer', () {
     expect(
-      formatPace(const Duration(minutes: 26, seconds: 24), 4800.0),
+      formatPace(
+        calculatePace(const Duration(minutes: 26, seconds: 24), 4800.0),
+      ),
       '5:30',
     );
-    expect(formatPace(const Duration(minutes: 5), 0.0), '-');
+    expect(formatPace(calculatePace(const Duration(minutes: 5), 0.0)), '-');
+  });
+
+  test('benennt den Lauf nach der Tageszeit', () {
+    expect(runTitleKey(DateTime(2026, 12, 27, 7)), 'run_title_morning');
+    expect(runTitleKey(DateTime(2026, 12, 27, 12)), 'run_title_midday');
+    expect(runTitleKey(DateTime(2026, 12, 27, 15)), 'run_title_afternoon');
+    expect(runTitleKey(DateTime(2026, 12, 27, 20)), 'run_title_evening');
+    expect(runTitleKey(DateTime(2026, 12, 27, 23)), 'run_title_night');
+    expect(runTitleKey(DateTime(2026, 12, 27, 2)), 'run_title_night');
   });
 }

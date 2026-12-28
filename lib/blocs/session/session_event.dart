@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../data/helper_models/auth_request_exception.dart';
+import '../../data/helper_models/exceptions/auth_request_exception.dart';
 
 sealed class SessionEvent extends Equatable {
   const SessionEvent();
