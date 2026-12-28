@@ -9,6 +9,7 @@ import '../../data/helper_models/geo_position.dart';
 import '../../data/helper_models/location_request_exception.dart';
 import '../../data/helper_models/run_recording.dart';
 import '../../data/helper_models/track_point.dart';
+import '../../data/helper_models/tracking_notification.dart';
 import '../../data/repositories/location_repository.dart';
 import '../../data/repositories/run_repository.dart';
 import 'run_recording_event.dart';
@@ -50,6 +51,7 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
     DateTime Function() now = DateTime.now,
   }) : _now = now,
        super(const RunRecordingInitial()) {
+    on<PrepareRunRecording>(_onPrepare);
     on<StartRunRecording>(_onStart);
     on<TrackPointReceived>(_onTrackPointReceived);
     on<TrackingFailed>(_onTrackingFailed);
@@ -58,15 +60,14 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
     on<SaveRunRecording>(_onSave);
   }
 
-  Future<void> _onStart(
-    StartRunRecording event,
+  Future<void> _onPrepare(
+    PrepareRunRecording event,
     Emitter<RunRecordingState> emit,
   ) async {
     if (state is! RunRecordingInitial && state is! RunRecordingFailure) {
       return;
     }
-    _reset();
-    emit(const RunRecordingStarting());
+    emit(const RunRecordingPreparing());
     try {
       await locationRepository.requestPreciseAccess();
     } catch (error, stackTrace) {
@@ -74,18 +75,34 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
       return;
     }
     // Der Benutzer kann die Seite in der Zwischenzeit verlassen haben.
-    if (emit.isDone) {
+    if (!emit.isDone) {
+      _startTracking();
+    }
+  }
+
+  Future<void> _onStart(
+    StartRunRecording event,
+    Emitter<RunRecordingState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is! RunRecordingReady) {
       return;
     }
-    _trackSubscription = locationRepository
-        .watchTrackPoints(
-          notificationTitle: event.notificationTitle,
-          notificationText: event.notificationText,
-        )
-        .listen(
-          (point) => add(TrackPointReceived(point: point)),
-          onError: (Object error) => add(TrackingFailed(error: error)),
-        );
+    _startedAt = _now();
+    _lastPointReceivedAt = _now();
+    _distanceInMeters = 0.0;
+    _route = [currentState.position];
+    _recentPoints = const [];
+    emit(_createInProgress());
+    _timer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => add(const RunRecordingTicked()),
+    );
+    // Ab jetzt läuft die Messung auch bei gesperrtem Bildschirm weiter.
+    await _cancelTracking();
+    if (!emit.isDone && state is RunRecordingInProgress) {
+      _startTracking(notification: event.notification);
+    }
   }
 
   void _onTrackPointReceived(
@@ -93,14 +110,23 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
     Emitter<RunRecordingState> emit,
   ) {
     final point = event.point;
-    if (!_isTracking || point.accuracyInMeters > _maxAccuracyInMeters) {
+    if (point.accuracyInMeters > _maxAccuracyInMeters) {
       return;
     }
-    _startedAt ??= _now();
-    _lastPointReceivedAt = _now();
-    if (_route.isNotEmpty) {
-      _distanceInMeters += calculateDistance(_route.last, point.position);
+    switch (state) {
+      case RunRecordingPreparing() || RunRecordingReady():
+        emit(RunRecordingReady(position: point.position));
+      case RunRecordingInProgress():
+        _addPoint(point);
+        emit(_createInProgress());
+      default:
+        return;
     }
+  }
+
+  void _addPoint(TrackPoint point) {
+    _lastPointReceivedAt = _now();
+    _distanceInMeters += calculateDistance(_route.last, point.position);
     _route = List.unmodifiable([..._route, point.position]);
     _recentPoints = [
       for (final recentPoint in _recentPoints)
@@ -109,11 +135,6 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
           recentPoint,
       point,
     ];
-    _timer ??= Timer.periodic(
-      const Duration(seconds: 1),
-      (_) => add(const RunRecordingTicked()),
-    );
-    emit(_createInProgress());
   }
 
   Future<void> _onTrackingFailed(
@@ -121,7 +142,7 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
     Emitter<RunRecordingState> emit,
   ) async {
     // Fällt die Ortung während des Laufs aus, geht er danach einfach weiter.
-    if (state is! RunRecordingStarting) {
+    if (state is! RunRecordingPreparing && state is! RunRecordingReady) {
       return;
     }
     await _stopTracking();
@@ -178,9 +199,6 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
     }
   }
 
-  bool get _isTracking =>
-      state is RunRecordingStarting || state is RunRecordingInProgress;
-
   RunRecordingInProgress _createInProgress() {
     final isStanding =
         _now().difference(_lastPointReceivedAt!) > _standingTimeout;
@@ -212,17 +230,22 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
     );
   }
 
-  void _reset() {
-    _startedAt = null;
-    _lastPointReceivedAt = null;
-    _distanceInMeters = 0.0;
-    _route = const [];
-    _recentPoints = const [];
+  void _startTracking({TrackingNotification? notification}) {
+    _trackSubscription = locationRepository
+        .watchTrackPoints(notification: notification)
+        .listen(
+          (point) => add(TrackPointReceived(point: point)),
+          onError: (Object error) => add(TrackingFailed(error: error)),
+        );
   }
 
   Future<void> _stopTracking() async {
     _timer?.cancel();
     _timer = null;
+    await _cancelTracking();
+  }
+
+  Future<void> _cancelTracking() async {
     final trackSubscription = _trackSubscription;
     _trackSubscription = null;
     await trackSubscription?.cancel();

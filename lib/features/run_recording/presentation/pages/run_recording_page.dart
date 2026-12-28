@@ -6,6 +6,7 @@ import '../../../../blocs/run/run_event.dart';
 import '../../../../blocs/run_recording/run_recording_bloc.dart';
 import '../../../../blocs/run_recording/run_recording_event.dart';
 import '../../../../blocs/run_recording/run_recording_state.dart';
+import '../../../../data/helper_models/tracking_notification.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/dialogs/run_recording_dialogs.dart';
 import '../widgets/run_recording_panel.dart';
@@ -14,7 +15,7 @@ import '../widgets/run_route_map.dart';
 
 /// Zeichnet einen Lauf auf und zeigt danach seine Zusammenfassung.
 ///
-/// Beginnt direkt beim Öffnen.
+/// Sucht beim Öffnen das GPS-Signal. Den Lauf startet der Benutzer selbst.
 class RunRecordingPage extends StatefulWidget {
   const RunRecordingPage({super.key});
 
@@ -26,20 +27,21 @@ class _RunRecordingPageState extends State<RunRecordingPage> {
   @override
   void initState() {
     super.initState();
-    // Die Übersetzungen stehen erst nach dem ersten Aufbau bereit.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _start();
-      }
-    });
+    _prepare();
+  }
+
+  void _prepare() {
+    context.read<RunRecordingBloc>().add(const PrepareRunRecording());
   }
 
   void _start() {
     final t = AppLocalizations.of(context);
     context.read<RunRecordingBloc>().add(
       StartRunRecording(
-        notificationTitle: t.translate('run_recording_notification_title'),
-        notificationText: t.translate('run_recording_notification_text'),
+        notification: TrackingNotification(
+          title: t.translate('run_recording_notification_title'),
+          text: t.translate('run_recording_notification_text'),
+        ),
       ),
     );
   }
@@ -90,35 +92,36 @@ class _RunRecordingPageState extends State<RunRecordingPage> {
     return BlocConsumer<RunRecordingBloc, RunRecordingState>(
       listener: _onStateChanged,
       builder: (context, state) {
-        final recording = state.recording;
+        final hasStarted = state.recording != null;
 
         return PopScope(
           // Ein Lauf geht nicht verloren, nur weil die Zurück-Taste gedrückt
           // wurde.
-          canPop: recording == null || state is RunRecordingSaved,
+          canPop: !hasStarted || state is RunRecordingSaved,
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) {
               _onBackPressed(state);
             }
           },
           child: Scaffold(
-            body: recording == null
+            body: state.route.isEmpty
                 ? RunRecordingStatusView(
                     state: state,
-                    onRetryPressed: _start,
+                    onRetryPressed: _prepare,
                     onClosePressed: _close,
                   )
                 : Column(
                     children: [
                       Expanded(
                         child: RunRouteMap(
-                          route: recording.route,
-                          isFinished: state is! RunRecordingInProgress,
+                          route: state.route,
+                          isFinished:
+                              hasStarted && state is! RunRecordingInProgress,
                         ),
                       ),
                       RunRecordingPanel(
                         state: state,
-                        recording: recording,
+                        onStartPressed: _start,
                         onFinishPressed: _finish,
                         onSavePressed: () => context
                             .read<RunRecordingBloc>()

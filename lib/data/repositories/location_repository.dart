@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import '../helper_models/geo_position.dart';
 import '../helper_models/location_request_exception.dart';
 import '../helper_models/track_point.dart';
+import '../helper_models/tracking_notification.dart';
 
 /// Einzige Stelle mit Zugriff auf den Standort des Geräts.
 ///
@@ -51,26 +52,30 @@ class LocationRepository {
   Future<bool> _isAccessImprecise() async =>
       await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.reduced;
 
-  /// Misst laufend die Position, auch bei gesperrtem Bildschirm.
+  /// Misst laufend die Position, bis niemand mehr zuhört.
   ///
-  /// Android zeigt dafür eine Benachrichtigung an. Die Messung endet, sobald
-  /// niemand mehr zuhört.
-  Stream<TrackPoint> watchTrackPoints({
-    required String notificationTitle,
-    required String notificationText,
-  }) {
+  /// Mit einer [notification] geht die Messung auch bei gesperrtem Bildschirm
+  /// weiter, denn dafür verlangt Android eine Benachrichtigung.
+  ///
+  /// Es kann immer nur eine Messung geben. Eine laufende muss beendet sein,
+  /// bevor eine neue beginnt.
+  Stream<TrackPoint> watchTrackPoints({TrackingNotification? notification}) {
     return Geolocator.getPositionStream(
           locationSettings: AndroidSettings(
             accuracy: LocationAccuracy.best,
-            distanceFilter: _trackDistanceInMeters,
+            // Vor dem Lauf zählt jede Messung, damit die Position auch im
+            // Stehen genauer wird.
+            distanceFilter: notification == null ? 0 : _trackDistanceInMeters,
             intervalDuration: _trackInterval,
-            foregroundNotificationConfig: ForegroundNotificationConfig(
-              notificationTitle: notificationTitle,
-              notificationText: notificationText,
-              notificationChannelName: notificationTitle,
-              enableWakeLock: true,
-              setOngoing: true,
-            ),
+            foregroundNotificationConfig: notification == null
+                ? null
+                : ForegroundNotificationConfig(
+                    notificationTitle: notification.title,
+                    notificationText: notification.text,
+                    notificationChannelName: notification.title,
+                    enableWakeLock: true,
+                    setOngoing: true,
+                  ),
           ),
         )
         .map(

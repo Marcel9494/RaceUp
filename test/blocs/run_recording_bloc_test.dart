@@ -5,6 +5,7 @@ import 'package:race_up/blocs/run_recording/run_recording_state.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
 import 'package:race_up/data/helper_models/location_request_exception.dart';
 import 'package:race_up/data/helper_models/track_point.dart';
+import 'package:race_up/data/helper_models/tracking_notification.dart';
 
 import '../fakes/fake_location_repository.dart';
 import '../fakes/fake_run_repository.dart';
@@ -12,6 +13,7 @@ import '../fakes/fake_run_repository.dart';
 void main() {
   /// Etwa 11 Meter nach Norden.
   const latitudeStep = 0.0001;
+  const notification = TrackingNotification(title: 'Titel', text: 'Text');
 
   late FakeLocationRepository locationRepository;
   late FakeRunRepository runRepository;
@@ -36,9 +38,10 @@ void main() {
     await pumpEventQueue();
   }
 
-  Future<void> start() => addEvent(
-    const StartRunRecording(notificationTitle: 'Titel', notificationText: ''),
-  );
+  Future<void> prepare() => addEvent(const PrepareRunRecording());
+
+  Future<void> start() =>
+      addEvent(const StartRunRecording(notification: notification));
 
   /// Meldet eine Position, die [step] Schritte vom Start entfernt ist.
   Future<void> addPoint(int step, {double accuracy = 5.0}) async {
@@ -57,24 +60,47 @@ void main() {
 
   /// Läuft 10 Schritte (etwa 111 Meter) in 40 Sekunden.
   Future<void> run() async {
-    await start();
+    await prepare();
     await addPoint(0);
+    await start();
     for (var step = 1; step <= 10; step++) {
       now = now.add(const Duration(seconds: 4));
       await addPoint(step);
     }
   }
 
-  test('beginnt erst mit einer genauen Position', () async {
-    await start();
-    expect(bloc.state, const RunRecordingStarting());
+  test('ist erst mit einer genauen Position bereit', () async {
+    await prepare();
+    expect(bloc.state, const RunRecordingPreparing());
 
     await addPoint(0, accuracy: 80.0);
-    expect(bloc.state, const RunRecordingStarting());
+    expect(bloc.state, const RunRecordingPreparing());
 
     await addPoint(0);
-    expect(bloc.state, isA<RunRecordingInProgress>());
-    expect(bloc.state.recording!.startedAt, now);
+    expect(bloc.state, isA<RunRecordingReady>());
+    expect(locationRepository.notification, isNull);
+  });
+
+  test('startet erst, wenn der Benutzer den Lauf startet', () async {
+    await prepare();
+    await addPoint(0);
+    now = now.add(const Duration(minutes: 5));
+    await addPoint(3);
+    expect(bloc.state, isA<RunRecordingReady>());
+
+    await start();
+    final recording = bloc.state.recording!;
+    expect(recording.startedAt, now);
+    expect(recording.duration, Duration.zero);
+    expect(recording.distanceInMeters, 0.0);
+    expect(recording.route, hasLength(1));
+    expect(locationRepository.notification, notification);
+  });
+
+  test('startet nicht ohne GPS-Signal', () async {
+    await prepare();
+    await start();
+    expect(bloc.state, const RunRecordingPreparing());
   });
 
   test('misst Distanz, Zeit und aktuelle Pace', () async {
@@ -133,8 +159,9 @@ void main() {
   });
 
   test('speichert keinen Lauf ohne Strecke', () async {
-    await start();
+    await prepare();
     await addPoint(0);
+    await start();
     now = now.add(const Duration(seconds: 10));
     await addEvent(const FinishRunRecording());
 
@@ -151,7 +178,7 @@ void main() {
 
   test('meldet einen fehlenden genauen Standort', () async {
     locationRepository.accessError = LocationErrorType.accessImprecise;
-    await start();
+    await prepare();
 
     expect(
       bloc.state,

@@ -9,8 +9,9 @@ import '../../../../data/helper_models/geo_position.dart';
 
 /// Karte mit der bisher gelaufenen Strecke.
 ///
-/// Folgt während des Laufs dem Benutzer und zeigt danach die ganze Strecke.
+/// Folgt bis zum Ende des Laufs dem Benutzer und zeigt danach die ganze Strecke.
 class RunRouteMap extends StatefulWidget {
+  /// Enthält mindestens die aktuelle Position.
   final List<GeoPosition> route;
   final bool isFinished;
 
@@ -30,7 +31,7 @@ class _RunRouteMapState extends State<RunRouteMap> {
   void didUpdateWidget(RunRouteMap oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isFinished != oldWidget.isFinished ||
-        widget.route.length != oldWidget.route.length) {
+        widget.route.last != oldWidget.route.last) {
       _updateCamera();
     }
   }

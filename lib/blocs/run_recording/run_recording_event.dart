@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../data/helper_models/track_point.dart';
+import '../../data/helper_models/tracking_notification.dart';
 
 sealed class RunRecordingEvent extends Equatable {
   const RunRecordingEvent();
@@ -9,19 +10,19 @@ sealed class RunRecordingEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Sucht das GPS-Signal und beginnt danach mit der Aufzeichnung.
-final class StartRunRecording extends RunRecordingEvent {
-  /// Texte der Benachrichtigung, die Android während des Laufs anzeigt.
-  final String notificationTitle;
-  final String notificationText;
+/// Sucht das GPS-Signal, damit der Lauf danach ohne Wartezeit starten kann.
+final class PrepareRunRecording extends RunRecordingEvent {
+  const PrepareRunRecording();
+}
 
-  const StartRunRecording({
-    required this.notificationTitle,
-    required this.notificationText,
-  });
+/// Startet den Lauf, sobald das GPS-Signal gefunden ist.
+final class StartRunRecording extends RunRecordingEvent {
+  final TrackingNotification notification;
+
+  const StartRunRecording({required this.notification});
 
   @override
-  List<Object?> get props => [notificationTitle, notificationText];
+  List<Object?> get props => [notification];
 }
 
 /// Das Gerät hat eine neue Position gemessen.

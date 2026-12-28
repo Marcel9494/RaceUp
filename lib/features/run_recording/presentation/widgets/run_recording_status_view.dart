@@ -5,7 +5,7 @@ import '../../../../core/styles/app_colors.dart';
 import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Ansicht, solange noch kein Lauf aufgezeichnet wird.
+/// Ansicht, solange noch kein Lauf starten kann.
 ///
 /// Zeigt die Suche nach dem GPS-Signal oder warum es keinen Lauf gibt.
 class RunRecordingStatusView extends StatelessWidget {
@@ -42,13 +42,13 @@ class RunRecordingStatusView extends StatelessWidget {
                 const SizedBox(height: 24.0),
                 FilledButton(
                   onPressed: onRetryPressed,
-                  child: Text(t.translate('run_recording_start_again')),
+                  child: Text(t.translate('run_recording_retry')),
                 ),
               ] else ...[
                 IconHeader(
                   icon: Icons.gps_fixed_rounded,
-                  title: t.translate('run_recording_starting_title'),
-                  subtitle: t.translate('run_recording_starting_description'),
+                  title: t.translate('run_recording_preparing_title'),
+                  subtitle: t.translate('run_recording_preparing_description'),
                 ),
                 const SizedBox(height: 24.0),
                 const Center(child: CircularProgressIndicator()),

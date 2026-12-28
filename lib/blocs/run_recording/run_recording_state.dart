@@ -1,12 +1,16 @@
 import 'package:equatable/equatable.dart';
 
+import '../../data/helper_models/geo_position.dart';
 import '../../data/helper_models/run_recording.dart';
 
 sealed class RunRecordingState extends Equatable {
-  /// `null`, solange noch keine Position gemessen wurde.
+  /// `null`, solange der Lauf noch nicht gestartet ist.
   final RunRecording? recording;
 
   const RunRecordingState({this.recording});
+
+  /// Punkte, die auf der Karte zu sehen sind.
+  List<GeoPosition> get route => recording?.route ?? const [];
 
   @override
   List<Object?> get props => [recording];
@@ -17,12 +21,25 @@ final class RunRecordingInitial extends RunRecordingState {
 }
 
 /// Das GPS-Signal wird gesucht.
-final class RunRecordingStarting extends RunRecordingState {
-  const RunRecordingStarting();
+final class RunRecordingPreparing extends RunRecordingState {
+  const RunRecordingPreparing();
+}
+
+/// Das GPS-Signal ist gefunden und der Lauf kann starten.
+final class RunRecordingReady extends RunRecordingState {
+  final GeoPosition position;
+
+  const RunRecordingReady({required this.position});
+
+  @override
+  List<GeoPosition> get route => [position];
+
+  @override
+  List<Object?> get props => [recording, position];
 }
 
 final class RunRecordingInProgress extends RunRecordingState {
-  /// `null`, wenn der Benutzer steht oder gerade erst losgelaufen ist.
+  /// `null`, wenn der Benutzer steht oder gerade erst losläuft.
   final Duration? currentPace;
 
   const RunRecordingInProgress({
