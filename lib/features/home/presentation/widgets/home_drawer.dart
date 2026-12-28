@@ -3,17 +3,20 @@ import 'package:flutter/material.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../data/helper_models/home_tab.dart';
+import '../../../../data/helper_models/user_preview.dart';
+import '../../../../data/models/user.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Sidebar der Startseite mit allen Bereichen und den Einstellungen.
+/// Sidebar der Startseite mit allen Bereichen, dem eigenen Profil und den
+/// Einstellungen.
 class HomeDrawer extends StatelessWidget {
-  final String name;
+  final User user;
   final HomeTab selectedTab;
   final ValueChanged<HomeTab> onTabSelected;
 
   const HomeDrawer({
     super.key,
-    required this.name,
+    required this.user,
     required this.selectedTab,
     required this.onTabSelected,
   });
@@ -31,9 +34,11 @@ class HomeDrawer extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 20.0),
               child: Text(
                 // Gäste haben keinen Namen.
-                name.isEmpty
+                user.name.isEmpty
                     ? t.translate('home_greeting_without_name')
-                    : t.translate('home_greeting').replaceAll('{name}', name),
+                    : t
+                          .translate('home_greeting')
+                          .replaceAll('{name}', user.name),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -50,6 +55,14 @@ class HomeDrawer extends StatelessWidget {
                 onTap: () => onTabSelected(tab),
               ),
             const Divider(height: 24.0, color: AppColors.outline),
+            _HomeDrawerItem(
+              icon: Icons.person_rounded,
+              title: t.translate('user_profile_own_title'),
+              onTap: () => Navigator.of(context).pushNamed(
+                userProfileRoute,
+                arguments: UserPreview(id: user.id, name: user.name),
+              ),
+            ),
             _HomeDrawerItem(
               icon: Icons.settings_rounded,
               title: t.translate('settings_title'),

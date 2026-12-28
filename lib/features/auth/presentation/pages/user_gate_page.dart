@@ -49,7 +49,7 @@ class _UserGatePageState extends State<UserGatePage> {
           // Direkt nach einem Kontowechsel ist noch das alte Profil geladen.
           UserLoaded(:final user) when user.id == widget.userId =>
             user.hasTrackingHintSeen
-                ? HomePage(name: user.name)
+                ? HomePage(user: user)
                 : const TrackingHintPage(),
           _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
         },

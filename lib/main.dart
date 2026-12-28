@@ -13,11 +13,14 @@ import 'blocs/run_recording/run_recording_bloc.dart';
 import 'blocs/session/session_bloc.dart';
 import 'blocs/session/session_event.dart';
 import 'blocs/user/user_bloc.dart';
+import 'blocs/user_profile/user_profile_bloc.dart';
 import 'core/consts/route_consts.dart';
 import 'core/styles/app_theme.dart';
 import 'data/helper_models/user_preview.dart';
 import 'data/repositories/activity_repository.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/club_repository.dart';
+import 'data/repositories/league_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
 import 'data/repositories/user_repository.dart';
@@ -53,6 +56,8 @@ Future<void> main() async {
         RepositoryProvider(create: (context) => UserRepository()),
         RepositoryProvider(create: (context) => LocationRepository()),
         RepositoryProvider(create: (context) => ActivityRepository()),
+        RepositoryProvider(create: (context) => LeagueRepository()),
+        RepositoryProvider(create: (context) => ClubRepository()),
       ],
       child: const RaceUpApp(),
     ),
@@ -124,8 +129,16 @@ class RaceUpApp extends StatelessWidget {
             ),
             child: const RunRecordingPage(),
           ),
-          userProfileRoute: (context) => UserProfilePage(
-            user: ModalRoute.of(context)!.settings.arguments! as UserPreview,
+          userProfileRoute: (context) => BlocProvider(
+            create: (context) => UserProfileBloc(
+              userRepository: context.read<UserRepository>(),
+              activityRepository: context.read<ActivityRepository>(),
+              leagueRepository: context.read<LeagueRepository>(),
+              clubRepository: context.read<ClubRepository>(),
+            ),
+            child: UserProfilePage(
+              user: ModalRoute.of(context)!.settings.arguments! as UserPreview,
+            ),
           ),
         },
       ),

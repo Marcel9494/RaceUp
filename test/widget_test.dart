@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/helper_models/exceptions/auth_request_exception.dart';
+import 'package:race_up/data/repositories/activity_repository.dart';
 import 'package:race_up/data/repositories/auth_repository.dart';
+import 'package:race_up/data/repositories/club_repository.dart';
+import 'package:race_up/data/repositories/league_repository.dart';
 import 'package:race_up/data/repositories/onboarding_repository.dart';
 import 'package:race_up/data/repositories/user_repository.dart';
 import 'package:race_up/features/auth/presentation/pages/forgot_password_page.dart';
@@ -17,11 +20,13 @@ import 'package:race_up/features/home/presentation/widgets/home_drawer.dart';
 import 'package:race_up/features/league/presentation/pages/league_ranking_page.dart';
 import 'package:race_up/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:race_up/features/settings/presentation/pages/settings_page.dart';
+import 'package:race_up/features/user_profile/presentation/pages/user_profile_page.dart';
 import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
 import 'package:race_up/l10n/app_localizations.dart';
 import 'package:race_up/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fakes/fake_activity_repository.dart';
 import 'fakes/fake_auth_repository.dart';
 import 'fakes/fake_user_repository.dart';
 
@@ -68,6 +73,11 @@ void main() {
           RepositoryProvider<UserRepository>(
             create: (context) => userRepository,
           ),
+          RepositoryProvider<ActivityRepository>(
+            create: (context) => FakeActivityRepository(),
+          ),
+          RepositoryProvider(create: (context) => LeagueRepository()),
+          RepositoryProvider(create: (context) => ClubRepository()),
         ],
         child: const RaceUpApp(),
       ),
@@ -282,6 +292,16 @@ void main() {
 
       expect(find.byType(HomeDrawer), findsNothing);
       expect(find.byType(ClubPage), findsOneWidget);
+    });
+
+    testWidgets('öffnet das eigene Profil über die Sidebar', (tester) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      expect(find.byType(UserProfilePage), findsOneWidget);
+      expect(find.text('Lena'), findsOneWidget);
+      expect(find.text('Registriert seit Dezember 2026'), findsOneWidget);
     });
 
     testWidgets('führt mit der Zurück-Taste zur Karte', (tester) async {
