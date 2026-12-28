@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/route_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/pace_calculator.dart';
 import '../../../../../core/utils/run_formatter.dart';
 import '../../../../../core/widgets/run_stats_row.dart';
+import '../../../../../core/widgets/surface_card.dart';
+import '../../../../../data/helper_models/activity_link.dart';
 import '../../../../../data/helper_models/profile/activity_summary.dart';
 import '../../../../../l10n/app_localizations.dart';
-import '../layout/profile_surface.dart';
 
-/// Lauf in der Liste der Profilseite.
+/// Lauf in der Liste der Profilseite. Öffnet beim Antippen seine Seite.
 class ProfileRunCard extends StatelessWidget {
   final ActivitySummary run;
 
@@ -18,7 +20,10 @@ class ProfileRunCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final startedAt = run.startedAt.toLocal();
 
-    return ProfileSurface(
+    return SurfaceCard(
+      onTap: () => Navigator.of(
+        context,
+      ).pushNamed(activityRoute, arguments: ActivityLink(id: run.id)),
       child: Column(
         children: [
           Row(
@@ -56,6 +61,10 @@ class ProfileRunCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.mutedText,
               ),
             ],
           ),

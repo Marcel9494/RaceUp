@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/consts/league_consts.dart';
+import '../../../../../core/consts/route_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/league_zone.dart';
+import '../../../../../core/widgets/surface_card.dart';
+import '../../../../../data/helper_models/league/league_preview.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../data/helper_models/league/league_standing.dart';
 import '../../../../../l10n/app_localizations.dart';
-import '../layout/profile_surface.dart';
 
 /// Zeigt den aktuellen Platz in einer Liga und wie weit es bis zum Auf- oder
-/// Abstieg ist.
+/// Abstieg ist. Öffnet beim Antippen die Rangliste der Liga.
 class LeagueStandingCard extends StatelessWidget {
   final LeagueScope scope;
   final LeagueStanding standing;
@@ -24,7 +26,11 @@ class LeagueStandingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
-    return ProfileSurface(
+    return SurfaceCard(
+      onTap: () => Navigator.of(context).pushNamed(
+        leagueRankingRoute,
+        arguments: LeaguePreview(scope: scope, level: standing.level),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -48,6 +54,11 @@ class LeagueStandingCard extends StatelessWidget {
                     color: AppColors.mutedText,
                   ),
                 ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18.0,
+                color: AppColors.mutedText,
               ),
             ],
           ),

@@ -3,24 +3,27 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import '../../../../core/styles/app_colors.dart';
+import '../styles/app_colors.dart';
 
 const double _size = 40.0;
 
-/// Zeichnet das Symbol, das den Start eines Laufs auf der Karte markiert.
-Future<BitmapDescriptor> createRunMarkerIcon(double devicePixelRatio) async {
+/// Zeichnet ein rundes Symbol für eine Markierung auf der Karte.
+Future<BitmapDescriptor> createMapMarkerIcon({
+  required IconData icon,
+  required Color color,
+  required double devicePixelRatio,
+}) async {
   const center = Offset(_size / 2.0, _size / 2.0);
-  const icon = Icons.directions_run_rounded;
 
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)..scale(devicePixelRatio);
   canvas.drawCircle(
     center,
     _size / 2.0,
-    Paint()..color = AppColors.accent.withValues(alpha: 0.3),
+    Paint()..color = color.withValues(alpha: 0.3),
   );
   canvas.drawCircle(center, 16.0, Paint()..color = AppColors.background);
-  canvas.drawCircle(center, 14.0, Paint()..color = AppColors.accent);
+  canvas.drawCircle(center, 14.0, Paint()..color = color);
 
   final iconPainter = TextPainter(
     text: TextSpan(

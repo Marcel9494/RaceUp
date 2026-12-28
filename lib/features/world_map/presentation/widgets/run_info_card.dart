@@ -5,7 +5,8 @@ import '../../../../core/styles/app_colors.dart';
 import '../../../../core/utils/pace_calculator.dart';
 import '../../../../core/utils/run_formatter.dart';
 import '../../../../core/widgets/run_stats_row.dart';
-import '../../../../data/helper_models/user_preview.dart';
+import '../../../../core/widgets/user_tile.dart';
+import '../../../../data/helper_models/activity_link.dart';
 import '../../../../data/models/activity.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -32,7 +33,7 @@ class RunInfoCard extends StatelessWidget {
         side: const BorderSide(color: AppColors.outline),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16.0, 8.0, 8.0, 16.0),
+        padding: const EdgeInsets.fromLTRB(16.0, 8.0, 8.0, 4.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -77,52 +78,26 @@ class RunInfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4.0),
-            _UserTile(user: activity.user),
+            UserTile(user: activity.user),
             const SizedBox(height: 8.0),
             RunStatsRow(
               distanceInMeters: activity.distanceInMeters,
               duration: activity.duration,
               pace: calculatePace(activity.duration, activity.distanceInMeters),
             ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pushNamed(
+                  activityRoute,
+                  arguments: ActivityLink.loaded(activity),
+                ),
+                child: Text(t.translate('world_map_run_more')),
+              ),
+            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Benutzer, der den Lauf gelaufen ist. Öffnet beim Antippen sein Profil.
-class _UserTile extends StatelessWidget {
-  final UserPreview user;
-
-  const _UserTile({required this.user});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      visualDensity: VisualDensity.compact,
-      horizontalTitleGap: 12.0,
-      leading: CircleAvatar(
-        radius: 16.0,
-        backgroundColor: AppColors.accent.withValues(alpha: 0.14),
-        foregroundColor: AppColors.accent,
-        child: const Icon(Icons.person_rounded, size: 20.0),
-      ),
-      title: Text(
-        user.name.isEmpty
-            ? AppLocalizations.of(context).translate('user_guest_name')
-            : user.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: const Icon(
-        Icons.chevron_right_rounded,
-        color: AppColors.mutedText,
-      ),
-      onTap: () => Navigator.of(
-        context,
-      ).pushNamed(userProfileRoute, arguments: user),
     );
   }
 }

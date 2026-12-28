@@ -18,7 +18,7 @@ UserStatistics calculateUserStatistics(List<ActivitySummary> activities) {
     if (distance > longestDistance) {
       longestDistance = distance;
     }
-    final race = _longestRaceWithin(distance);
+    final race = RaceDistance.longestWithin(distance);
     if (race != null) {
       raceCounts[race] = raceCounts[race]! + 1;
     }
@@ -68,11 +68,30 @@ List<SeasonStatistics> calculateSeasonStatistics(
   return seasons;
 }
 
-RaceDistance? _longestRaceWithin(double distanceInMeters) {
-  for (final race in RaceDistance.values.reversed) {
-    if (distanceInMeters >= race.distanceInMeters) {
-      return race;
-    }
-  }
-  return null;
+/// Gibt die Saisons eines Jahres von Januar bis Dezember zurück.
+///
+/// Saisons vor dem ersten Lauf haben 0 Kilometer, künftige sind `null`.
+/// [seasons] muss lückenlos bis zur aktuellen Saison reichen.
+List<SeasonStatistics?> seasonsOfYear(
+  List<SeasonStatistics> seasons, {
+  required int year,
+}) {
+  final seasonsByStart = {
+    for (final season in seasons) season.seasonStart: season,
+  };
+  final currentSeason = seasons.last.seasonStart;
+  return [
+    for (var month = 1; month <= DateTime.monthsPerYear; month++)
+      () {
+        final seasonStart = DateTime.utc(year, month);
+        return seasonStart.isAfter(currentSeason)
+            ? null
+            : seasonsByStart[seasonStart] ??
+                  SeasonStatistics(
+                    seasonStart: seasonStart,
+                    runCount: 0,
+                    distanceInMeters: 0.0,
+                  );
+      }(),
+  ];
 }

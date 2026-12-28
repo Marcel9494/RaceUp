@@ -3,24 +3,36 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/helper_models/exceptions/auth_request_exception.dart';
+import 'package:race_up/data/helper_models/geo_position.dart';
+import 'package:race_up/data/helper_models/profile/activity_history.dart';
+import 'package:race_up/data/helper_models/profile/activity_summary.dart';
+import 'package:race_up/data/helper_models/sport.dart';
+import 'package:race_up/data/helper_models/user_preview.dart';
+import 'package:race_up/data/models/activity.dart';
 import 'package:race_up/data/repositories/activity_repository.dart';
 import 'package:race_up/data/repositories/auth_repository.dart';
 import 'package:race_up/data/repositories/club_repository.dart';
 import 'package:race_up/data/repositories/league_repository.dart';
 import 'package:race_up/data/repositories/onboarding_repository.dart';
 import 'package:race_up/data/repositories/user_repository.dart';
+import 'package:race_up/features/activity/presentation/pages/activity_page.dart';
 import 'package:race_up/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:race_up/features/auth/presentation/pages/login_page.dart';
 import 'package:race_up/features/auth/presentation/pages/register_page.dart';
 import 'package:race_up/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:race_up/features/auth/presentation/pages/tracking_hint_page.dart';
+import 'package:race_up/features/club/presentation/pages/club_detail_page.dart';
 import 'package:race_up/features/club/presentation/pages/club_page.dart';
 import 'package:race_up/features/home/presentation/widgets/home_bottom_bar.dart';
 import 'package:race_up/features/home/presentation/widgets/home_drawer.dart';
+import 'package:race_up/features/league/presentation/pages/league_detail_page.dart';
 import 'package:race_up/features/league/presentation/pages/league_ranking_page.dart';
 import 'package:race_up/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:race_up/features/settings/presentation/pages/settings_page.dart';
 import 'package:race_up/features/user_profile/presentation/pages/user_profile_page.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/club_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/league_standing_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/profile_run_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/charts/season_chart_card.dart';
 import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
@@ -37,10 +49,12 @@ void main() {
 
   late FakeAuthRepository authRepository;
   late FakeUserRepository userRepository;
+  late FakeActivityRepository activityRepository;
 
   setUp(() {
     authRepository = FakeAuthRepository();
     userRepository = FakeUserRepository();
+    activityRepository = FakeActivityRepository();
   });
 
   /// Die Onboarding-Animationen laufen in Dauerschleife, daher würde
@@ -76,7 +90,7 @@ void main() {
             create: (context) => userRepository,
           ),
           RepositoryProvider<ActivityRepository>(
-            create: (context) => FakeActivityRepository(),
+            create: (context) => activityRepository,
           ),
           RepositoryProvider(create: (context) => LeagueRepository()),
           RepositoryProvider(create: (context) => ClubRepository()),
@@ -303,7 +317,7 @@ void main() {
 
       expect(find.byType(UserProfilePage), findsOneWidget);
       expect(find.text('Lena'), findsOneWidget);
-      expect(find.text('Registriert seit Dezember 2026'), findsOneWidget);
+      expect(find.text('Registriert seit 24. Dezember 2026'), findsOneWidget);
     });
 
     testWidgets('wechselt im Profil per Wischen und Antippen den Tab', (
@@ -324,6 +338,69 @@ void main() {
       );
       await pumpTransition(tester);
       expect(find.text(t.translate('user_profile_no_runs')), findsOneWidget);
+    });
+
+    testWidgets('führt im Profil zum Club und zur Liga', (tester) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      await tester.tap(find.byType(ClubCard));
+      await pumpTransition(tester);
+      expect(find.byType(ClubDetailPage), findsOneWidget);
+      expect(find.text('Testclub'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await pumpTransition(tester);
+      await tester.tap(find.byType(LeagueStandingCard).first);
+      await pumpTransition(tester);
+      expect(find.byType(LeagueDetailPage), findsOneWidget);
+      expect(find.text('3. Liga · National'), findsOneWidget);
+    });
+
+    testWidgets('öffnet aus dem Profil einen einzelnen Lauf', (tester) async {
+      final startedAt = DateTime(2026, 12, 27, 10, 30);
+      const duration = Duration(minutes: 50);
+      const distanceInMeters = 10000.0;
+      activityRepository
+        ..activityHistory = ActivityHistory(
+          activities: [
+            ActivitySummary(
+              id: 'activity-1',
+              startedAt: startedAt,
+              duration: duration,
+              distanceInMeters: distanceInMeters,
+            ),
+          ],
+        )
+        ..activities = [
+          Activity(
+            id: 'activity-1',
+            user: const UserPreview(id: 'user-1', name: 'Lena'),
+            sport: Sport.run,
+            startedAt: startedAt,
+            duration: duration,
+            distanceInMeters: distanceInMeters,
+            route: const [GeoPosition(latitude: 48.4, longitude: 10.0)],
+          ),
+        ];
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+      await tester.tap(
+        find.widgetWithText(Tab, t.translate('user_profile_runs_tab')),
+      );
+      await pumpTransition(tester);
+      await tester.tap(find.byType(ProfileRunCard));
+      await pumpTransition(tester);
+
+      expect(find.byType(ActivityPage), findsOneWidget);
+      expect(find.text('Sonntag, 27. Dezember 2026'), findsOneWidget);
+      expect(find.text('10,00 km'), findsOneWidget);
+      expect(find.text('5:00 min/km'), findsOneWidget);
+      expect(find.text('12,0 km/h'), findsOneWidget);
+      expect(find.text('10:30'), findsOneWidget);
+      expect(find.text('11:20'), findsOneWidget);
     });
 
     testWidgets('führt mit der Zurück-Taste zur Karte', (tester) async {

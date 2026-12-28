@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/season_formatter.dart';
+import '../../../../../core/utils/date_formatter.dart';
 import '../../../../../core/utils/user_initials.dart';
 import '../../../../../l10n/app_localizations.dart';
 
-/// Kopf der Profilseite mit Avatar, Name und Datum der Registrierung.
+/// Kopf der Profilseite: links der Avatar, rechts daneben der Name und das
+/// Datum der Registrierung.
 class ProfileHeader extends StatelessWidget {
-  static const double _avatarSize = 96.0;
+  static const double _avatarSize = 84.0;
 
   /// Leer bei Gästen.
   final String name;
@@ -26,33 +27,41 @@ class ProfileHeader extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final registeredAt = this.registeredAt;
 
-    return Column(
+    return Row(
       children: [
         _buildAvatar(),
-        const SizedBox(height: 16.0),
-        Text(
-          name.isEmpty ? t.translate('user_guest_name') : name,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 26.0,
-            height: 1.2,
-            fontWeight: FontWeight.w800,
+        const SizedBox(width: 18.0),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name.isEmpty ? t.translate('user_guest_name') : name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 24.0,
+                  height: 1.2,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6.0),
+              Text(
+                registeredAt == null
+                    ? ''
+                    : t
+                          .translate('user_profile_registered_since')
+                          .replaceAll(
+                            '{date}',
+                            formatDay(registeredAt.toLocal(), t.locale),
+                          ),
+                style: const TextStyle(
+                  fontSize: 14.0,
+                  color: AppColors.mutedText,
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 6.0),
-        Text(
-          registeredAt == null
-              ? ''
-              : t
-                    .translate('user_profile_registered_since')
-                    .replaceAll(
-                      '{date}',
-                      formatMonth(registeredAt.toLocal(), t.locale),
-                    ),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 15.0, color: AppColors.mutedText),
         ),
       ],
     );
@@ -77,13 +86,17 @@ class ProfileHeader extends StatelessWidget {
         ],
       ),
       child: initials.isEmpty
-          ? const Icon(Icons.person_rounded, size: 48.0, color: AppColors.accent)
+          ? const Icon(
+              Icons.person_rounded,
+              size: 42.0,
+              color: AppColors.accent,
+            )
           : ExcludeSemantics(
               child: Text(
                 initials,
                 textScaler: TextScaler.noScaling,
                 style: const TextStyle(
-                  fontSize: 34.0,
+                  fontSize: 30.0,
                   fontWeight: FontWeight.w800,
                   color: AppColors.accent,
                 ),

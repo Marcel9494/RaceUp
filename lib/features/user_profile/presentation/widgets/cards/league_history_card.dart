@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/season_formatter.dart';
+import '../../../../../core/utils/date_formatter.dart';
+import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../data/helper_models/league/league_season.dart';
 import '../../../../../l10n/app_localizations.dart';
-import '../layout/profile_surface.dart';
 import '../layout/profile_toggle.dart';
 
 /// Zeigt die Ergebnisse der abgeschlossenen Saisons.
@@ -33,7 +33,7 @@ class _LeagueHistoryCardState extends State<LeagueHistoryCard> {
         ? seasons
         : seasons.take(_collapsedCount).toList();
 
-    return ProfileSurface(
+    return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

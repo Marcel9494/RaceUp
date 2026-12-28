@@ -1,23 +1,31 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/route_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../data/helper_models/profile/club_membership.dart';
 import '../../../../../l10n/app_localizations.dart';
-import '../layout/profile_surface.dart';
 
-/// Zeigt den Club eines Benutzers mit den aktuellen Ligen des Clubs.
+/// Zeigt den Club eines Benutzers mit den aktuellen Ligen des Clubs. Öffnet
+/// beim Antippen die Seite des Clubs.
 class ClubCard extends StatelessWidget {
-  final ClubMembership? club;
+  /// `null`, wenn der Benutzer in keinem Club ist.
+  final ClubMembership? membership;
 
-  const ClubCard({super.key, required this.club});
+  const ClubCard({super.key, required this.membership});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final club = this.club;
+    final membership = this.membership;
 
-    return ProfileSurface(
+    return SurfaceCard(
+      onTap: membership == null
+          ? null
+          : () => Navigator.of(
+              context,
+            ).pushNamed(clubRoute, arguments: membership.club),
       child: Row(
         children: [
           CircleAvatar(
@@ -32,7 +40,7 @@ class ClubCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  club?.clubName ?? t.translate('user_profile_no_club'),
+                  membership?.club.name ?? t.translate('user_profile_no_club'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -40,14 +48,14 @@ class ClubCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (club != null) ...[
+                if (membership != null) ...[
                   const SizedBox(height: 6.0),
                   Wrap(
                     spacing: 16.0,
                     runSpacing: 4.0,
                     children: [
                       for (final scope in LeagueScope.values)
-                        if (club.leagueLevels[scope] case final level?)
+                        if (membership.leagueLevels[scope] case final level?)
                           _ClubLeague(scope: scope, level: level),
                     ],
                   ),
@@ -55,6 +63,8 @@ class ClubCard extends StatelessWidget {
               ],
             ),
           ),
+          if (membership != null)
+            const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
         ],
       ),
     );

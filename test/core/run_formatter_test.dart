@@ -21,6 +21,11 @@ void main() {
     expect(formatPace(calculatePace(const Duration(minutes: 5), 0.0)), '-');
   });
 
+  test('berechnet die Geschwindigkeit', () {
+    expect(calculateSpeed(const Duration(minutes: 30), 5000.0), 10.0);
+    expect(calculateSpeed(Duration.zero, 5000.0), 0.0);
+  });
+
   test('benennt den Lauf nach der Tageszeit', () {
     expect(runTitleKey(DateTime(2026, 12, 27, 7)), 'run_title_morning');
     expect(runTitleKey(DateTime(2026, 12, 27, 12)), 'run_title_midday');

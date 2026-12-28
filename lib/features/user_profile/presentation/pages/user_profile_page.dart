@@ -107,7 +107,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
       ProfileSection(
         title: t.translate('user_profile_club_section'),
         isTestData: profile.club?.isTestData ?? false,
-        child: ClubCard(club: profile.club),
+        child: ClubCard(membership: profile.club),
       ),
       ProfileSection(
         title: t.translate('user_profile_league_section'),

@@ -7,6 +7,7 @@ import 'package:race_up/data/helper_models/profile/season_statistics.dart';
 void main() {
   ActivitySummary run(DateTime startedAt, double distanceInMeters) {
     return ActivitySummary(
+      id: 'activity',
       startedAt: startedAt,
       duration: const Duration(minutes: 30),
       distanceInMeters: distanceInMeters,
@@ -65,6 +66,28 @@ void main() {
         distanceInMeters: 0.0,
       ),
     ]);
+  });
+
+  test('zeigt immer ein ganzes Jahr', () {
+    final seasons = calculateSeasonStatistics([
+      run(DateTime.utc(2025, 11, 5), 5000.0),
+      run(DateTime.utc(2026, 3, 20), 7000.0),
+    ], now: DateTime.utc(2026, 4, 10));
+
+    // Vor dem ersten Lauf stehen 0 Kilometer.
+    final firstYear = seasonsOfYear(seasons, year: 2025);
+    expect(firstYear, hasLength(12));
+    expect(firstYear.first!.seasonStart, DateTime.utc(2025));
+    expect(firstYear.first!.distanceInMeters, 0.0);
+    expect(firstYear[10]!.distanceInMeters, 5000.0);
+
+    // Künftige Monate sind leer.
+    final currentYear = seasonsOfYear(seasons, year: 2026);
+    expect(currentYear, hasLength(12));
+    expect(currentYear[2]!.distanceInMeters, 7000.0);
+    expect(currentYear[3]!.distanceInMeters, 0.0);
+    expect(currentYear[4], isNull);
+    expect(currentYear.last, isNull);
   });
 
   test('enthält ohne Läufe nur die aktuelle Saison', () {

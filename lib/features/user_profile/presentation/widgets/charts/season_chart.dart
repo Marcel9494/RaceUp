@@ -10,10 +10,10 @@ import '../../../../../l10n/app_localizations.dart';
 
 enum SeasonChartStyle { bars, line }
 
-/// Diagramm mit einem Wert je Saison.
+/// Diagramm mit einem Wert je Monat, von Januar bis Dezember.
 ///
-/// Durch Antippen wählt der Benutzer eine Saison aus. Wischen wechselt dagegen
-/// den Tab. Den Wert der Saison zeigt die Seite als Text an, daher wird das
+/// Durch Antippen wählt der Benutzer einen Monat aus. Wischen wechselt dagegen
+/// den Tab. Den Wert des Monats zeigt die Seite als Text an, daher wird das
 /// Diagramm für Screenreader ausgeblendet.
 class SeasonChart extends StatelessWidget {
   static const double _height = 180.0;
@@ -23,7 +23,9 @@ class SeasonChart extends StatelessWidget {
   static const double _maxTextScaleFactor = 1.3;
 
   final SeasonChartStyle style;
-  final List<double> values;
+
+  /// Künftige Monate sind `null`. Mindestens ein Wert ist gesetzt.
+  final List<double?> values;
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
@@ -39,14 +41,19 @@ class SeasonChart extends StatelessWidget {
 
   void _selectAt(double x, double width) {
     final slotWidth = (width - _axisWidth) / values.length;
-    final index = ((x - _axisWidth) / slotWidth).floor();
-    onSelected(index.clamp(0, values.length - 1));
+    final index = ((x - _axisWidth) / slotWidth).floor().clamp(
+      0,
+      values.length - 1,
+    );
+    if (values[index] != null) {
+      onSelected(index);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final locale = AppLocalizations.of(context).locale;
-    final ticks = calculateAxisTicks(values.reduce(math.max));
+    final ticks = calculateAxisTicks(values.nonNulls.reduce(math.max));
 
     return ExcludeSemantics(
       child: LayoutBuilder(
@@ -105,7 +112,7 @@ class _SeasonChartPainter extends CustomPainter {
   static const double _markerRingWidth = 2.0;
 
   final SeasonChartStyle style;
-  final List<double> values;
+  final List<double?> values;
   final List<String> labels;
   final int selectedIndex;
   final List<double> ticks;
@@ -175,7 +182,8 @@ class _SeasonChartPainter extends CustomPainter {
   void _paintBars(Canvas canvas, Rect plot) {
     final barWidth = math.min(_maxBarWidth, _slotWidth(plot) * _barWidthFactor);
     for (var index = 0; index < values.length; index++) {
-      if (values[index] <= 0.0) {
+      final value = values[index];
+      if (value == null || value <= 0.0) {
         continue;
       }
       final x = _xAt(plot, index);
@@ -184,7 +192,7 @@ class _SeasonChartPainter extends CustomPainter {
           Rect.fromLTRB(
             x - barWidth / 2.0,
             // Auch ein sehr kurzer Balken bleibt sichtbar.
-            math.min(_yAt(plot, values[index]), plot.bottom - 2.0),
+            math.min(_yAt(plot, value), plot.bottom - 2.0),
             x + barWidth / 2.0,
             plot.bottom,
           ),
@@ -199,8 +207,9 @@ class _SeasonChartPainter extends CustomPainter {
 
   void _paintLine(Canvas canvas, Rect plot) {
     final points = [
-      for (var index = 0; index < values.length; index++)
-        Offset(_xAt(plot, index), _yAt(plot, values[index])),
+      // Die Linie endet beim aktuellen Monat.
+      for (final (index, value) in values.nonNulls.indexed)
+        Offset(_xAt(plot, index), _yAt(plot, value)),
     ];
     final line = Path()..addPolygon(points, false);
     final area = Path()
@@ -251,22 +260,16 @@ class _SeasonChartPainter extends CustomPainter {
     );
   }
 
-  /// Zeigt nur so viele Monate, wie nebeneinander passen. Der neueste Monat
-  /// ist immer dabei.
   void _paintLabels(Canvas canvas, Rect plot) {
-    final painters = [for (final label in labels) _layoutText(label)];
-    final widestLabel = painters.map((label) => label.width).reduce(math.max);
-    final stride = math.max(
-      1,
-      ((widestLabel + _labelSpacing) / _slotWidth(plot)).ceil(),
-    );
-    for (var index = 0; index < painters.length; index++) {
-      final label = painters[index];
-      if ((painters.length - 1 - index) % stride == 0) {
-        final left = (_xAt(plot, index) - label.width / 2.0)
-            .clamp(0.0, plot.right - label.width);
-        label.paint(canvas, Offset(left, plot.bottom + _labelSpacing));
-      }
+    for (var index = 0; index < labels.length; index++) {
+      final label = _layoutText(labels[index]);
+      label.paint(
+        canvas,
+        Offset(
+          _xAt(plot, index) - label.width / 2.0,
+          plot.bottom + _labelSpacing,
+        ),
+      );
       label.dispose();
     }
   }

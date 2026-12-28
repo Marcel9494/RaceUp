@@ -14,6 +14,14 @@ Duration? calculatePace(Duration duration, double distanceInMeters) {
   );
 }
 
+/// Berechnet die Geschwindigkeit in km/h.
+double calculateSpeed(Duration duration, double distanceInMeters) {
+  if (duration <= Duration.zero) {
+    return 0.0;
+  }
+  return distanceInMeters / 1000.0 / (duration.inSeconds / 3600.0);
+}
+
 /// Berechnet die aktuelle Pace aus den zuletzt aufgezeichneten Punkten.
 Duration? calculateCurrentPace(List<TrackPoint> recentPoints) {
   var distance = 0.0;

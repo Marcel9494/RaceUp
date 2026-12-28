@@ -32,11 +32,13 @@ void main() {
     activityRepository.activityHistory = ActivityHistory(
       activities: [
         ActivitySummary(
+          id: 'activity-1',
           startedAt: DateTime.utc(2026, 11, 3),
           duration: const Duration(minutes: 50),
           distanceInMeters: 10000.0,
         ),
         ActivitySummary(
+          id: 'activity-2',
           startedAt: DateTime.utc(2026, 12, 5),
           duration: const Duration(minutes: 30),
           distanceInMeters: 6000.0,
@@ -46,7 +48,7 @@ void main() {
 
     final profile = (await loadProfile() as UserProfileLoaded).profile;
     expect(profile.registeredAt, DateTime.utc(2026, 12, 24));
-    expect(profile.club!.clubName, isNotEmpty);
+    expect(profile.club!.club.name, isNotEmpty);
     expect(profile.leagueCareer.standings, hasLength(2));
     expect(profile.statistics.runCount, 2);
     expect(profile.seasons, hasLength(2));

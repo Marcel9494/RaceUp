@@ -24,10 +24,12 @@ class ActivityRepository {
   static const Duration _saveTimeout = Duration(seconds: 15);
 
   static const String _summaryColumns =
-      'started_at, duration_seconds, distance_meters';
+      'id, started_at, duration_seconds, distance_meters';
 
   /// So viele Zeilen gibt Supabase höchstens auf einmal zurück.
   static const int _pageSize = 1000;
+
+  static const String _testIdPrefix = 'test-run';
 
   SupabaseClient get _client => Supabase.instance.client;
 
@@ -47,6 +49,19 @@ class ActivityRepository {
       return [_createTestRun(center)];
     }
     return [for (final row in rows) Activity.fromJson(row)];
+  }
+
+  /// Lädt eine einzelne Aktivität mit ihrer Strecke.
+  Future<Activity> loadActivity(String activityId) async {
+    if (activityId.startsWith(_testIdPrefix)) {
+      return _createTestActivity(activityId);
+    }
+    final json = await _client
+        .from(_table)
+        .select(_columns)
+        .eq('id', activityId)
+        .single();
+    return Activity.fromJson(json);
   }
 
   /// Lädt die Werte aller Läufe eines Benutzers für seine Statistik.
@@ -94,14 +109,34 @@ class ActivityRepository {
   }
 
   Activity _createTestRun(GeoPosition center) {
+    const distanceInMeters = 4800.0;
     return Activity(
-      id: 'test-run',
+      id: _testIdPrefix,
       user: const UserPreview(id: testUserId, name: testUserName),
       sport: Sport.run,
       startedAt: DateTime(2026, 12, 27, 10, 30),
       duration: const Duration(minutes: 26, seconds: 24),
-      distanceInMeters: 4800.0,
-      route: _createTestRoute(center),
+      distanceInMeters: distanceInMeters,
+      route: _createTestRoute(center, distanceInMeters: distanceInMeters),
+    );
+  }
+
+  /// Ergänzt einen Testlauf aus dem Profil um eine Strecke.
+  Activity _createTestActivity(String activityId) {
+    final summary = _createTestSummaries().firstWhere(
+      (summary) => summary.id == activityId,
+    );
+    return Activity(
+      id: summary.id,
+      user: const UserPreview(id: testUserId, name: testUserName),
+      sport: Sport.run,
+      startedAt: summary.startedAt.toLocal(),
+      duration: summary.duration,
+      distanceInMeters: summary.distanceInMeters,
+      route: _createTestRoute(
+        testPosition,
+        distanceInMeters: summary.distanceInMeters,
+      ),
     );
   }
 
@@ -127,6 +162,7 @@ class ActivityRepository {
                 : distances[(seasonsAgo * 5 + run) % distances.length];
             final secondsPerKilometer = 330 + (seasonsAgo * 7 + run * 11) % 40;
             return ActivitySummary(
+              id: '$_testIdPrefix-$seasonsAgo-$run',
               startedAt: DateTime.utc(
                 currentSeason.year,
                 currentSeason.month - seasonsAgo,
@@ -142,12 +178,16 @@ class ActivityRepository {
     ].where((activity) => activity.startedAt.isBefore(now)).toList();
   }
 
-  /// Erzeugt einen Rundlauf von 4,8 km, der kurz neben [center] beginnt.
+  /// Erzeugt einen Rundlauf, der kurz neben [center] beginnt.
   ///
   /// Die Strecke ist frei erfunden und folgt keinen echten Wegen.
-  List<GeoPosition> _createTestRoute(GeoPosition center) {
+  List<GeoPosition> _createTestRoute(
+    GeoPosition center, {
+    required double distanceInMeters,
+  }) {
     const pointCount = 120;
-    const radius = 720.0;
+    // Mit diesem Radius ist die Runde so lang wie gewünscht.
+    final radius = 0.15 * distanceInMeters;
     const startOffset = 60.0;
     const metersPerDegree = 111320.0;
     final metersPerLongitudeDegree =

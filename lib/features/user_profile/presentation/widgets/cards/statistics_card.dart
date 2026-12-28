@@ -4,10 +4,10 @@ import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../core/utils/pace_calculator.dart';
 import '../../../../../core/utils/run_formatter.dart';
+import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/profile/race_distance.dart';
 import '../../../../../data/helper_models/profile/user_statistics.dart';
 import '../../../../../l10n/app_localizations.dart';
-import '../layout/profile_surface.dart';
 
 /// Zeigt die Gesamtwerte aller Läufe eines Benutzers.
 class StatisticsCard extends StatelessWidget {
@@ -23,7 +23,7 @@ class StatisticsCard extends StatelessWidget {
       statistics.totalDistanceInMeters,
     );
 
-    return ProfileSurface(
+    return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -93,7 +93,7 @@ class StatisticsCard extends StatelessWidget {
               for (final race in RaceDistance.values)
                 Expanded(
                   child: _RaceCount(
-                    label: t.translate('user_profile_race_${_raceKey(race)}'),
+                    label: t.translate(race.titleKey),
                     count: statistics.raceCounts[race] ?? 0,
                   ),
                 ),
@@ -120,13 +120,6 @@ class StatisticsCard extends StatelessWidget {
           ),
         );
   }
-
-  String _raceKey(RaceDistance race) => switch (race) {
-    RaceDistance.fiveKilometers => '5k',
-    RaceDistance.tenKilometers => '10k',
-    RaceDistance.halfMarathon => 'half_marathon',
-    RaceDistance.marathon => 'marathon',
-  };
 }
 
 class _StatisticValue extends StatelessWidget {

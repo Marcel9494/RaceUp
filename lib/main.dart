@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'blocs/activity/activity_bloc.dart';
+import 'blocs/activity_detail/activity_detail_bloc.dart';
 import 'blocs/auth/auth_bloc.dart';
 import 'blocs/location/location_bloc.dart';
 import 'blocs/onboarding/onboarding_bloc.dart';
@@ -16,6 +17,9 @@ import 'blocs/user/user_bloc.dart';
 import 'blocs/user_profile/user_profile_bloc.dart';
 import 'core/consts/route_consts.dart';
 import 'core/styles/app_theme.dart';
+import 'data/helper_models/activity_link.dart';
+import 'data/helper_models/club_preview.dart';
+import 'data/helper_models/league/league_preview.dart';
 import 'data/helper_models/user_preview.dart';
 import 'data/repositories/activity_repository.dart';
 import 'data/repositories/auth_repository.dart';
@@ -24,8 +28,11 @@ import 'data/repositories/league_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
 import 'data/repositories/user_repository.dart';
+import 'features/activity/presentation/pages/activity_page.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
+import 'features/club/presentation/pages/club_detail_page.dart';
+import 'features/league/presentation/pages/league_detail_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_gate_page.dart';
 import 'features/run_recording/presentation/pages/run_recording_page.dart';
 import 'features/settings/presentation/pages/settings_page.dart';
@@ -128,6 +135,21 @@ class RaceUpApp extends StatelessWidget {
               activityRepository: context.read<ActivityRepository>(),
             ),
             child: const RunRecordingPage(),
+          ),
+          activityRoute: (context) => BlocProvider(
+            create: (context) => ActivityDetailBloc(
+              activityRepository: context.read<ActivityRepository>(),
+            ),
+            child: ActivityPage(
+              link: ModalRoute.of(context)!.settings.arguments! as ActivityLink,
+            ),
+          ),
+          clubRoute: (context) => ClubDetailPage(
+            club: ModalRoute.of(context)!.settings.arguments! as ClubPreview,
+          ),
+          leagueRankingRoute: (context) => LeagueDetailPage(
+            league:
+                ModalRoute.of(context)!.settings.arguments! as LeaguePreview,
           ),
           userProfileRoute: (context) => BlocProvider(
             create: (context) => UserProfileBloc(

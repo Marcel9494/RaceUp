@@ -18,6 +18,12 @@ class FakeActivityRepository implements ActivityRepository {
   }
 
   @override
+  Future<Activity> loadActivity(String activityId) async {
+    _throwIfFailing();
+    return activities.firstWhere((activity) => activity.id == activityId);
+  }
+
+  @override
   Future<ActivityHistory> loadActivityHistory(String userId) async {
     _throwIfFailing();
     return activityHistory;

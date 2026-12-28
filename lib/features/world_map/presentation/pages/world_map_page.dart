@@ -9,8 +9,10 @@ import '../../../../blocs/location/location_bloc.dart';
 import '../../../../blocs/location/location_event.dart';
 import '../../../../blocs/location/location_state.dart';
 import '../../../../core/consts/google_maps_consts.dart';
+import '../../../../core/styles/app_colors.dart';
 import '../../../../core/styles/map_style.dart';
 import '../../../../core/utils/app_snack_bar.dart';
+import '../../../../core/utils/map_marker_icon.dart';
 import '../../../../core/utils/map_route.dart';
 import '../../../../core/widgets/info_view.dart';
 import '../../../../data/helper_models/geo_position.dart';
@@ -19,7 +21,6 @@ import '../../../../data/models/activity.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/current_position_button.dart';
 import '../widgets/run_info_card.dart';
-import '../widgets/run_marker_icon.dart';
 import '../widgets/start_run_button.dart';
 
 /// Weltkarte mit dem eigenen Standort und Aktivitäten zum Antippen.
@@ -67,7 +68,11 @@ class _WorldMapPageState extends State<WorldMapPage> {
   }
 
   Future<void> _loadRunMarkerIcon(double devicePixelRatio) async {
-    final icon = await createRunMarkerIcon(devicePixelRatio);
+    final icon = await createMapMarkerIcon(
+      icon: Icons.directions_run_rounded,
+      color: AppColors.accent,
+      devicePixelRatio: devicePixelRatio,
+    );
     if (mounted) {
       setState(() => _runMarkerIcon = icon);
     }
