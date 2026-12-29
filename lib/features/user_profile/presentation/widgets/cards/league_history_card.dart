@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/date_formatter.dart';
+import '../../../../../core/utils/league_scope_name.dart';
 import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../data/helper_models/league/league_season.dart';
@@ -12,7 +13,14 @@ import '../layout/profile_toggle.dart';
 class LeagueHistoryCard extends StatefulWidget {
   final Map<LeagueScope, List<LeagueSeason>> histories;
 
-  const LeagueHistoryCard({super.key, required this.histories});
+  /// Land (ISO 3166-1) der nationalen Liga.
+  final String? countryCode;
+
+  const LeagueHistoryCard({
+    super.key,
+    required this.histories,
+    required this.countryCode,
+  });
 
   @override
   State<LeagueHistoryCard> createState() => _LeagueHistoryCardState();
@@ -40,7 +48,11 @@ class _LeagueHistoryCardState extends State<LeagueHistoryCard> {
           ProfileToggle(
             labels: {
               for (final scope in LeagueScope.values)
-                scope: t.translate('league_scope_${scope.name}'),
+                scope: leagueScopeName(
+                  t,
+                  scope,
+                  countryCode: widget.countryCode,
+                ),
             },
             selected: _scope,
             onChanged: (scope) => setState(() => _scope = scope),

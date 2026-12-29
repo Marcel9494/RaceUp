@@ -17,7 +17,7 @@ void main() {
 
   Future<UserProfileState> loadProfile() async {
     final bloc = UserProfileBloc(
-      userRepository: FakeUserRepository(),
+      userRepository: FakeUserRepository()..locale = 'de_AT',
       activityRepository: activityRepository,
       leagueRepository: LeagueRepository(),
       clubRepository: ClubRepository(),
@@ -48,10 +48,14 @@ void main() {
 
     final profile = (await loadProfile() as UserProfileLoaded).profile;
     expect(profile.registeredAt, DateTime.utc(2026, 12, 24));
+    expect(profile.countryCode, 'AT');
     expect(profile.club!.club.name, isNotEmpty);
+    expect(profile.club!.standings, hasLength(2));
     expect(profile.leagueCareer.standings, hasLength(2));
     expect(profile.statistics.runCount, 2);
     expect(profile.seasons, hasLength(2));
+    expect(profile.currentSeason.distanceInMeters, 6000.0);
+    expect(profile.currentSeason.runCount, 1);
     expect(profile.runs.first.startedAt, DateTime.utc(2026, 12, 5));
     expect(profile.hasTestStatistics, isFalse);
   });

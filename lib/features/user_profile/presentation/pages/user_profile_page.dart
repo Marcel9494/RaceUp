@@ -5,12 +5,12 @@ import '../../../../blocs/user_profile/user_profile_bloc.dart';
 import '../../../../blocs/user_profile/user_profile_event.dart';
 import '../../../../blocs/user_profile/user_profile_state.dart';
 import '../../../../core/widgets/accent_glow_background.dart';
-import '../../../../data/helper_models/league/league_scope.dart';
+import '../../../../data/helper_models/league/league_type.dart';
 import '../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../data/helper_models/user_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/cards/club_card.dart';
-import '../widgets/cards/league_standing_card.dart';
+import '../widgets/cards/league_standing_row.dart';
 import '../widgets/layout/profile_header.dart';
 import '../widgets/layout/profile_section.dart';
 import '../widgets/layout/profile_tabs.dart';
@@ -59,7 +59,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                 UserProfileLoaded(:final profile) => ProfileTabs(
                   profile: profile,
                   header: _buildHeader(
-                    registeredAt: profile.registeredAt,
+                    profile: profile,
                     children: _buildSections(t, profile),
                   ),
                 ),
@@ -84,7 +84,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   /// Name und Avatar sind schon zu sehen, während das Profil noch lädt.
   Widget _buildHeader({
-    DateTime? registeredAt,
+    UserProfile? profile,
     required List<Widget> children,
   }) {
     return Padding(
@@ -93,7 +93,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          ProfileHeader(name: widget.user.name, registeredAt: registeredAt),
+          ProfileHeader(name: widget.user.name, profile: profile),
           ...children,
         ],
       ),
@@ -102,28 +102,31 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   List<Widget> _buildSections(AppLocalizations t, UserProfile profile) {
     final leagueCareer = profile.leagueCareer;
+    final membership = profile.club;
 
     return [
       ProfileSection(
-        title: t.translate('user_profile_club_section'),
-        isTestData: profile.club?.isTestData ?? false,
-        child: ClubCard(membership: profile.club),
+        title: t.translate(LeagueType.solo.titleKey),
+        isTestData: leagueCareer.isTestData,
+        child: LeagueStandingRow(
+          standings: leagueCareer.standings,
+          countryCode: profile.countryCode,
+        ),
       ),
       ProfileSection(
-        title: t.translate('user_profile_league_section'),
-        isTestData: leagueCareer.isTestData,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12.0,
-            children: [
-              for (final scope in LeagueScope.values)
-                if (leagueCareer.standings[scope] case final standing?)
-                  Expanded(
-                    child: LeagueStandingCard(scope: scope, standing: standing),
-                  ),
+        title: t.translate(LeagueType.club.titleKey),
+        isTestData: membership?.isTestData ?? false,
+        child: Column(
+          children: [
+            ClubCard(club: membership?.club),
+            if (membership != null) ...[
+              const SizedBox(height: 12.0),
+              LeagueStandingRow(
+                standings: membership.standings,
+                countryCode: membership.countryCode,
+              ),
             ],
-          ),
+          ],
         ),
       ),
     ];

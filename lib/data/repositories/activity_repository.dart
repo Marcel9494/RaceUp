@@ -17,7 +17,7 @@ class ActivityRepository {
   static const String _table = 'activities';
   static const String _columns =
       'id, sport, started_at, duration_seconds, distance_meters, route, '
-      'user:users(id, name)';
+      'kilometer_times, user:users(id, name)';
 
   /// Begrenzt die Datenmenge, da jede Aktivität ihre Strecke enthält.
   static const int _maxActivityCount = 100;
@@ -109,15 +109,17 @@ class ActivityRepository {
   }
 
   Activity _createTestRun(GeoPosition center) {
+    const duration = Duration(minutes: 26, seconds: 24);
     const distanceInMeters = 4800.0;
     return Activity(
       id: _testIdPrefix,
       user: const UserPreview(id: testUserId, name: testUserName),
       sport: Sport.run,
       startedAt: DateTime(2026, 12, 27, 10, 30),
-      duration: const Duration(minutes: 26, seconds: 24),
+      duration: duration,
       distanceInMeters: distanceInMeters,
       route: _createTestRoute(center, distanceInMeters: distanceInMeters),
+      kilometerTimes: _createTestKilometerTimes(duration, distanceInMeters),
     );
   }
 
@@ -136,6 +138,10 @@ class ActivityRepository {
       route: _createTestRoute(
         testPosition,
         distanceInMeters: summary.distanceInMeters,
+      ),
+      kilometerTimes: _createTestKilometerTimes(
+        summary.duration,
+        summary.distanceInMeters,
       ),
     );
   }
@@ -176,6 +182,28 @@ class ActivityRepository {
             );
           }(),
     ].where((activity) => activity.startedAt.isBefore(now)).toList();
+  }
+
+  /// Erzeugt Zwischenzeiten, die leicht um ein gleichmäßiges Tempo schwanken.
+  List<Duration> _createTestKilometerTimes(
+    Duration duration,
+    double distanceInMeters,
+  ) {
+    // Abweichung in Sekunden nach jedem Kilometer.
+    const deviations = [6, 2, 5, -2, 0, -3, 2, 0];
+    final secondsPerKilometer = duration.inSeconds * 1000.0 / distanceInMeters;
+    return [
+      for (
+        var kilometer = 1;
+        kilometer <= distanceInMeters ~/ 1000.0;
+        kilometer++
+      )
+        Duration(
+          seconds:
+              (kilometer * secondsPerKilometer).round() +
+              deviations[(kilometer - 1) % deviations.length],
+        ),
+    ];
   }
 
   /// Erzeugt einen Rundlauf, der kurz neben [center] beginnt.

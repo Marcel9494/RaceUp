@@ -47,6 +47,7 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
         UserProfileLoaded(
           profile: UserProfile(
             registeredAt: user.createdAt,
+            countryCode: user.countryCode,
             club: club,
             leagueCareer: leagueCareer,
             statistics: calculateUserStatistics(activities),

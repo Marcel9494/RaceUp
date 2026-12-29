@@ -95,7 +95,10 @@ class ProfileTabs extends StatelessWidget {
       _ProfileTab.history => ProfileTabList.single(
         key: key,
         isTestData: profile.leagueCareer.isTestData,
-        child: LeagueHistoryCard(histories: profile.leagueCareer.histories),
+        child: LeagueHistoryCard(
+          histories: profile.leagueCareer.histories,
+          countryCode: profile.countryCode,
+        ),
       ),
       _ProfileTab.runs when profile.runs.isEmpty => ProfileTabList.single(
         key: key,

@@ -15,6 +15,7 @@ import '../../../../data/models/activity.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/activity_details_card.dart';
 import '../widgets/activity_header.dart';
+import '../widgets/activity_splits_card.dart';
 
 /// Zeigt einen einzelnen Lauf mit seiner Strecke und allen Werten.
 class ActivityPage extends StatefulWidget {
@@ -95,6 +96,8 @@ class _ActivityPageState extends State<ActivityPage> {
               ),
               const SizedBox(height: 12.0),
               ActivityDetailsCard(activity: activity),
+              const SizedBox(height: 12.0),
+              ActivitySplitsCard(activity: activity),
             ],
           ),
         ),

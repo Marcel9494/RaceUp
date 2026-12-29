@@ -16,9 +16,10 @@ void main() {
     final recordingJson = ActivityRecording(
       sport: Sport.run,
       startedAt: startedAt,
-      duration: const Duration(seconds: 61),
-      distanceInMeters: 138.6,
+      duration: const Duration(seconds: 361),
+      distanceInMeters: 1138.6,
       route: route,
+      kilometerTimes: const [Duration(milliseconds: 330900)],
     ).toJson();
     final activity = Activity.fromJson({
       ...recordingJson,
@@ -33,9 +34,10 @@ void main() {
         user: const UserPreview(id: 'user-1', name: 'Lena'),
         sport: Sport.run,
         startedAt: startedAt.toLocal(),
-        duration: const Duration(seconds: 61),
-        distanceInMeters: 139.0,
+        duration: const Duration(seconds: 361),
+        distanceInMeters: 1139.0,
         route: route,
+        kilometerTimes: const [Duration(seconds: 330)],
       ),
     );
   });

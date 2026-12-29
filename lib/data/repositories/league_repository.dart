@@ -1,9 +1,9 @@
-import '../../core/consts/league_consts.dart';
 import '../../core/utils/season_calculator.dart';
 import '../helper_models/league/league_career.dart';
 import '../helper_models/league/league_scope.dart';
 import '../helper_models/league/league_season.dart';
 import '../helper_models/league/league_standing.dart';
+import '../helper_models/league/league_type.dart';
 
 /// Lädt die Ligen der Benutzer.
 ///
@@ -33,16 +33,18 @@ class LeagueRepository {
 
   Future<LeagueCareer> loadLeagueCareer(String userId) async {
     return LeagueCareer(
-      standings: const {
+      standings: {
         LeagueScope.national: LeagueStanding(
+          type: LeagueType.solo,
           level: 3,
           rank: 14,
-          memberCount: soloLeagueSize,
+          memberCount: LeagueType.solo.size,
         ),
         LeagueScope.international: LeagueStanding(
+          type: LeagueType.solo,
           level: 5,
           rank: 37,
-          memberCount: soloLeagueSize,
+          memberCount: LeagueType.solo.size,
         ),
       },
       histories: {

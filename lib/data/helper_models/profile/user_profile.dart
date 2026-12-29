@@ -10,6 +10,10 @@ import 'user_statistics.dart';
 class UserProfile extends Equatable {
   final DateTime registeredAt;
 
+  /// Land (ISO 3166-1), in dessen nationaler Liga der Benutzer läuft. `null`,
+  /// wenn es unbekannt ist.
+  final String? countryCode;
+
   /// `null`, wenn der Benutzer in keinem Club ist.
   final ClubMembership? club;
   final LeagueCareer leagueCareer;
@@ -26,6 +30,7 @@ class UserProfile extends Equatable {
 
   const UserProfile({
     required this.registeredAt,
+    required this.countryCode,
     required this.club,
     required this.leagueCareer,
     required this.statistics,
@@ -34,9 +39,12 @@ class UserProfile extends Equatable {
     required this.hasTestStatistics,
   });
 
+  SeasonStatistics get currentSeason => seasons.last;
+
   @override
   List<Object?> get props => [
     registeredAt,
+    countryCode,
     club,
     leagueCareer,
     statistics,

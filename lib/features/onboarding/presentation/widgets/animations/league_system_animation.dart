@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/league_scope_name.dart';
+import '../../../../../core/utils/locale_code.dart';
+import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';
 
@@ -79,6 +82,7 @@ class LeagueSystemAnimation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final countryCode = deviceCountryCode();
 
     return OnboardingAnimationLoop(
       isActive: isActive,
@@ -111,13 +115,19 @@ class LeagueSystemAnimation extends StatelessWidget {
                   children: [
                     _LeagueTypeChip(
                       icon: Icons.flag_rounded,
-                      text: t.translate('onboarding_league_system_national'),
+                      text: leagueScopeName(
+                        t,
+                        LeagueScope.national,
+                        countryCode: countryCode,
+                      ),
                     ),
                     const SizedBox(width: 10.0),
                     _LeagueTypeChip(
                       icon: Icons.public_rounded,
-                      text: t.translate(
-                        'onboarding_league_system_international',
+                      text: leagueScopeName(
+                        t,
+                        LeagueScope.international,
+                        countryCode: countryCode,
                       ),
                     ),
                   ],

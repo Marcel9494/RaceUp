@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/date_formatter.dart';
+import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../core/utils/user_initials.dart';
+import '../../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../../l10n/app_localizations.dart';
+import 'test_data_badge.dart';
 
-/// Kopf der Profilseite: links der Avatar, rechts daneben der Name und das
-/// Datum der Registrierung.
+/// Kopf der Profilseite: links der Avatar, rechts daneben der Name, die Werte
+/// der aktuellen Saison und das Datum der Registrierung.
 class ProfileHeader extends StatelessWidget {
   static const double _avatarSize = 84.0;
 
@@ -14,18 +17,14 @@ class ProfileHeader extends StatelessWidget {
   final String name;
 
   /// `null`, solange das Profil noch lädt.
-  final DateTime? registeredAt;
+  final UserProfile? profile;
 
-  const ProfileHeader({
-    super.key,
-    required this.name,
-    required this.registeredAt,
-  });
+  const ProfileHeader({super.key, required this.name, required this.profile});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final registeredAt = this.registeredAt;
+    final profile = this.profile;
 
     return Row(
       children: [
@@ -45,24 +44,58 @@ class ProfileHeader extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 6.0),
+              const SizedBox(height: 8.0),
+              _buildSeason(t),
+              const SizedBox(height: 8.0),
               Text(
-                registeredAt == null
+                profile == null
                     ? ''
                     : t
                           .translate('user_profile_registered_since')
                           .replaceAll(
                             '{date}',
-                            formatDay(registeredAt.toLocal(), t.locale),
+                            formatDay(profile.registeredAt.toLocal(), t.locale),
                           ),
                 style: const TextStyle(
-                  fontSize: 14.0,
+                  fontSize: 13.0,
                   color: AppColors.mutedText,
                 ),
               ),
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildSeason(AppLocalizations t) {
+    final season = profile?.currentSeason;
+
+    return Wrap(
+      spacing: 18.0,
+      runSpacing: 6.0,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _SeasonValue(
+          label: t.translate('user_profile_season_distance'),
+          value: season == null
+              ? '-'
+              : t
+                    .translate('run_distance')
+                    .replaceAll(
+                      '{distance}',
+                      formatDistance(
+                        season.distanceInMeters / 1000.0,
+                        t.locale,
+                        decimalDigits: 1,
+                      ),
+                    ),
+        ),
+        _SeasonValue(
+          label: t.translate('user_profile_season_runs'),
+          value: season == null ? '-' : '${season.runCount}',
+        ),
+        if (profile?.hasTestStatistics ?? false) const TestDataBadge(),
       ],
     );
   }
@@ -102,6 +135,36 @@ class ProfileHeader extends StatelessWidget {
                 ),
               ),
             ),
+    );
+  }
+}
+
+/// Wert der aktuellen Saison mit seiner Bezeichnung darüber.
+class _SeasonValue extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _SeasonValue({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12.0, color: AppColors.mutedText),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 17.0,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }

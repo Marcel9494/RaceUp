@@ -17,6 +17,10 @@ class Activity extends Equatable {
   /// Punkte der Strecke vom Start bis zum Ziel.
   final List<GeoPosition> route;
 
+  /// Zeit seit dem Start bei jedem vollen Kilometer. Leer, wenn der Lauf kürzer
+  /// war oder keine Zwischenzeiten hat.
+  final List<Duration> kilometerTimes;
+
   const Activity({
     required this.id,
     required this.user,
@@ -25,6 +29,7 @@ class Activity extends Equatable {
     required this.duration,
     required this.distanceInMeters,
     required this.route,
+    this.kilometerTimes = const [],
   });
 
   factory Activity.fromJson(Map<String, dynamic> json) {
@@ -36,6 +41,10 @@ class Activity extends Equatable {
       duration: Duration(seconds: json['duration_seconds'] as int),
       distanceInMeters: (json['distance_meters'] as int).toDouble(),
       route: decodeRoute(json['route'] as String),
+      kilometerTimes: [
+        for (final seconds in json['kilometer_times'] as List<dynamic>)
+          Duration(seconds: seconds as int),
+      ],
     );
   }
 
@@ -48,5 +57,6 @@ class Activity extends Equatable {
     duration,
     distanceInMeters,
     route,
+    kilometerTimes,
   ];
 }

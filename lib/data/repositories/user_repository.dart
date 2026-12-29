@@ -12,6 +12,7 @@ class UserRepository {
   static final User _testUser = User(
     id: testUserId,
     name: testUserName,
+    locale: 'de_DE',
     hasTrackingHintSeen: true,
     createdAt: DateTime.utc(2026, 3, 14),
   );

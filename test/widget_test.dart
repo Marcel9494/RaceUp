@@ -35,6 +35,7 @@ import 'package:race_up/features/user_profile/presentation/widgets/cards/league_
 import 'package:race_up/features/user_profile/presentation/widgets/cards/profile_run_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/charts/season_chart_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/layout/profile_header.dart';
 import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
 import 'package:race_up/l10n/app_localizations.dart';
 import 'package:race_up/main.dart';
@@ -70,7 +71,7 @@ void main() {
     bool isOnboardingCompleted = true,
   }) async {
     // Hoher Bildschirm, damit alle Buttons ohne Scrollen erreichbar sind.
-    tester.view.physicalSize = const Size(420.0, 1000.0);
+    tester.view.physicalSize = const Size(420.0, 1400.0);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
@@ -340,7 +341,33 @@ void main() {
       expect(find.text(t.translate('user_profile_no_runs')), findsOneWidget);
     });
 
-    testWidgets('führt im Profil zum Club und zur Liga', (tester) async {
+    testWidgets('zeigt im Profil die Werte der aktuellen Saison', (
+      tester,
+    ) async {
+      activityRepository.activityHistory = ActivityHistory(
+        activities: [
+          ActivitySummary(
+            id: 'activity-1',
+            startedAt: DateTime.now(),
+            duration: const Duration(minutes: 50),
+            distanceInMeters: 8240.0,
+          ),
+        ],
+      );
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      Finder inHeader(String text) => find.descendant(
+        of: find.byType(ProfileHeader),
+        matching: find.text(text),
+      );
+      expect(inHeader('8,2 km'), findsOneWidget);
+      expect(inHeader('1'), findsOneWidget);
+    });
+
+    testWidgets('führt im Profil zum Club und zu den Ligen', (tester) async {
+      userRepository.locale = 'de_AT';
       await pumpHomePage(tester);
       await openDrawer(tester);
       await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
@@ -352,10 +379,20 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await pumpTransition(tester);
+      // Die Sololiga steht über der Clubliga.
+      expect(find.byType(LeagueStandingCard), findsNWidgets(4));
       await tester.tap(find.byType(LeagueStandingCard).first);
       await pumpTransition(tester);
       expect(find.byType(LeagueDetailPage), findsOneWidget);
-      expect(find.text('3. Liga · National'), findsOneWidget);
+      expect(find.text('Sololiga'), findsOneWidget);
+      expect(find.text('3. Liga · Österreich'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await pumpTransition(tester);
+      await tester.tap(find.byType(LeagueStandingCard).last);
+      await pumpTransition(tester);
+      expect(find.text('Clubliga'), findsOneWidget);
+      expect(find.text('7. Liga · International'), findsOneWidget);
     });
 
     testWidgets('öffnet aus dem Profil einen einzelnen Lauf', (tester) async {
@@ -382,6 +419,10 @@ void main() {
             duration: duration,
             distanceInMeters: distanceInMeters,
             route: const [GeoPosition(latitude: 48.4, longitude: 10.0)],
+            kilometerTimes: [
+              for (var kilometer = 1; kilometer <= 10; kilometer++)
+                Duration(minutes: 5 * kilometer),
+            ],
           ),
         ];
       await pumpHomePage(tester);
@@ -401,6 +442,8 @@ void main() {
       expect(find.text('12,0 km/h'), findsOneWidget);
       expect(find.text('10:30'), findsOneWidget);
       expect(find.text('11:20'), findsOneWidget);
+      expect(find.text('Zwischenzeiten'), findsOneWidget);
+      expect(find.text('45:00'), findsOneWidget);
     });
 
     testWidgets('führt mit der Zurück-Taste zur Karte', (tester) async {

@@ -160,6 +160,25 @@ void main() {
     expect(activityRepository.savedRecordings.single, state.recording);
   });
 
+  test('misst die Zeit bei jedem vollen Kilometer', () async {
+    await prepare();
+    await addPoint(0);
+    await start();
+    // Jeder Abschnitt ist etwa 556 Meter lang und dauert 3 Minuten.
+    for (var section = 1; section <= 4; section++) {
+      now = now.add(const Duration(minutes: 3));
+      await addPoint(section * 50);
+    }
+    await addEvent(const FinishRunRecording());
+
+    final recording = activityRepository.savedRecordings.single;
+    expect(recording.distanceInMeters, closeTo(2224.0, 1.0));
+    expect(recording.kilometerTimes, hasLength(2));
+    // Bei gleichmäßigem Tempo sind es 5:24 pro Kilometer.
+    expect(recording.kilometerTimes.first.inSeconds, closeTo(324, 1));
+    expect(recording.kilometerTimes.last.inSeconds, closeTo(648, 1));
+  });
+
   test('speichert keinen Lauf ohne Strecke', () async {
     await prepare();
     await addPoint(0);

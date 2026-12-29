@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/league_consts.dart';
 import '../../../../../core/consts/route_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/league_scope_name.dart';
 import '../../../../../core/utils/league_zone.dart';
 import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/league/league_preview.dart';
@@ -14,11 +14,15 @@ import '../../../../../l10n/app_localizations.dart';
 /// Abstieg ist. Öffnet beim Antippen die Rangliste der Liga.
 class LeagueStandingCard extends StatelessWidget {
   final LeagueScope scope;
+
+  /// Land (ISO 3166-1) der nationalen Liga.
+  final String? countryCode;
   final LeagueStanding standing;
 
   const LeagueStandingCard({
     super.key,
     required this.scope,
+    required this.countryCode,
     required this.standing,
   });
 
@@ -29,7 +33,12 @@ class LeagueStandingCard extends StatelessWidget {
     return SurfaceCard(
       onTap: () => Navigator.of(context).pushNamed(
         leagueRankingRoute,
-        arguments: LeaguePreview(scope: scope, level: standing.level),
+        arguments: LeaguePreview(
+          type: standing.type,
+          scope: scope,
+          countryCode: countryCode,
+          level: standing.level,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +55,7 @@ class LeagueStandingCard extends StatelessWidget {
               const SizedBox(width: 6.0),
               Expanded(
                 child: Text(
-                  t.translate('league_scope_${scope.name}'),
+                  leagueScopeName(t, scope, countryCode: countryCode),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -104,6 +113,8 @@ class _LeagueRankBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final type = standing.type;
+    final promotionCount = standing.level > 1 ? type.promotionCount : 0;
     final position = (standing.rank - 0.5) / standing.memberCount;
 
     return SizedBox(
@@ -122,15 +133,13 @@ class _LeagueRankBar extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: _gap,
                   children: [
-                    if (standing.level > 1)
-                      _buildZone(soloPromotionCount, AppColors.promotion),
+                    if (promotionCount > 0)
+                      _buildZone(promotionCount, AppColors.promotion),
                     _buildZone(
-                      soloLeagueSize -
-                          soloRelegationCount -
-                          (standing.level > 1 ? soloPromotionCount : 0),
+                      type.size - promotionCount - type.relegationCount,
                       AppColors.outline,
                     ),
-                    _buildZone(soloRelegationCount, AppColors.error),
+                    _buildZone(type.relegationCount, AppColors.error),
                   ],
                 ),
               ),
@@ -170,7 +179,7 @@ class _LeagueZoneLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final placesToPromotion = standing.rank - soloPromotionCount;
+    final placesToPromotion = standing.rank - standing.type.promotionCount;
     final (icon, color, text) = switch (calculateLeagueZone(standing)) {
       LeagueZone.promotion => (
         Icons.arrow_upward_rounded,

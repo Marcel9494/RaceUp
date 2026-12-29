@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/league_scope_name.dart';
 import '../../../../core/widgets/info_view.dart';
 import '../../../../data/helper_models/home_tab.dart';
 import '../../../../data/helper_models/league/league_preview.dart';
@@ -14,16 +15,20 @@ class LeagueDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final scope = t.translate('league_scope_${league.scope.name}');
+    final scopeName = leagueScopeName(
+      t,
+      league.scope,
+      countryCode: league.countryCode,
+    );
     final level = t
         .translate('league_level')
         .replaceAll('{level}', '${league.level}');
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.translate('league_detail_title'))),
+      appBar: AppBar(title: Text(t.translate(league.type.titleKey))),
       body: InfoView(
         icon: HomeTab.leagues.icon,
-        title: '$level · $scope',
+        title: '$level · $scopeName',
         description: t.translate('league_detail_coming_soon_description'),
       ),
     );

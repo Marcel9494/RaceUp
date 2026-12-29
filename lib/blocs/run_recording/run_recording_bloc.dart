@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/utils/geo_distance.dart';
 import '../../core/utils/location_error_message.dart';
 import '../../core/utils/pace_calculator.dart';
+import '../../core/utils/split_calculator.dart';
 import '../../data/helper_models/exceptions/location_request_exception.dart';
 import '../../data/helper_models/geo_position.dart';
 import '../../data/helper_models/recording/activity_recording.dart';
@@ -44,6 +45,7 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
   DateTime? _lastPointReceivedAt;
   double _distanceInMeters = 0.0;
   List<GeoPosition> _route = const [];
+  List<Duration> _kilometerTimes = const [];
   List<TrackPoint> _recentPoints = const [];
 
   RunRecordingBloc({
@@ -93,6 +95,7 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
     _lastPointReceivedAt = _now();
     _distanceInMeters = 0.0;
     _route = [currentState.position];
+    _kilometerTimes = const [];
     _recentPoints = const [];
     emit(_createInProgress());
     _timer = Timer.periodic(
@@ -126,8 +129,13 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
   }
 
   void _addPoint(TrackPoint point) {
+    final previousProgress = _createProgress();
     _lastPointReceivedAt = _now();
     _distanceInMeters += calculateDistance(_route.last, point.position);
+    _kilometerTimes = [
+      ..._kilometerTimes,
+      ...findKilometerTimes(previousProgress, _createProgress()),
+    ];
     _route = List.unmodifiable([..._route, point.position]);
     _recentPoints = [
       for (final recentPoint in _recentPoints)
@@ -137,6 +145,12 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
       point,
     ];
   }
+
+  /// Stand bei der letzten Position.
+  RunProgress _createProgress() => (
+    distanceInMeters: _distanceInMeters,
+    elapsed: _lastPointReceivedAt!.difference(_startedAt!),
+  );
 
   Future<void> _onTrackingFailed(
     TrackingFailed event,
@@ -217,6 +231,7 @@ class RunRecordingBloc extends Bloc<RunRecordingEvent, RunRecordingState> {
       duration: Duration(seconds: _now().difference(startedAt).inSeconds),
       distanceInMeters: _distanceInMeters,
       route: _route,
+      kilometerTimes: _kilometerTimes,
     );
   }
 

@@ -2,6 +2,10 @@ import 'package:flutter/widgets.dart';
 
 final RegExp _countryCodePattern = RegExp(r'^[A-Z]{2}$');
 
+/// Land aus den Geräteeinstellungen, z. B. `AT`.
+String? deviceCountryCode() =>
+    WidgetsBinding.instance.platformDispatcher.locale.countryCode;
+
 /// Sprache und Land aus den Geräteeinstellungen, z. B. `de_AT`.
 String deviceLocaleCode() {
   return formatLocaleCode(
