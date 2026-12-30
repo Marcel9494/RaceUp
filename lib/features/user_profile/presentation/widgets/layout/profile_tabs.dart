@@ -95,7 +95,7 @@ class ProfileTabs extends StatelessWidget {
               statistics: profile.statistics,
               bestSeason: findBestSeason(profile.seasons),
             ),
-            SeasonChartCard(seasons: profile.seasons),
+            SeasonChartCard(seasons: profile.seasons, runs: profile.runs),
             RaceCountCard(raceCounts: profile.statistics.raceCounts),
           ],
         ),
@@ -121,8 +121,10 @@ class ProfileTabs extends StatelessWidget {
         key: key,
         isTestData: profile.hasTestStatistics,
         itemCount: profile.runs.length,
-        itemBuilder: (context, index) =>
-            ProfileRunCard(run: profile.runs[index]),
+        itemBuilder: (context, index) {
+          final run = profile.runs[index];
+          return ProfileRunCard(key: ValueKey(run.id), run: run);
+        },
       ),
     };
   }

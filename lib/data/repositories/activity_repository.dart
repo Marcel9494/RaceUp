@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/consts/test_data_consts.dart';
+import '../../core/utils/route_codec.dart';
 import '../../core/utils/season_calculator.dart';
 import '../helper_models/geo_position.dart';
 import '../helper_models/profile/activity_history.dart';
@@ -62,6 +63,19 @@ class ActivityRepository {
         .eq('id', activityId)
         .single();
     return Activity.fromJson(json);
+  }
+
+  /// Lädt nur die Strecke einer Aktivität.
+  Future<List<GeoPosition>> loadRoute(String activityId) async {
+    if (activityId.startsWith(_testIdPrefix)) {
+      return _createTestActivity(activityId).route;
+    }
+    final json = await _client
+        .from(_table)
+        .select('route')
+        .eq('id', activityId)
+        .single();
+    return decodeRoute(json['route'] as String);
   }
 
   /// Lädt die Werte aller Läufe eines Benutzers für seine Statistik.

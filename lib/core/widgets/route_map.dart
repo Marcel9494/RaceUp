@@ -19,7 +19,15 @@ class RouteMap extends StatefulWidget {
   final List<GeoPosition> route;
   final bool isFinished;
 
-  const RouteMap({super.key, required this.route, required this.isFinished});
+  /// Unbewegliche Karte für Listen, die nicht auf Gesten reagiert.
+  final bool isPreview;
+
+  const RouteMap({super.key, required this.route, required this.isFinished})
+    : isPreview = false;
+
+  const RouteMap.preview({super.key, required this.route})
+    : isFinished = true,
+      isPreview = true;
 
   @override
   State<RouteMap> createState() => _RouteMapState();
@@ -28,6 +36,7 @@ class RouteMap extends StatefulWidget {
 class _RouteMapState extends State<RouteMap> {
   static const double _followZoom = 17.0;
   static const double _routePadding = 48.0;
+  static const double _previewRoutePadding = 16.0;
 
   GoogleMapController? _mapController;
   BitmapDescriptor? _startIcon;
@@ -99,8 +108,17 @@ class _RouteMapState extends State<RouteMap> {
         zoom: _followZoom,
       );
     }
-    final camera = fitRoute(widget.route, size: size, padding: _routePadding);
-    return CameraPosition(target: toLatLng(camera.center), zoom: camera.zoom);
+    final camera = fitRoute(
+      widget.route,
+      size: size,
+      padding: widget.isPreview ? _previewRoutePadding : _routePadding,
+    );
+    return CameraPosition(
+      target: toLatLng(camera.center),
+      // Die Vorschau kennt nur ganze Zoomstufen. Abgerundet bleibt die Strecke
+      // vollständig sichtbar.
+      zoom: widget.isPreview ? camera.zoom.floorToDouble() : camera.zoom,
+    );
   }
 
   Set<Marker> _buildMarkers() {
@@ -127,20 +145,31 @@ class _RouteMapState extends State<RouteMap> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) => GoogleMap(
-        initialCameraPosition: _createInitialCameraPosition(
-          constraints.biggest,
+    final isInteractive = !widget.isPreview;
+
+    return IgnorePointer(
+      ignoring: widget.isPreview,
+      child: LayoutBuilder(
+        builder: (context, constraints) => GoogleMap(
+          initialCameraPosition: _createInitialCameraPosition(
+            constraints.biggest,
+          ),
+          style: darkMapStyle,
+          onMapCreated: (controller) => _mapController = controller,
+          markers: _buildMarkers(),
+          polylines: createRoutePolylines(id: 'route', route: widget.route),
+          // Zeigt unter Android nur ein Bild der Karte und braucht dadurch in
+          // Listen viel weniger Leistung.
+          liteModeEnabled: widget.isPreview,
+          myLocationEnabled: !widget.isFinished,
+          myLocationButtonEnabled: false,
+          mapToolbarEnabled: isInteractive,
+          zoomControlsEnabled: false,
+          zoomGesturesEnabled: isInteractive,
+          scrollGesturesEnabled: isInteractive,
+          rotateGesturesEnabled: false,
+          tiltGesturesEnabled: false,
         ),
-        style: darkMapStyle,
-        onMapCreated: (controller) => _mapController = controller,
-        markers: _buildMarkers(),
-        polylines: createRoutePolylines(id: 'route', route: widget.route),
-        myLocationEnabled: !widget.isFinished,
-        myLocationButtonEnabled: false,
-        zoomControlsEnabled: false,
-        rotateGesturesEnabled: false,
-        tiltGesturesEnabled: false,
       ),
     );
   }

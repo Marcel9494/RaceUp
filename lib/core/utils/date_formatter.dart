@@ -6,9 +6,13 @@ import 'package:intl/intl.dart';
 String formatMonth(DateTime date, Locale locale) =>
     DateFormat.yMMMM(locale.languageCode).format(date);
 
-/// Formatiert nur den Anfangsbuchstaben des Monats, z. B. D.
-String formatMonthInitial(DateTime date, Locale locale) =>
-    DateFormat('LLLLL', locale.languageCode).format(date);
+/// Formatiert den abgekürzten Monat, z. B. Dez. oder Mai.
+String formatShortMonth(DateTime date, Locale locale) {
+  final name = DateFormat('LLL', locale.languageCode).format(date);
+  final fullName = DateFormat('LLLL', locale.languageCode).format(date);
+  // Nur eine Abkürzung bekommt einen Punkt.
+  return name == fullName || name.endsWith('.') ? name : '$name.';
+}
 
 /// Formatiert das genaue Datum, z. B. 24. Dezember 2026.
 String formatDay(DateTime date, Locale locale) =>

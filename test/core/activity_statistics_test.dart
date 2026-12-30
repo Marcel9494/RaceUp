@@ -110,6 +110,45 @@ void main() {
     expect(currentYear.last, isNull);
   });
 
+  test('zeigt jeden Tag einer Saison', () {
+    final days = daysOfSeason(
+      [
+        run(DateTime.utc(2026, 11, 30, 12), 9000.0),
+        run(DateTime.utc(2026, 12, 3, 7), 5000.0),
+        run(DateTime.utc(2026, 12, 3, 18), 4000.0),
+        // In mitteleuropäischer Zeit ist das schon der 6. Dezember.
+        run(DateTime.utc(2026, 12, 5, 23, 30), 6000.0),
+      ],
+      seasonStart: DateTime.utc(2026, 12),
+      today: DateTime.utc(2026, 12, 10),
+    );
+
+    expect(days, hasLength(31));
+    expect(days.first!.distanceInMeters, 0.0);
+    expect(days[2]!.distanceInMeters, 9000.0);
+    expect(days[2]!.runCount, 2);
+    expect(days[4]!.runCount, 0);
+    expect(days[5]!.distanceInMeters, 6000.0);
+    expect(days[9]!.day, DateTime.utc(2026, 12, 10));
+    // Künftige Tage sind leer.
+    expect(days[10], isNull);
+    expect(days.last, isNull);
+  });
+
+  test('kennt die Länge jedes Monats', () {
+    int countDays(int year, int month) => daysOfSeason(
+      const [],
+      seasonStart: DateTime.utc(year, month),
+      today: DateTime.utc(2030),
+    ).length;
+
+    expect(countDays(2026, 2), 28);
+    expect(countDays(2028, 2), 29);
+    expect(countDays(2026, 3), 31);
+    expect(countDays(2026, 10), 31);
+    expect(countDays(2026, 11), 30);
+  });
+
   test('enthält ohne Läufe nur die aktuelle Saison', () {
     final seasons = calculateSeasonStatistics(
       const [],

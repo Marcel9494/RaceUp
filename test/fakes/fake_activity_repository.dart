@@ -24,6 +24,10 @@ class FakeActivityRepository implements ActivityRepository {
   }
 
   @override
+  Future<List<GeoPosition>> loadRoute(String activityId) async =>
+      (await loadActivity(activityId)).route;
+
+  @override
   Future<ActivityHistory> loadActivityHistory(String userId) async {
     _throwIfFailing();
     return activityHistory;

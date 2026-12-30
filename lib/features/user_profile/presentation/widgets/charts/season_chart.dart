@@ -10,10 +10,10 @@ import '../../../../../l10n/app_localizations.dart';
 
 enum SeasonChartStyle { bars, line }
 
-/// Diagramm mit einem Wert je Monat, von Januar bis Dezember.
+/// Diagramm mit einem Wert je Monat eines Jahres oder je Tag eines Monats.
 ///
-/// Durch Antippen wählt der Benutzer einen Monat aus. Wischen wechselt dagegen
-/// den Tab. Den Wert des Monats zeigt die Seite als Text an, daher wird das
+/// Durch Antippen wählt der Benutzer einen Wert aus. Wischen wechselt dagegen
+/// den Tab. Den ausgewählten Wert zeigt die Seite als Text an, daher wird das
 /// Diagramm für Screenreader ausgeblendet.
 class SeasonChart extends StatelessWidget {
   static const double _height = 180.0;
@@ -24,8 +24,10 @@ class SeasonChart extends StatelessWidget {
 
   final SeasonChartStyle style;
 
-  /// Künftige Monate sind `null`. Mindestens ein Wert ist gesetzt.
+  /// Künftige Werte sind `null`. Mindestens ein Wert ist gesetzt.
   final List<double?> values;
+
+  /// Beschriftung je Wert, leer für Werte ohne Beschriftung.
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
@@ -108,6 +110,9 @@ class _SeasonChartPainter extends CustomPainter {
   static const double _barWidthFactor = 0.62;
   static const double _barRadius = 4.0;
   static const double _labelSpacing = 6.0;
+
+  /// Mindestabstand zwischen zwei Beschriftungen nebeneinander.
+  static const double _minLabelGap = 2.0;
   static const double _markerRadius = 5.0;
   static const double _markerRingWidth = 2.0;
 
@@ -207,7 +212,7 @@ class _SeasonChartPainter extends CustomPainter {
 
   void _paintLine(Canvas canvas, Rect plot) {
     final points = [
-      // Die Linie endet beim aktuellen Monat.
+      // Die Linie endet beim neuesten Wert.
       for (final (index, value) in values.nonNulls.indexed)
         Offset(_xAt(plot, index), _yAt(plot, value)),
     ];
@@ -261,8 +266,14 @@ class _SeasonChartPainter extends CustomPainter {
   }
 
   void _paintLabels(Canvas canvas, Rect plot) {
-    for (var index = 0; index < labels.length; index++) {
-      final label = _layoutText(labels[index]);
+    final visibleLabels = labels.indexed.where((entry) => entry.$2.isNotEmpty);
+    // Auf schmalen Bildschirmen wird die Schrift kleiner, damit sich die
+    // Beschriftungen nicht überdecken.
+    final availableWidth = plot.width / visibleLabels.length - _minLabelGap;
+    final fontScale = math.min(1.0, availableWidth / _findWidestLabel());
+
+    for (final (index, text) in visibleLabels) {
+      final label = _layoutText(text, fontScale: fontScale);
       label.paint(
         canvas,
         Offset(
@@ -274,9 +285,22 @@ class _SeasonChartPainter extends CustomPainter {
     }
   }
 
-  TextPainter _layoutText(String text) {
+  double _findWidestLabel() {
+    var widest = 1.0;
+    for (final text in labels) {
+      final label = _layoutText(text);
+      widest = math.max(widest, label.width);
+      label.dispose();
+    }
+    return widest;
+  }
+
+  TextPainter _layoutText(String text, {double fontScale = 1.0}) {
     return TextPainter(
-      text: TextSpan(text: text, style: textStyle),
+      text: TextSpan(
+        text: text,
+        style: textStyle.apply(fontSizeFactor: fontScale),
+      ),
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
     )..layout();

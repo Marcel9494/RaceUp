@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'blocs/activity/activity_bloc.dart';
 import 'blocs/activity_detail/activity_detail_bloc.dart';
+import 'blocs/activity_route/activity_route_bloc.dart';
 import 'blocs/auth/auth_bloc.dart';
 import 'blocs/location/location_bloc.dart';
 import 'blocs/onboarding/onboarding_bloc.dart';
@@ -158,13 +159,22 @@ class RaceUpApp extends StatelessWidget {
             league:
                 ModalRoute.of(context)!.settings.arguments! as LeaguePreview,
           ),
-          userProfileRoute: (context) => BlocProvider(
-            create: (context) => UserProfileBloc(
-              userRepository: context.read<UserRepository>(),
-              activityRepository: context.read<ActivityRepository>(),
-              leagueRepository: context.read<LeagueRepository>(),
-              clubRepository: context.read<ClubRepository>(),
-            ),
+          userProfileRoute: (context) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (context) => UserProfileBloc(
+                  userRepository: context.read<UserRepository>(),
+                  activityRepository: context.read<ActivityRepository>(),
+                  leagueRepository: context.read<LeagueRepository>(),
+                  clubRepository: context.read<ClubRepository>(),
+                ),
+              ),
+              BlocProvider(
+                create: (context) => ActivityRouteBloc(
+                  activityRepository: context.read<ActivityRepository>(),
+                ),
+              ),
+            ],
             child: UserProfilePage(
               user: ModalRoute.of(context)!.settings.arguments! as UserPreview,
             ),

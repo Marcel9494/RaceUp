@@ -23,6 +23,7 @@ class RaceCountCard extends StatelessWidget {
           CardHeader(
             icon: Icons.military_tech_rounded,
             title: t.translate('user_profile_race_counts'),
+            isLarge: true,
           ),
           const SizedBox(height: 12.0),
           Row(

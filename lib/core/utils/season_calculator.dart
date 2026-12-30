@@ -3,9 +3,15 @@
 
 /// Erster Tag der Saison, in der [moment] liegt.
 DateTime seasonStartOf(DateTime moment) {
+  final day = seasonDayOf(moment);
+  return DateTime.utc(day.year, day.month);
+}
+
+/// Kalendertag, zu dem [moment] in einer Saison zählt.
+DateTime seasonDayOf(DateTime moment) {
   final utc = moment.toUtc();
   final local = utc.add(Duration(hours: _isSummerTime(utc) ? 2 : 1));
-  return DateTime.utc(local.year, local.month);
+  return DateTime.utc(local.year, local.month, local.day);
 }
 
 /// Erster Tag der Saison, die auf [seasonStart] folgt.

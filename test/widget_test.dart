@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:race_up/core/utils/date_formatter.dart';
+import 'package:race_up/core/utils/season_calculator.dart';
 import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/helper_models/exceptions/auth_request_exception.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
@@ -37,6 +39,7 @@ import 'package:race_up/features/user_profile/presentation/widgets/cards/league_
 import 'package:race_up/features/user_profile/presentation/widgets/cards/league_standing_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/profile_run_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_grid.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/charts/chart_period_selector.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/charts/season_chart_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/layout/profile_header.dart';
 import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
@@ -371,6 +374,32 @@ void main() {
       expect(inHeader('1'), findsOneWidget);
     });
 
+    testWidgets('zeigt im Verlauf einen ausgewählten Monat', (tester) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      final season = seasonStartOf(DateTime.now());
+      const locale = Locale('de');
+      Finder inSelector(String text) => find.descendant(
+        of: find.byType(ChartPeriodSelector),
+        matching: find.text(text),
+      );
+      await tester.ensureVisible(find.byType(ChartPeriodSelector));
+      await tester.pump();
+      await tester.tap(inSelector('${season.year}'));
+      await pumpTransition(tester);
+      expect(
+        find.text(t.translate('user_profile_whole_year')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(formatShortMonth(season, locale)));
+      await pumpTransition(tester);
+      expect(inSelector(formatMonth(season, locale)), findsOneWidget);
+      expect(find.text(t.translate('user_profile_chart_day')), findsOneWidget);
+    });
+
     testWidgets('führt vom Profil zu allen Achievements', (tester) async {
       activityRepository.activityHistory = ActivityHistory(
         activities: [
@@ -476,6 +505,8 @@ void main() {
         find.widgetWithText(Tab, t.translate('user_profile_runs_tab')),
       );
       await pumpTransition(tester);
+      // Hinter dem Datum steht die Startzeit.
+      expect(find.text('27. Dez. 2026, 10:30 Uhr'), findsOneWidget);
       await tester.tap(find.byType(ProfileRunCard));
       await pumpTransition(tester);
 

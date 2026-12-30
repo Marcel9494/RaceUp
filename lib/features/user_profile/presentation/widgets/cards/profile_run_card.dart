@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/google_maps_consts.dart';
 import '../../../../../core/consts/route_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/clock_time_formatter.dart';
 import '../../../../../core/utils/pace_calculator.dart';
 import '../../../../../core/utils/run_formatter.dart';
 import '../../../../../core/widgets/run_stats_row.dart';
@@ -9,8 +11,10 @@ import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/activity_link.dart';
 import '../../../../../data/helper_models/profile/activity_summary.dart';
 import '../../../../../l10n/app_localizations.dart';
+import 'run_map_preview.dart';
 
-/// Lauf in der Liste der Profilseite. Öffnet beim Antippen seine Seite.
+/// Lauf mit seiner Strecke in der Liste der Profilseite. Öffnet beim Antippen
+/// seine Seite.
 class ProfileRunCard extends StatelessWidget {
   final ActivitySummary run;
 
@@ -18,6 +22,7 @@ class ProfileRunCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     final startedAt = run.startedAt.toLocal();
 
     return SurfaceCard(
@@ -40,9 +45,7 @@ class ProfileRunCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate(runTitleKey(startedAt)),
+                      t.translate(runTitleKey(startedAt)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -51,9 +54,18 @@ class ProfileRunCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      MaterialLocalizations.of(
-                        context,
-                      ).formatShortDate(startedAt),
+                      t
+                          .translate('user_profile_run_start')
+                          .replaceAll(
+                            '{date}',
+                            MaterialLocalizations.of(
+                              context,
+                            ).formatShortDate(startedAt),
+                          )
+                          .replaceAll(
+                            '{time}',
+                            formatClockTime(context, startedAt),
+                          ),
                       style: const TextStyle(
                         fontSize: 13.0,
                         color: AppColors.mutedText,
@@ -68,6 +80,10 @@ class ProfileRunCard extends StatelessWidget {
               ),
             ],
           ),
+          if (isGoogleMapsConfigured) ...[
+            const SizedBox(height: 14.0),
+            RunMapPreview(activityId: run.id),
+          ],
           const SizedBox(height: 14.0),
           RunStatsRow(
             distanceInMeters: run.distanceInMeters,

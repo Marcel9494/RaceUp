@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/styles/app_colors.dart';
+import '../../../../core/utils/clock_time_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/distance_formatter.dart';
 import '../../../../core/utils/pace_calculator.dart';
@@ -27,12 +28,12 @@ class ActivityDetailsCard extends StatelessWidget {
       (
         icon: Icons.play_arrow_rounded,
         label: t.translate('activity_start_time'),
-        value: _formatTime(context, startedAt),
+        value: formatClockTime(context, startedAt),
       ),
       (
         icon: Icons.flag_rounded,
         label: t.translate('activity_end_time'),
-        value: _formatTime(context, startedAt.add(activity.duration)),
+        value: formatClockTime(context, startedAt.add(activity.duration)),
       ),
       (
         icon: Icons.speed_rounded,
@@ -87,13 +88,6 @@ class ActivityDetailsCard extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-
-  String _formatTime(BuildContext context, DateTime time) {
-    return MaterialLocalizations.of(context).formatTimeOfDay(
-      TimeOfDay.fromDateTime(time),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
   }
 }

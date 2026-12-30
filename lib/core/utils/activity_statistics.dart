@@ -1,4 +1,5 @@
 import '../../data/helper_models/profile/activity_summary.dart';
+import '../../data/helper_models/profile/day_statistics.dart';
 import '../../data/helper_models/profile/race_distance.dart';
 import '../../data/helper_models/profile/season_statistics.dart';
 import '../../data/helper_models/profile/user_statistics.dart';
@@ -57,10 +58,7 @@ List<SeasonStatistics> calculateSeasonStatistics(
       SeasonStatistics(
         seasonStart: season,
         runCount: seasonActivities.length,
-        distanceInMeters: seasonActivities.fold(
-          0.0,
-          (distance, activity) => distance + activity.distanceInMeters,
-        ),
+        distanceInMeters: _sumDistances(seasonActivities),
       ),
     );
     season = nextSeasonStart(season);
@@ -104,3 +102,44 @@ List<SeasonStatistics?> seasonsOfYear(
       }(),
   ];
 }
+
+/// Gibt die Werte für jeden Tag einer Saison zurück.
+///
+/// Tage ohne Lauf haben 0 Kilometer, Tage nach [today] sind `null`.
+List<DayStatistics?> daysOfSeason(
+  List<ActivitySummary> activities, {
+  required DateTime seasonStart,
+  required DateTime today,
+}) {
+  final activitiesByDay = <DateTime, List<ActivitySummary>>{};
+  for (final activity in activities) {
+    activitiesByDay
+        .putIfAbsent(seasonDayOf(activity.startedAt), () => [])
+        .add(activity);
+  }
+
+  final days = <DayStatistics?>[];
+  final end = nextSeasonStart(seasonStart);
+  for (
+    var day = seasonStart;
+    day.isBefore(end);
+    day = day.add(const Duration(days: 1))
+  ) {
+    final dayActivities = activitiesByDay[day] ?? const [];
+    days.add(
+      day.isAfter(today)
+          ? null
+          : DayStatistics(
+              day: day,
+              runCount: dayActivities.length,
+              distanceInMeters: _sumDistances(dayActivities),
+            ),
+    );
+  }
+  return days;
+}
+
+double _sumDistances(List<ActivitySummary> activities) => activities.fold(
+  0.0,
+  (distance, activity) => distance + activity.distanceInMeters,
+);
