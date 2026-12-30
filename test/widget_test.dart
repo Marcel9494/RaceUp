@@ -35,7 +35,7 @@ import 'package:race_up/features/settings/presentation/pages/settings_page.dart'
 import 'package:race_up/features/user_profile/presentation/pages/user_profile_page.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/achievement_row.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/club_card.dart';
-import 'package:race_up/features/user_profile/presentation/widgets/cards/league_history_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/league_history.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/league_standing_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/profile_run_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_grid.dart';
@@ -340,7 +340,13 @@ void main() {
       await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1000);
       await pumpTransition(tester);
       expect(find.byType(StatisticsGrid), findsNothing);
-      expect(find.byType(LeagueHistoryCard), findsOneWidget);
+      expect(find.byType(LeagueHistory), findsOneWidget);
+      // Auf- und Abstiege stehen zwischen den Ligen.
+      expect(find.text('Aufstieg in die 3. Liga'), findsOneWidget);
+      expect(find.text('Aufstieg in die 4. Liga'), findsOneWidget);
+      expect(find.text('Abstieg in die 5. Liga'), findsOneWidget);
+      expect(find.text('96,4 km'), findsOneWidget);
+      expect(find.text('13 Läufe'), findsOneWidget);
 
       await tester.tap(
         find.widgetWithText(Tab, t.translate('user_profile_runs_tab')),

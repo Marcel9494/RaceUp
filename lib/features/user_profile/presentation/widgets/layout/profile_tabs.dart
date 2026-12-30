@@ -5,7 +5,7 @@ import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/activity_statistics.dart';
 import '../../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../../l10n/app_localizations.dart';
-import '../cards/league_history_card.dart';
+import '../cards/league_history.dart';
 import '../cards/profile_run_card.dart';
 import '../cards/race_count_card.dart';
 import '../cards/statistics_grid.dart';
@@ -103,7 +103,7 @@ class ProfileTabs extends StatelessWidget {
       _ProfileTab.history => ProfileTabList.single(
         key: key,
         isTestData: profile.leagueCareer.isTestData,
-        child: LeagueHistoryCard(
+        child: LeagueHistory(
           histories: profile.leagueCareer.histories,
           countryCode: profile.countryCode,
         ),

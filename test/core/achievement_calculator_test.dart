@@ -26,6 +26,8 @@ void main() {
       level: level,
       rank: rank,
       result: result,
+      distanceInMeters: 50000.0,
+      runCount: 8,
     );
   }
 

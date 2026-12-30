@@ -11,14 +11,25 @@ class LeagueSeason extends Equatable {
   final int level;
   final int rank;
   final LeagueResult result;
+  final double distanceInMeters;
+  final int runCount;
 
   const LeagueSeason({
     required this.seasonStart,
     required this.level,
     required this.rank,
     required this.result,
+    required this.distanceInMeters,
+    required this.runCount,
   });
 
   @override
-  List<Object?> get props => [seasonStart, level, rank, result];
+  List<Object?> get props => [
+    seasonStart,
+    level,
+    rank,
+    result,
+    distanceInMeters,
+    runCount,
+  ];
 }
