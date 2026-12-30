@@ -21,6 +21,12 @@ class UserStatistics extends Equatable {
     required this.raceCounts,
   });
 
+  double get averageDistanceInMeters =>
+      runCount == 0 ? 0.0 : totalDistanceInMeters / runCount;
+
+  Duration get averageDuration =>
+      runCount == 0 ? Duration.zero : totalDuration ~/ runCount;
+
   @override
   List<Object?> get props => [
     runCount,

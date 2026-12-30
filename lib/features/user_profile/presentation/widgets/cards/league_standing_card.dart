@@ -116,47 +116,23 @@ class _LeagueGoalLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final distance = goal.distanceInMeters;
-    final (icon, color) = switch (goal.type) {
-      LeagueGoalType.reachPromotion => (
-        Icons.trending_up_rounded,
-        AppColors.accent,
-      ),
-      LeagueGoalType.keepPromotion => (
-        Icons.arrow_upward_rounded,
-        AppColors.promotion,
-      ),
-      LeagueGoalType.leaveRelegation => (
-        Icons.arrow_downward_rounded,
-        AppColors.error,
-      ),
-      LeagueGoalType.avoidRelegation => (Icons.star_rounded, AppColors.accent),
-    };
     final descriptionKey = switch (goal.type) {
       final type when distance != null => type.titleKey,
       LeagueGoalType.keepPromotion => 'league_promotion_zone',
       _ => 'league_top_level',
     };
 
-    final description = Text(
-      t.translate(descriptionKey),
-      style: const TextStyle(fontSize: 12.0, color: AppColors.mutedText),
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(icon, size: 18.0, color: color),
-            const SizedBox(width: 6.0),
-            Expanded(
-              child: distance == null
-                  ? description
-                  : _buildDistance(t, distance),
-            ),
-          ],
+        if (distance != null) ...[
+          _buildDistance(t, distance),
+          const SizedBox(height: 2.0),
+        ],
+        Text(
+          t.translate(descriptionKey),
+          style: const TextStyle(fontSize: 12.0, color: AppColors.mutedText),
         ),
-        if (distance != null) ...[const SizedBox(height: 2.0), description],
       ],
     );
   }
@@ -170,7 +146,6 @@ class _LeagueGoalLabel extends StatelessWidget {
 
     return FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
       child: Text(
         t
             .translate(

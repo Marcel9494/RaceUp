@@ -8,8 +8,8 @@ import '../../../../../l10n/app_localizations.dart';
 /// Zeigt die erreichten Achievements eines Benutzers nebeneinander. Lässt sich
 /// seitlich scrollen, wenn sie nicht alle auf den Bildschirm passen.
 class AchievementRow extends StatelessWidget {
-  static const double _itemWidth = 96.0;
-  static const double _badgeSize = 60.0;
+  static const double _itemWidth = 82.0;
+  static const double _badgeSize = 40.0;
 
   /// Nur erreichte Achievements.
   final List<AchievementStatus> achievements;
@@ -54,7 +54,7 @@ class AchievementRow extends StatelessWidget {
       child: SizedBox(
         width: _itemWidth,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 6.0),
+          padding: const EdgeInsets.symmetric(horizontal: 3.0, vertical: 4.0),
           child: Column(
             children: [
               AchievementBadge(
@@ -62,14 +62,14 @@ class AchievementRow extends StatelessWidget {
                 isUnlocked: true,
                 size: _badgeSize,
               ),
-              const SizedBox(height: 8.0),
+              const SizedBox(height: 6.0),
               Text(
                 t.translate(status.achievement.titleKey),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 12.0,
+                  fontSize: 11.0,
                   fontWeight: FontWeight.w600,
                 ),
               ),

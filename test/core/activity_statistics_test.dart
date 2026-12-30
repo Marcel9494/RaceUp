@@ -29,12 +29,20 @@ void main() {
     expect(statistics.totalDistanceInMeters, 93291.0);
     expect(statistics.totalDuration, const Duration(hours: 3));
     expect(statistics.longestDistanceInMeters, 42195.0);
+    expect(statistics.averageDistanceInMeters, 15548.5);
+    expect(statistics.averageDuration, const Duration(minutes: 30));
     expect(statistics.raceCounts, {
       RaceDistance.fiveKilometers: 2,
       RaceDistance.tenKilometers: 1,
       RaceDistance.halfMarathon: 1,
       RaceDistance.marathon: 1,
     });
+  });
+
+  test('kommt ohne Läufe zurecht', () {
+    final statistics = calculateUserStatistics(const []);
+    expect(statistics.averageDistanceInMeters, 0.0);
+    expect(statistics.averageDuration, Duration.zero);
   });
 
   test('füllt Saisons ohne Lauf bis zur aktuellen auf', () {
@@ -66,6 +74,18 @@ void main() {
         distanceInMeters: 0.0,
       ),
     ]);
+  });
+
+  test('findet die Saison mit den meisten Kilometern', () {
+    final seasons = calculateSeasonStatistics([
+      run(DateTime.utc(2026, 10, 5), 8000.0),
+      run(DateTime.utc(2026, 11, 5), 6000.0),
+      run(DateTime.utc(2026, 11, 20), 7000.0),
+    ], now: DateTime.utc(2026, 12, 10));
+
+    final bestSeason = findBestSeason(seasons);
+    expect(bestSeason.seasonStart, DateTime.utc(2026, 11));
+    expect(bestSeason.distanceInMeters, 13000.0);
   });
 
   test('zeigt immer ein ganzes Jahr', () {

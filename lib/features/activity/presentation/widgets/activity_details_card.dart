@@ -48,7 +48,7 @@ class ActivityDetailsCard extends StatelessWidget {
         icon: Icons.emoji_events_rounded,
         label: t.translate('activity_race_distance'),
         value: race == null
-            ? t.translate('activity_no_race_distance')
+            ? t.translate('race_distance_none')
             : t.translate(race.titleKey),
       ),
       (

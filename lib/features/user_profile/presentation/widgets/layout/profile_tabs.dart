@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/activity_statistics.dart';
 import '../../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../cards/league_history_card.dart';
 import '../cards/profile_run_card.dart';
-import '../cards/statistics_card.dart';
+import '../cards/race_count_card.dart';
+import '../cards/statistics_grid.dart';
 import '../charts/season_chart_card.dart';
 import 'profile_tab_list.dart';
 
 enum _ProfileTab {
   statistics('user_profile_statistics_tab'),
-  chart('user_profile_chart_tab'),
   history('user_profile_history_tab'),
   runs('user_profile_runs_tab');
 
@@ -85,12 +86,18 @@ class ProfileTabs extends StatelessWidget {
       _ProfileTab.statistics => ProfileTabList.single(
         key: key,
         isTestData: profile.hasTestStatistics,
-        child: StatisticsCard(statistics: profile.statistics),
-      ),
-      _ProfileTab.chart => ProfileTabList.single(
-        key: key,
-        isTestData: profile.hasTestStatistics,
-        child: SeasonChartCard(seasons: profile.seasons),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12.0,
+          children: [
+            StatisticsGrid(
+              statistics: profile.statistics,
+              bestSeason: findBestSeason(profile.seasons),
+            ),
+            SeasonChartCard(seasons: profile.seasons),
+            RaceCountCard(raceCounts: profile.statistics.raceCounts),
+          ],
+        ),
       ),
       _ProfileTab.history => ProfileTabList.single(
         key: key,

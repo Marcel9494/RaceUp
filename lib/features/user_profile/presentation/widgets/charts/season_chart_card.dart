@@ -7,6 +7,7 @@ import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/profile/season_statistics.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../layout/card_header.dart';
 import '../layout/profile_toggle.dart';
 import 'season_chart.dart';
 
@@ -83,6 +84,11 @@ class _SeasonChartCardState extends State<SeasonChartCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          CardHeader(
+            icon: Icons.bar_chart_rounded,
+            title: t.translate('user_profile_chart_title'),
+          ),
+          const SizedBox(height: 14.0),
           ProfileToggle(
             labels: {
               _ChartMode.perSeason: t.translate('user_profile_chart_season'),

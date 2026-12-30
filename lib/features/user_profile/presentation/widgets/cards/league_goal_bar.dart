@@ -7,7 +7,7 @@ import '../../../../../l10n/app_localizations.dart';
 /// Zeigt, wie weit es bis zur Auf- oder Abstiegsgrenze ist.
 ///
 /// Links liegt die Abstiegszone, rechts die Aufstiegszone. Der Punkt ist der
-/// Benutzer oder Club, die helle Strecke sein Abstand zur Grenze.
+/// Benutzer oder Club, die weiße Linie die Grenze, um die es gerade geht.
 class LeagueGoalBar extends StatelessWidget {
   static const double _height = 16.0;
 
@@ -60,12 +60,6 @@ class LeagueGoalBar extends StatelessWidget {
 }
 
 class _LeagueGoalPainter extends CustomPainter {
-  /// Deckend, damit die Farben der Zonen nicht durchscheinen.
-  static final Color _distanceColor = Color.alphaBlend(
-    AppColors.accent.withValues(alpha: 0.55),
-    AppColors.surface,
-  );
-
   static const double _barHeight = 8.0;
   static const double _zoneSpacing = 2.0;
 
@@ -117,7 +111,7 @@ class _LeagueGoalPainter extends CustomPainter {
           _minDistance,
           space < _minDistance ? _minDistance : space,
         );
-    _paintDistance(
+    _paintPosition(
       canvas,
       border: Offset(border, size.height / 2.0),
       marker: Offset(border + direction * distance, size.height / 2.0),
@@ -172,19 +166,11 @@ class _LeagueGoalPainter extends CustomPainter {
     }
   }
 
-  void _paintDistance(
+  void _paintPosition(
     Canvas canvas, {
     required Offset border,
     required Offset marker,
   }) {
-    canvas.drawLine(
-      border,
-      marker,
-      Paint()
-        ..strokeWidth = _barHeight
-        ..color = _distanceColor,
-    );
-    // Die Linie markiert die Grenze.
     canvas.drawLine(
       Offset(border.dx, 0.0),
       Offset(border.dx, border.dy * 2.0),

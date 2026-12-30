@@ -68,6 +68,15 @@ List<SeasonStatistics> calculateSeasonStatistics(
   return seasons;
 }
 
+/// Gibt die Saison mit den meisten Kilometern zurück, bei Gleichstand die
+/// ältere. [seasons] darf nicht leer sein.
+SeasonStatistics findBestSeason(List<SeasonStatistics> seasons) {
+  return seasons.reduce(
+    (best, season) =>
+        season.distanceInMeters > best.distanceInMeters ? season : best,
+  );
+}
+
 /// Gibt die Saisons eines Jahres von Januar bis Dezember zurück.
 ///
 /// Saisons vor dem ersten Lauf haben 0 Kilometer, künftige sind `null`.

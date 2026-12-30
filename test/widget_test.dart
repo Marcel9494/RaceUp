@@ -33,9 +33,10 @@ import 'package:race_up/features/settings/presentation/pages/settings_page.dart'
 import 'package:race_up/features/user_profile/presentation/pages/user_profile_page.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/achievement_row.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/club_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/league_history_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/league_standing_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/profile_run_card.dart';
-import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_grid.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/charts/season_chart_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/layout/profile_header.dart';
 import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
@@ -329,12 +330,14 @@ void main() {
       await pumpHomePage(tester);
       await openDrawer(tester);
       await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
-      expect(find.byType(StatisticsCard), findsOneWidget);
+      // Der Verlauf steht mit im Tab der Statistik.
+      expect(find.byType(StatisticsGrid), findsOneWidget);
+      expect(find.byType(SeasonChartCard), findsOneWidget);
 
       await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1000);
       await pumpTransition(tester);
-      expect(find.byType(StatisticsCard), findsNothing);
-      expect(find.byType(SeasonChartCard), findsOneWidget);
+      expect(find.byType(StatisticsGrid), findsNothing);
+      expect(find.byType(LeagueHistoryCard), findsOneWidget);
 
       await tester.tap(
         find.widgetWithText(Tab, t.translate('user_profile_runs_tab')),
