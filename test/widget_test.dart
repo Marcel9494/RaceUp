@@ -15,6 +15,7 @@ import 'package:race_up/data/repositories/club_repository.dart';
 import 'package:race_up/data/repositories/league_repository.dart';
 import 'package:race_up/data/repositories/onboarding_repository.dart';
 import 'package:race_up/data/repositories/user_repository.dart';
+import 'package:race_up/features/achievement/presentation/pages/achievements_page.dart';
 import 'package:race_up/features/activity/presentation/pages/activity_page.dart';
 import 'package:race_up/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:race_up/features/auth/presentation/pages/login_page.dart';
@@ -30,6 +31,7 @@ import 'package:race_up/features/league/presentation/pages/league_ranking_page.d
 import 'package:race_up/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:race_up/features/settings/presentation/pages/settings_page.dart';
 import 'package:race_up/features/user_profile/presentation/pages/user_profile_page.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/achievement_row.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/club_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/league_standing_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/profile_run_card.dart';
@@ -71,7 +73,7 @@ void main() {
     bool isOnboardingCompleted = true,
   }) async {
     // Hoher Bildschirm, damit alle Buttons ohne Scrollen erreichbar sind.
-    tester.view.physicalSize = const Size(420.0, 1400.0);
+    tester.view.physicalSize = const Size(420.0, 1700.0);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
@@ -364,6 +366,40 @@ void main() {
       );
       expect(inHeader('8,2 km'), findsOneWidget);
       expect(inHeader('1'), findsOneWidget);
+    });
+
+    testWidgets('führt vom Profil zu allen Achievements', (tester) async {
+      activityRepository.activityHistory = ActivityHistory(
+        activities: [
+          ActivitySummary(
+            id: 'activity-1',
+            startedAt: DateTime.utc(2026, 12, 27, 10),
+            duration: const Duration(minutes: 40),
+            distanceInMeters: 7650.0,
+          ),
+        ],
+      );
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      Finder inRow(String key) => find.descendant(
+        of: find.byType(AchievementRow),
+        matching: find.text(t.translate(key)),
+      );
+      expect(inRow('achievement_first_run'), findsOneWidget);
+      expect(inRow('achievement_total_distance_100'), findsNothing);
+      // Die Achievements stehen über der Sololiga.
+      expect(
+        tester.getTopLeft(find.byType(AchievementRow)).dy,
+        lessThan(tester.getTopLeft(find.byType(LeagueStandingCard).first).dy),
+      );
+
+      await tester.tap(find.byTooltip(t.translate('achievement_title')));
+      await pumpTransition(tester);
+      expect(find.byType(AchievementsPage), findsOneWidget);
+      expect(find.text('Laufe 10 km in einem einzigen Lauf.'), findsOneWidget);
+      expect(find.text('7,6 / 10 km'), findsOneWidget);
     });
 
     testWidgets('führt im Profil zum Club und zu den Ligen', (tester) async {

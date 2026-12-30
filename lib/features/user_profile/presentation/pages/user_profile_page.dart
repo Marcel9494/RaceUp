@@ -4,11 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../blocs/user_profile/user_profile_bloc.dart';
 import '../../../../blocs/user_profile/user_profile_event.dart';
 import '../../../../blocs/user_profile/user_profile_state.dart';
+import '../../../../core/consts/route_consts.dart';
+import '../../../../core/utils/achievement_calculator.dart';
 import '../../../../core/widgets/accent_glow_background.dart';
 import '../../../../data/helper_models/league/league_type.dart';
 import '../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../data/helper_models/user_preview.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../widgets/cards/achievement_row.dart';
 import '../widgets/cards/club_card.dart';
 import '../widgets/cards/league_standing_row.dart';
 import '../widgets/layout/profile_header.dart';
@@ -38,6 +41,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
     );
   }
 
+  void _openAchievements(UserProfile profile) {
+    Navigator.of(
+      context,
+    ).pushNamed(achievementsRoute, arguments: profile.achievements);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -48,6 +57,17 @@ class _UserProfilePageState extends State<UserProfilePage> {
         title: Text(t.translate('user_profile_title')),
         // Der Farbverlauf scheint hinter der Leiste durch.
         backgroundColor: Colors.transparent,
+        actions: [
+          BlocBuilder<UserProfileBloc, UserProfileState>(
+            builder: (context, state) => IconButton(
+              onPressed: state is UserProfileLoaded
+                  ? () => _openAchievements(state.profile)
+                  : null,
+              tooltip: t.translate('achievement_title'),
+              icon: const Icon(Icons.emoji_events_rounded),
+            ),
+          ),
+        ],
       ),
       body: Stack(
         children: [
@@ -103,8 +123,20 @@ class _UserProfilePageState extends State<UserProfilePage> {
   List<Widget> _buildSections(AppLocalizations t, UserProfile profile) {
     final leagueCareer = profile.leagueCareer;
     final membership = profile.club;
+    final unlockedAchievements = findUnlockedAchievements(profile.achievements);
 
     return [
+      ProfileSection(
+        title: t
+            .translate('user_profile_achievements')
+            .replaceAll('{count}', '${unlockedAchievements.length}')
+            .replaceAll('{total}', '${profile.achievements.length}'),
+        isTestData: unlockedAchievements.any((status) => status.isTestData),
+        child: AchievementRow(
+          achievements: unlockedAchievements,
+          onPressed: () => _openAchievements(profile),
+        ),
+      ),
       ProfileSection(
         title: t.translate(LeagueType.solo.titleKey),
         isTestData: leagueCareer.isTestData,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'test_data_badge.dart';
+import '../../../../../core/widgets/test_data_badge.dart';
 
 /// Abschnitt über den Tabs der Profilseite, mit Überschrift.
 class ProfileSection extends StatelessWidget {

@@ -17,6 +17,7 @@ import 'blocs/user/user_bloc.dart';
 import 'blocs/user_profile/user_profile_bloc.dart';
 import 'core/consts/route_consts.dart';
 import 'core/styles/app_theme.dart';
+import 'data/helper_models/achievement/achievement_status.dart';
 import 'data/helper_models/activity_link.dart';
 import 'data/helper_models/club_preview.dart';
 import 'data/helper_models/league/league_preview.dart';
@@ -28,6 +29,7 @@ import 'data/repositories/league_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
 import 'data/repositories/user_repository.dart';
+import 'features/achievement/presentation/pages/achievements_page.dart';
 import 'features/activity/presentation/pages/activity_page.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
@@ -146,6 +148,11 @@ class RaceUpApp extends StatelessWidget {
           ),
           clubRoute: (context) => ClubDetailPage(
             club: ModalRoute.of(context)!.settings.arguments! as ClubPreview,
+          ),
+          achievementsRoute: (context) => AchievementsPage(
+            achievements:
+                ModalRoute.of(context)!.settings.arguments!
+                    as List<AchievementStatus>,
           ),
           leagueRankingRoute: (context) => LeagueDetailPage(
             league:

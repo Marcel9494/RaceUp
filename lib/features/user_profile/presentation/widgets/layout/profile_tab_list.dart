@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'test_data_badge.dart';
+import '../../../../../core/widgets/test_data_badge.dart';
 
 /// Scrollbarer Inhalt eines Tabs der Profilseite.
 ///

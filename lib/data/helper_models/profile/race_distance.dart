@@ -1,9 +1,11 @@
+import '../../../core/consts/distance_consts.dart';
+
 /// Klassische Wettkampfdistanzen, von der kürzesten zur längsten.
 enum RaceDistance {
   fiveKilometers(5000.0, 'race_distance_5k'),
   tenKilometers(10000.0, 'race_distance_10k'),
-  halfMarathon(21097.5, 'race_distance_half_marathon'),
-  marathon(42195.0, 'race_distance_marathon');
+  halfMarathon(halfMarathonInMeters, 'race_distance_half_marathon'),
+  marathon(marathonInMeters, 'race_distance_marathon');
 
   final double distanceInMeters;
 

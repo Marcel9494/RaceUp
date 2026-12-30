@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../achievement/achievement_status.dart';
 import '../league/league_career.dart';
 import 'activity_summary.dart';
 import 'club_membership.dart';
@@ -17,6 +18,9 @@ class UserProfile extends Equatable {
   /// `null`, wenn der Benutzer in keinem Club ist.
   final ClubMembership? club;
   final LeagueCareer leagueCareer;
+
+  /// Alle Achievements, auch die noch nicht erreichten.
+  final List<AchievementStatus> achievements;
   final UserStatistics statistics;
 
   /// Lückenlos von der ersten bis zur aktuellen Saison.
@@ -33,6 +37,7 @@ class UserProfile extends Equatable {
     required this.countryCode,
     required this.club,
     required this.leagueCareer,
+    required this.achievements,
     required this.statistics,
     required this.seasons,
     required this.runs,
@@ -47,6 +52,7 @@ class UserProfile extends Equatable {
     countryCode,
     club,
     leagueCareer,
+    achievements,
     statistics,
     seasons,
     runs,

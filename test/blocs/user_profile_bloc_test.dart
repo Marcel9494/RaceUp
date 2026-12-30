@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/blocs/user_profile/user_profile_bloc.dart';
 import 'package:race_up/blocs/user_profile/user_profile_event.dart';
 import 'package:race_up/blocs/user_profile/user_profile_state.dart';
+import 'package:race_up/data/helper_models/achievement/achievement.dart';
 import 'package:race_up/data/helper_models/profile/activity_history.dart';
 import 'package:race_up/data/helper_models/profile/activity_summary.dart';
 import 'package:race_up/data/repositories/club_repository.dart';
@@ -52,6 +53,7 @@ void main() {
     expect(profile.club!.club.name, isNotEmpty);
     expect(profile.club!.standings, hasLength(2));
     expect(profile.leagueCareer.standings, hasLength(2));
+    expect(profile.achievements, hasLength(Achievement.values.length));
     expect(profile.statistics.runCount, 2);
     expect(profile.seasons, hasLength(2));
     expect(profile.currentSeason.distanceInMeters, 6000.0);

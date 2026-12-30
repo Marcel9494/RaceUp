@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/utils/achievement_calculator.dart';
 import '../../core/utils/activity_statistics.dart';
 import '../../data/helper_models/profile/user_profile.dart';
 import '../../data/repositories/activity_repository.dart';
@@ -50,6 +51,11 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
             countryCode: user.countryCode,
             club: club,
             leagueCareer: leagueCareer,
+            achievements: calculateAchievements(
+              activityHistory: activityHistory,
+              leagueCareer: leagueCareer,
+              club: club,
+            ),
             statistics: calculateUserStatistics(activities),
             seasons: calculateSeasonStatistics(activities, now: _now()),
             runs: activities.reversed.toList(),
