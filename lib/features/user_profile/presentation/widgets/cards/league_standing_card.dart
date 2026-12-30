@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/consts/route_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
+import '../../../../../core/utils/distance_formatter.dart';
+import '../../../../../core/utils/league_goal_calculator.dart';
 import '../../../../../core/utils/league_scope_name.dart';
-import '../../../../../core/utils/league_zone.dart';
 import '../../../../../core/widgets/surface_card.dart';
+import '../../../../../data/helper_models/league/league_goal.dart';
 import '../../../../../data/helper_models/league/league_preview.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../data/helper_models/league/league_standing.dart';
 import '../../../../../l10n/app_localizations.dart';
+import 'league_goal_bar.dart';
 
-/// Zeigt den aktuellen Platz in einer Liga und wie weit es bis zum Auf- oder
-/// Abstieg ist. Öffnet beim Antippen die Rangliste der Liga.
+/// Zeigt den aktuellen Platz in einer Liga und wie viele Kilometer es bis zum
+/// Aufstieg oder Klassenerhalt sind. Öffnet beim Antippen die Rangliste der
+/// Liga.
 class LeagueStandingCard extends StatelessWidget {
   final LeagueScope scope;
 
@@ -29,6 +33,7 @@ class LeagueStandingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final goal = calculateLeagueGoal(standing);
 
     return SurfaceCard(
       onTap: () => Navigator.of(context).pushNamed(
@@ -92,133 +97,88 @@ class LeagueStandingCard extends StatelessWidget {
             style: const TextStyle(fontSize: 14.0),
           ),
           const SizedBox(height: 14.0),
-          _LeagueRankBar(standing: standing),
+          LeagueGoalBar(goal: goal, hasPromotion: standing.level > 1),
           const SizedBox(height: 10.0),
-          _LeagueZoneLabel(standing: standing),
+          _LeagueGoalLabel(goal: goal),
         ],
       ),
     );
   }
 }
 
-/// Lage des Platzes in der Liga, links ist der erste Platz.
-class _LeagueRankBar extends StatelessWidget {
-  static const double _barHeight = 6.0;
-  static const double _markerSize = 14.0;
-  static const double _gap = 2.0;
+/// Fehlende Kilometer oder Vorsprung als Text.
+class _LeagueGoalLabel extends StatelessWidget {
+  final LeagueGoal goal;
 
-  final LeagueStanding standing;
-
-  const _LeagueRankBar({required this.standing});
-
-  @override
-  Widget build(BuildContext context) {
-    final type = standing.type;
-    final promotionCount = standing.level > 1 ? type.promotionCount : 0;
-    final position = (standing.rank - 0.5) / standing.memberCount;
-
-    return SizedBox(
-      height: _markerSize,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Padding(
-            // Dadurch liegt die Mitte der Markierung genau auf ihrem Platz.
-            padding: const EdgeInsets.symmetric(horizontal: _markerSize / 2.0),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(_barHeight / 2.0),
-              child: SizedBox(
-                height: _barHeight,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: _gap,
-                  children: [
-                    if (promotionCount > 0)
-                      _buildZone(promotionCount, AppColors.promotion),
-                    _buildZone(
-                      type.size - promotionCount - type.relegationCount,
-                      AppColors.outline,
-                    ),
-                    _buildZone(type.relegationCount, AppColors.error),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Align(
-            alignment: Alignment(position * 2.0 - 1.0, 0.0),
-            child: Container(
-              width: _markerSize,
-              height: _markerSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.accent,
-                // Hebt die Markierung vom Balken ab.
-                border: Border.all(color: AppColors.surface, width: _gap),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildZone(int memberCount, Color color) {
-    return Expanded(
-      flex: memberCount,
-      child: ColoredBox(color: color.withValues(alpha: 0.7)),
-    );
-  }
-}
-
-class _LeagueZoneLabel extends StatelessWidget {
-  final LeagueStanding standing;
-
-  const _LeagueZoneLabel({required this.standing});
+  const _LeagueGoalLabel({required this.goal});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final placesToPromotion = standing.rank - standing.type.promotionCount;
-    final (icon, color, text) = switch (calculateLeagueZone(standing)) {
-      LeagueZone.promotion => (
+    final distance = goal.distanceInMeters;
+    final (icon, color) = switch (goal.type) {
+      LeagueGoalType.reachPromotion => (
+        Icons.trending_up_rounded,
+        AppColors.accent,
+      ),
+      LeagueGoalType.keepPromotion => (
         Icons.arrow_upward_rounded,
         AppColors.promotion,
-        t.translate('league_promotion_zone'),
       ),
-      LeagueZone.relegation => (
+      LeagueGoalType.leaveRelegation => (
         Icons.arrow_downward_rounded,
         AppColors.error,
-        t.translate('league_relegation_zone'),
       ),
-      LeagueZone.stay when standing.level == 1 => (
-        Icons.star_rounded,
-        AppColors.accent,
-        t.translate('league_top_level'),
-      ),
-      LeagueZone.stay => (
-        Icons.trending_up_rounded,
-        AppColors.mutedText,
-        placesToPromotion == 1
-            ? t.translate('league_one_place_to_promotion')
-            : t
-                  .translate('league_places_to_promotion')
-                  .replaceAll('{count}', '$placesToPromotion'),
-      ),
+      LeagueGoalType.avoidRelegation => (Icons.star_rounded, AppColors.accent),
+    };
+    final descriptionKey = switch (goal.type) {
+      final type when distance != null => type.titleKey,
+      LeagueGoalType.keepPromotion => 'league_promotion_zone',
+      _ => 'league_top_level',
     };
 
-    return Row(
+    final description = Text(
+      t.translate(descriptionKey),
+      style: const TextStyle(fontSize: 12.0, color: AppColors.mutedText),
+    );
+
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16.0, color: color),
-        const SizedBox(width: 6.0),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(fontSize: 12.0, color: AppColors.mutedText),
-          ),
+        Row(
+          children: [
+            Icon(icon, size: 18.0, color: color),
+            const SizedBox(width: 6.0),
+            Expanded(
+              child: distance == null
+                  ? description
+                  : _buildDistance(t, distance),
+            ),
+          ],
         ),
+        if (distance != null) ...[const SizedBox(height: 2.0), description],
       ],
+    );
+  }
+
+  Widget _buildDistance(AppLocalizations t, double distanceInMeters) {
+    final distance = formatDistance(
+      distanceInMeters / 1000.0,
+      t.locale,
+      decimalDigits: 1,
+    );
+
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        t
+            .translate(
+              goal.type.isLead ? 'league_goal_lead' : 'league_goal_missing',
+            )
+            .replaceAll('{distance}', distance),
+        style: const TextStyle(fontSize: 17.0, fontWeight: FontWeight.w800),
+      ),
     );
   }
 }

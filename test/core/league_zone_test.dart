@@ -15,6 +15,9 @@ void main() {
         level: level,
         rank: rank,
         memberCount: type.size,
+        distanceInMeters: 0.0,
+        promotionBorderInMeters: null,
+        relegationBorderInMeters: null,
       ),
     );
   }

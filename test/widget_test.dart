@@ -379,6 +379,11 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await pumpTransition(tester);
+      // Fehlende Kilometer und Vorsprung.
+      expect(find.text('Noch 26,8 km'), findsOneWidget);
+      expect(find.text('Noch 16,3 km'), findsOneWidget);
+      expect(find.text('+36,4 km'), findsOneWidget);
+
       // Die Sololiga steht über der Clubliga.
       expect(find.byType(LeagueStandingCard), findsNWidgets(4));
       await tester.tap(find.byType(LeagueStandingCard).first);
