@@ -85,6 +85,23 @@ void main() {
     // Es zählt die beste Saison, nicht die Summe.
     expect(achievements[Achievement.seasonDistance50]!.progress, 0.9);
     expect(achievements[Achievement.seasonDistance50]!.unlockedAt, isNull);
+    expect(achievements[Achievement.seasonRunCount5]!.progress, 0.4);
+  });
+
+  test('zählt die Läufe jeder Saison einzeln', () {
+    final achievements = calculate(
+      activities: [
+        for (var day = 1; day <= 4; day++)
+          run(DateTime.utc(2026, 11, day, 12), 5000.0),
+        for (var day = 1; day <= 6; day++)
+          run(DateTime.utc(2026, 12, day, 12), 5000.0),
+      ],
+    );
+    final fiveRuns = achievements[Achievement.seasonRunCount5]!;
+    final tenRuns = achievements[Achievement.seasonRunCount10]!;
+    expect(fiveRuns.unlockedAt, DateTime.utc(2026, 12, 5, 12));
+    expect(tenRuns.isUnlocked, isFalse);
+    expect(tenRuns.currentValue, 6.0);
   });
 
   test('wertet die abgeschlossenen Saisons aus', () {

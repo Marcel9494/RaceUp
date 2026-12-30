@@ -506,7 +506,7 @@ void main() {
       );
       await pumpTransition(tester);
       // Hinter dem Datum steht die Startzeit.
-      expect(find.text('27. Dez. 2026, 10:30 Uhr'), findsOneWidget);
+      expect(find.text('27. Dez. 2026 · 10:30 Uhr'), findsOneWidget);
       await tester.tap(find.byType(ProfileRunCard));
       await pumpTransition(tester);
 

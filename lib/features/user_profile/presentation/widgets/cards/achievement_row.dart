@@ -9,7 +9,7 @@ import '../../../../../l10n/app_localizations.dart';
 /// Zeigt die erreichten Achievements eines Benutzers nebeneinander. Lässt sich
 /// seitlich scrollen, wenn sie nicht alle auf den Bildschirm passen.
 class AchievementRow extends StatelessWidget {
-  static const double _itemWidth = 82.0;
+  static const double _itemWidth = 86.0;
   static const double _badgeSize = 40.0;
 
   /// Nur erreichte Achievements.

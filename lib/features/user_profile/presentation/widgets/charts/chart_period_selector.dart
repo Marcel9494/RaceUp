@@ -54,27 +54,16 @@ class ChartPeriodSelector extends StatelessWidget {
               child: TextButton(
                 onPressed: () => _selectPeriod(context),
                 style: TextButton.styleFrom(foregroundColor: AppColors.text),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        period.isMonth
-                            ? formatMonth(period.start, t.locale)
-                            : '${period.year}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16.0,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_drop_down_rounded,
-                      color: AppColors.accent,
-                    ),
-                  ],
+                child: Text(
+                  period.isMonth
+                      ? formatMonth(period.start, t.locale)
+                      : '${period.year}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16.0,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),

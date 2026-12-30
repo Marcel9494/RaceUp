@@ -7,7 +7,8 @@ enum AchievementCategory {
   singleRun('achievement_category_single_run'),
   totalDistance('achievement_category_total_distance'),
   runCount('achievement_category_run_count'),
-  season('achievement_category_season'),
+  seasonDistance('achievement_category_season_distance'),
+  seasonRunCount('achievement_category_season_run_count'),
   league('achievement_category_league');
 
   /// Übersetzungsschlüssel der Bezeichnung.
@@ -22,6 +23,7 @@ enum AchievementMetric {
   totalDistance('achievement_total_distance_description', isDistance: true),
   runCount('achievement_run_count_description'),
   seasonDistance('achievement_season_distance_description', isDistance: true),
+  seasonRunCount('achievement_season_run_count_description'),
   promotionCount('achievement_promotion_description'),
   seasonWinCount('achievement_season_win_description'),
 
@@ -100,13 +102,6 @@ enum Achievement {
     titleKey: 'achievement_total_distance_5000',
     icon: Icons.rocket_launch_rounded,
   ),
-  aroundTheWorld(
-    category: AchievementCategory.totalDistance,
-    metric: AchievementMetric.totalDistance,
-    target: earthCircumferenceInMeters,
-    titleKey: 'achievement_around_the_world',
-    icon: Icons.public_rounded,
-  ),
   firstRun(
     category: AchievementCategory.runCount,
     metric: AchievementMetric.runCount,
@@ -143,25 +138,67 @@ enum Achievement {
     icon: Icons.all_inclusive_rounded,
   ),
   seasonDistance50(
-    category: AchievementCategory.season,
+    category: AchievementCategory.seasonDistance,
     metric: AchievementMetric.seasonDistance,
     target: 50000.0,
     titleKey: 'achievement_season_distance_50',
     icon: Icons.calendar_month_rounded,
   ),
   seasonDistance100(
-    category: AchievementCategory.season,
+    category: AchievementCategory.seasonDistance,
     metric: AchievementMetric.seasonDistance,
     target: 100000.0,
     titleKey: 'achievement_season_distance_100',
     icon: Icons.event_available_rounded,
   ),
+  seasonDistance150(
+    category: AchievementCategory.seasonDistance,
+    metric: AchievementMetric.seasonDistance,
+    target: 150000.0,
+    titleKey: 'achievement_season_distance_150',
+    icon: Icons.auto_awesome_rounded,
+  ),
   seasonDistance200(
-    category: AchievementCategory.season,
+    category: AchievementCategory.seasonDistance,
     metric: AchievementMetric.seasonDistance,
     target: 200000.0,
     titleKey: 'achievement_season_distance_200',
     icon: Icons.local_fire_department_rounded,
+  ),
+  seasonDistance250(
+    category: AchievementCategory.seasonDistance,
+    metric: AchievementMetric.seasonDistance,
+    target: 250000.0,
+    titleKey: 'achievement_season_distance_250',
+    icon: Icons.diamond_rounded,
+  ),
+  seasonRunCount5(
+    category: AchievementCategory.seasonRunCount,
+    metric: AchievementMetric.seasonRunCount,
+    target: 5.0,
+    titleKey: 'achievement_season_run_count_5',
+    icon: Icons.music_note_rounded,
+  ),
+  seasonRunCount10(
+    category: AchievementCategory.seasonRunCount,
+    metric: AchievementMetric.seasonRunCount,
+    target: 10.0,
+    titleKey: 'achievement_season_run_count_10',
+    icon: Icons.timer_rounded,
+  ),
+  seasonRunCount15(
+    category: AchievementCategory.seasonRunCount,
+    metric: AchievementMetric.seasonRunCount,
+    target: 15.0,
+    titleKey: 'achievement_season_run_count_15',
+    icon: Icons.double_arrow_rounded,
+  ),
+  seasonRunCount20(
+    category: AchievementCategory.seasonRunCount,
+    metric: AchievementMetric.seasonRunCount,
+    target: 20.0,
+    titleKey: 'achievement_season_run_count_20',
+    icon: Icons.whatshot_rounded,
   ),
   clubMember(
     category: AchievementCategory.league,

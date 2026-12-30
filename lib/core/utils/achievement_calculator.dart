@@ -47,7 +47,15 @@ List<AchievementStatus> calculateAchievements({
         ),
         AchievementMetric.seasonDistance => _createStatus(
           achievement,
-          _sumDistancesPerSeason(activities),
+          _sumPerSeason(
+            activities,
+            (activity) => activity.distanceInMeters,
+          ),
+          isTestData: activityHistory.isTestData,
+        ),
+        AchievementMetric.seasonRunCount => _createStatus(
+          achievement,
+          _sumPerSeason(activities, (activity) => 1.0),
           isTestData: activityHistory.isTestData,
         ),
         AchievementMetric.promotionCount => _createStatus(
@@ -136,15 +144,20 @@ Iterable<_Step> _sumDistances(List<ActivitySummary> activities) sync* {
   }
 }
 
-Iterable<_Step> _sumDistancesPerSeason(List<ActivitySummary> activities) sync* {
-  final distances = <DateTime, double>{};
+/// Zählt [valueOf] in jeder Saison neu zusammen.
+Iterable<_Step> _sumPerSeason(
+  List<ActivitySummary> activities,
+  double Function(ActivitySummary activity) valueOf,
+) sync* {
+  final sums = <DateTime, double>{};
   for (final activity in activities) {
-    final distance = distances.update(
+    final value = valueOf(activity);
+    final sum = sums.update(
       seasonStartOf(activity.startedAt),
-      (distance) => distance + activity.distanceInMeters,
-      ifAbsent: () => activity.distanceInMeters,
+      (sum) => sum + value,
+      ifAbsent: () => value,
     );
-    yield (reachedAt: activity.startedAt, value: distance);
+    yield (reachedAt: activity.startedAt, value: sum);
   }
 }
 
