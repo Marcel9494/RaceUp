@@ -44,7 +44,7 @@ class ProfileSection extends StatelessWidget {
           ),
           const SizedBox(height: 12.0),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: cardSpacing),
+            padding: const EdgeInsets.symmetric(horizontal: cardMargin),
             child: child,
           ),
         ],

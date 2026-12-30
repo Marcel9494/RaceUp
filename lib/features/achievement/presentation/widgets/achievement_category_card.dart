@@ -29,7 +29,7 @@ class AchievementCategoryCard extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: contentPadding - cardSpacing,
+            horizontal: contentPadding - cardMargin,
           ),
           child: Row(
             children: [

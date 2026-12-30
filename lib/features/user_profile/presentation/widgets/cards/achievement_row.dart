@@ -29,7 +29,7 @@ class AchievementRow extends StatelessWidget {
     if (achievements.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: contentPadding - cardSpacing,
+          horizontal: contentPadding - cardMargin,
         ),
         child: Text(
           t.translate('user_profile_no_achievements'),

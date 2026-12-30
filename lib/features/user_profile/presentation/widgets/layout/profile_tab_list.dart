@@ -32,16 +32,16 @@ class ProfileTabList extends StatelessWidget {
 
     return ListView.separated(
       padding: EdgeInsets.fromLTRB(
-        cardSpacing,
+        cardMargin,
         16.0,
-        cardSpacing,
+        cardMargin,
         32.0 + MediaQuery.paddingOf(context).bottom,
       ),
       itemCount: itemCount + badgeCount,
       separatorBuilder: (context, index) => const SizedBox(height: cardSpacing),
       itemBuilder: (context, index) => index < badgeCount
           ? const Padding(
-              padding: EdgeInsets.only(right: contentPadding - cardSpacing),
+              padding: EdgeInsets.only(right: contentPadding - cardMargin),
               child: Align(
                 alignment: Alignment.centerRight,
                 child: TestDataBadge(),

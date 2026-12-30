@@ -23,9 +23,9 @@ class AchievementsPage extends StatelessWidget {
       appBar: AppBar(title: Text(t.translate('achievement_title'))),
       body: ListView.separated(
         padding: EdgeInsets.fromLTRB(
-          cardSpacing,
+          cardMargin,
           16.0,
-          cardSpacing,
+          cardMargin,
           32.0 + MediaQuery.paddingOf(context).bottom,
         ),
         itemCount: categories.length + 1,

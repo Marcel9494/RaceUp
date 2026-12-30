@@ -74,15 +74,15 @@ class _ActivityPageState extends State<ActivityPage> {
           flex: 3,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-              cardSpacing,
+              cardMargin,
               20.0,
-              cardSpacing,
+              cardMargin,
               24.0 + MediaQuery.paddingOf(context).bottom,
             ),
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: contentPadding - cardSpacing,
+                  horizontal: contentPadding - cardMargin,
                 ),
                 child: Column(
                   children: [
