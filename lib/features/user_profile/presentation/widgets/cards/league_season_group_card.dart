@@ -91,9 +91,16 @@ class _SeasonRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  formatMonth(season.seasonStart, t.locale),
-                  style: _valueStyle,
+                Wrap(
+                  spacing: 8.0,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      formatMonth(season.seasonStart, t.locale),
+                      style: _valueStyle,
+                    ),
+                    if (season.isCurrent) const _CurrentSeasonBadge(),
+                  ],
                 ),
                 Text(
                   t
@@ -125,6 +132,30 @@ class _SeasonRow extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kennzeichnet die Saison, die noch läuft.
+class _CurrentSeasonBadge extends StatelessWidget {
+  const _CurrentSeasonBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
+      decoration: BoxDecoration(
+        color: AppColors.accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(10.0),
+      ),
+      child: Text(
+        AppLocalizations.of(context).translate('league_current_season'),
+        style: const TextStyle(
+          fontSize: 12.0,
+          fontWeight: FontWeight.w600,
+          color: AppColors.accent,
+        ),
       ),
     );
   }

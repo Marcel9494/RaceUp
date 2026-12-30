@@ -104,7 +104,9 @@ class ProfileTabs extends StatelessWidget {
         key: key,
         isTestData: profile.leagueCareer.isTestData,
         child: LeagueHistory(
+          standings: profile.leagueCareer.standings,
           histories: profile.leagueCareer.histories,
+          currentSeason: profile.currentSeason,
           countryCode: profile.countryCode,
         ),
       ),

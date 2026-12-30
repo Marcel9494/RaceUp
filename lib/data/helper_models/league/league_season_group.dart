@@ -11,14 +11,15 @@ class LeagueSeasonGroup extends Equatable {
 
   int get level => seasons.first.level;
 
-  /// Wie die letzte Saison in dieser Liga ausging.
-  LeagueResult get result => seasons.first.result;
+  /// Wie die letzte Saison in dieser Liga ausging. `null`, solange sie noch
+  /// läuft.
+  LeagueResult? get result => seasons.first.result;
 
   /// Liga danach oder `null`, wenn der Benutzer weder auf- noch abgestiegen
   /// ist.
   int? get nextLevel => switch (result) {
     LeagueResult.promoted => level - 1,
-    LeagueResult.stayed => null,
+    LeagueResult.stayed || null => null,
     LeagueResult.relegated => level + 1,
   };
 

@@ -241,6 +241,7 @@ const Map<String, String> en = {
   'league_goal_avoid_relegation': 'ahead of the relegation zone',
   'league_promoted_to': 'Promotion to {league}',
   'league_relegated_to': 'Relegation to {league}',
+  'league_current_season': 'Current',
   'league_one_season': '1 season',
   'league_season_count': '{count} seasons',
   'league_season_one_run': '1 run',

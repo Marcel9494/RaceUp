@@ -341,6 +341,10 @@ void main() {
       await pumpTransition(tester);
       expect(find.byType(StatisticsGrid), findsNothing);
       expect(find.byType(LeagueHistory), findsOneWidget);
+      expect(
+        find.text(t.translate('league_current_season')),
+        findsOneWidget,
+      );
       // Auf- und Abstiege stehen zwischen den Ligen.
       expect(find.text('Aufstieg in die 3. Liga'), findsOneWidget);
       expect(find.text('Aufstieg in die 4. Liga'), findsOneWidget);

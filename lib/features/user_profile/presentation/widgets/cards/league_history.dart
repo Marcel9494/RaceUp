@@ -6,24 +6,34 @@ import '../../../../../core/utils/league_scope_name.dart';
 import '../../../../../core/utils/league_season_grouper.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../data/helper_models/league/league_season.dart';
+import '../../../../../data/helper_models/league/league_standing.dart';
+import '../../../../../data/helper_models/profile/season_statistics.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../layout/league_change_marker.dart';
 import '../layout/profile_toggle.dart';
 import 'league_season_group_card.dart';
 
-/// Zeigt die abgeschlossenen Saisons, die neueste zuerst.
+/// Zeigt die aktuelle und die abgeschlossenen Saisons, die neueste zuerst.
 ///
 /// Aufeinanderfolgende Saisons in derselben Liga stehen in einer Karte. Darüber
 /// ist zu sehen, wohin der Benutzer danach auf- oder abgestiegen ist.
 class LeagueHistory extends StatefulWidget {
+  final Map<LeagueScope, LeagueStanding> standings;
+
+  /// Abgeschlossene Saisons, die neueste zuerst.
   final Map<LeagueScope, List<LeagueSeason>> histories;
+
+  /// Kilometer und Läufe der aktuellen Saison.
+  final SeasonStatistics currentSeason;
 
   /// Land (ISO 3166-1) der nationalen Liga.
   final String? countryCode;
 
   const LeagueHistory({
     super.key,
+    required this.standings,
     required this.histories,
+    required this.currentSeason,
     required this.countryCode,
   });
 
@@ -33,7 +43,7 @@ class LeagueHistory extends StatefulWidget {
 
 class _LeagueHistoryState extends State<LeagueHistory> {
   /// Weitere Ligen erscheinen erst auf Wunsch, damit die Seite kurz bleibt.
-  static const int _collapsedCount = 3;
+  static const int _collapsedCount = 4;
 
   LeagueScope _scope = LeagueScope.national;
   bool _isExpanded = false;
@@ -41,7 +51,11 @@ class _LeagueHistoryState extends State<LeagueHistory> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final groups = groupSeasonsByLeague(widget.histories[_scope] ?? const []);
+    final standing = widget.standings[_scope];
+    final groups = groupSeasonsByLeague([
+      if (standing != null) createCurrentSeason(standing, widget.currentSeason),
+      ...?widget.histories[_scope],
+    ]);
     final visibleGroups = _isExpanded ? groups : groups.take(_collapsedCount);
 
     return Column(

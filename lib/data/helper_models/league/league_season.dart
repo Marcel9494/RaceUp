@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 enum LeagueResult { promoted, stayed, relegated }
 
-/// Ergebnis einer abgeschlossenen Saison in einer Liga.
+/// Werte einer Saison in einer Liga.
 class LeagueSeason extends Equatable {
   /// Erster Tag der Saison.
   final DateTime seasonStart;
@@ -10,7 +10,9 @@ class LeagueSeason extends Equatable {
   /// 1 ist die höchste Liga.
   final int level;
   final int rank;
-  final LeagueResult result;
+
+  /// `null`, solange die Saison noch läuft.
+  final LeagueResult? result;
   final double distanceInMeters;
   final int runCount;
 
@@ -22,6 +24,8 @@ class LeagueSeason extends Equatable {
     required this.distanceInMeters,
     required this.runCount,
   });
+
+  bool get isCurrent => result == null;
 
   @override
   List<Object?> get props => [
