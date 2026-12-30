@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../core/widgets/test_data_badge.dart';
 
 /// Abschnitt über den Tabs der Profilseite, mit Überschrift.
@@ -24,22 +25,28 @@ class ProfileSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18.0,
-                    fontWeight: FontWeight.w800,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: contentPadding),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18.0,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-              if (isTestData) const TestDataBadge(),
-            ],
+                if (isTestData) const TestDataBadge(),
+              ],
+            ),
           ),
           const SizedBox(height: 12.0),
-          child,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: cardSpacing),
+            child: child,
+          ),
         ],
       ),
     );

@@ -5,6 +5,7 @@ import '../../../../blocs/activity_detail/activity_detail_bloc.dart';
 import '../../../../blocs/activity_detail/activity_detail_event.dart';
 import '../../../../blocs/activity_detail/activity_detail_state.dart';
 import '../../../../core/consts/google_maps_consts.dart';
+import '../../../../core/consts/layout_consts.dart';
 import '../../../../core/utils/pace_calculator.dart';
 import '../../../../core/widgets/route_map.dart';
 import '../../../../core/widgets/run_stats_row.dart';
@@ -73,15 +74,24 @@ class _ActivityPageState extends State<ActivityPage> {
           flex: 3,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-              16.0,
+              cardSpacing,
               20.0,
-              16.0,
+              cardSpacing,
               24.0 + MediaQuery.paddingOf(context).bottom,
             ),
             children: [
-              ActivityHeader(startedAt: activity.startedAt),
-              const SizedBox(height: 8.0),
-              UserTile(user: activity.user),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: contentPadding - cardSpacing,
+                ),
+                child: Column(
+                  children: [
+                    ActivityHeader(startedAt: activity.startedAt),
+                    const SizedBox(height: 8.0),
+                    UserTile(user: activity.user),
+                  ],
+                ),
+              ),
               const SizedBox(height: 12.0),
               SurfaceCard(
                 child: RunStatsRow(
@@ -94,9 +104,9 @@ class _ActivityPageState extends State<ActivityPage> {
                   valueFontSize: 20.0,
                 ),
               ),
-              const SizedBox(height: 12.0),
+              const SizedBox(height: cardSpacing),
               ActivityDetailsCard(activity: activity),
-              const SizedBox(height: 12.0),
+              const SizedBox(height: cardSpacing),
               ActivitySplitsCard(activity: activity),
             ],
           ),

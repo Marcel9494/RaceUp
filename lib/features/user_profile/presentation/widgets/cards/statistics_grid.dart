@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../core/utils/date_formatter.dart';
 import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../core/utils/pace_calculator.dart';
@@ -12,8 +13,6 @@ import 'statistic_card.dart';
 
 /// Zeigt die Gesamtwerte aller Läufe eines Benutzers, zwei Karten je Reihe.
 class StatisticsGrid extends StatelessWidget {
-  static const double _spacing = 12.0;
-
   final UserStatistics statistics;
 
   /// Saison mit den meisten Kilometern.
@@ -33,7 +32,7 @@ class StatisticsGrid extends StatelessWidget {
     final longestRace = RaceDistance.longestWithin(longestDistance);
 
     return Column(
-      spacing: _spacing,
+      spacing: cardSpacing,
       children: [
         _buildRow(
           StatisticCard(
@@ -109,7 +108,7 @@ class StatisticsGrid extends StatelessWidget {
 
   Widget _buildRow(Widget first, Widget second) {
     return Row(
-      spacing: _spacing,
+      spacing: cardSpacing,
       children: [
         Expanded(child: first),
         Expanded(child: second),

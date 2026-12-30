@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../blocs/user_profile/user_profile_bloc.dart';
 import '../../../../blocs/user_profile/user_profile_event.dart';
 import '../../../../blocs/user_profile/user_profile_state.dart';
+import '../../../../core/consts/layout_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/achievement_calculator.dart';
 import '../../../../core/widgets/accent_glow_background.dart';
@@ -108,12 +109,15 @@ class _UserProfilePageState extends State<UserProfilePage> {
     required List<Widget> children,
   }) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.symmetric(vertical: 16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          ProfileHeader(name: widget.user.name, profile: profile),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: contentPadding),
+            child: ProfileHeader(name: widget.user.name, profile: profile),
+          ),
           ...children,
         ],
       ),
@@ -152,7 +156,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
           children: [
             ClubCard(club: membership?.club),
             if (membership != null) ...[
-              const SizedBox(height: 12.0),
+              const SizedBox(height: cardSpacing),
               LeagueStandingRow(
                 standings: membership.standings,
                 countryCode: membership.countryCode,
@@ -167,15 +171,21 @@ class _UserProfilePageState extends State<UserProfilePage> {
   List<Widget> _buildError(AppLocalizations t) {
     return [
       const SizedBox(height: 40.0),
-      Text(
-        t.translate('user_profile_load_error'),
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 16.0, height: 1.5),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: contentPadding),
+        child: Text(
+          t.translate('user_profile_load_error'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, height: 1.5),
+        ),
       ),
       const SizedBox(height: 24.0),
-      FilledButton(
-        onPressed: _loadProfile,
-        child: Text(t.translate('user_profile_retry')),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: contentPadding),
+        child: FilledButton(
+          onPressed: _loadProfile,
+          child: Text(t.translate('user_profile_retry')),
+        ),
       ),
     ];
   }

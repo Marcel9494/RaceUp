@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/widgets/achievement_badge.dart';
 import '../../../../../data/helper_models/achievement/achievement_status.dart';
@@ -26,9 +27,14 @@ class AchievementRow extends StatelessWidget {
     final t = AppLocalizations.of(context);
 
     if (achievements.isEmpty) {
-      return Text(
-        t.translate('user_profile_no_achievements'),
-        style: const TextStyle(color: AppColors.mutedText),
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: contentPadding - cardSpacing,
+        ),
+        child: Text(
+          t.translate('user_profile_no_achievements'),
+          style: const TextStyle(color: AppColors.mutedText),
+        ),
       );
     }
     return Material(

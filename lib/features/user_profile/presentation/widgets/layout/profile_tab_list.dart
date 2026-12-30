@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../core/widgets/test_data_badge.dart';
 
 /// Scrollbarer Inhalt eines Tabs der Profilseite.
 ///
 /// Die Einträge entstehen erst, wenn sie sichtbar werden.
 class ProfileTabList extends StatelessWidget {
-  static const double _spacing = 12.0;
-
   final bool isTestData;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
@@ -33,17 +32,20 @@ class ProfileTabList extends StatelessWidget {
 
     return ListView.separated(
       padding: EdgeInsets.fromLTRB(
+        cardSpacing,
         16.0,
-        16.0,
-        16.0,
+        cardSpacing,
         32.0 + MediaQuery.paddingOf(context).bottom,
       ),
       itemCount: itemCount + badgeCount,
-      separatorBuilder: (context, index) => const SizedBox(height: _spacing),
+      separatorBuilder: (context, index) => const SizedBox(height: cardSpacing),
       itemBuilder: (context, index) => index < badgeCount
-          ? const Align(
-              alignment: Alignment.centerRight,
-              child: TestDataBadge(),
+          ? const Padding(
+              padding: EdgeInsets.only(right: contentPadding - cardSpacing),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TestDataBadge(),
+              ),
             )
           : itemBuilder(context, index - badgeCount),
     );

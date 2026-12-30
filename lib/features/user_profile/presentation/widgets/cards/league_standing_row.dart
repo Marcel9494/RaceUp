@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../data/helper_models/league/league_standing.dart';
 import 'league_standing_card.dart';
@@ -22,7 +23,7 @@ class LeagueStandingRow extends StatelessWidget {
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.0,
+        spacing: cardSpacing,
         children: [
           for (final scope in LeagueScope.values)
             if (standings[scope] case final standing?)

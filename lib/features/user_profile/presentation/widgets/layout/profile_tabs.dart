@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/activity_statistics.dart';
 import '../../../../../data/helper_models/profile/user_profile.dart';
@@ -88,7 +89,7 @@ class ProfileTabs extends StatelessWidget {
         isTestData: profile.hasTestStatistics,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12.0,
+          spacing: cardSpacing,
           children: [
             StatisticsGrid(
               statistics: profile.statistics,

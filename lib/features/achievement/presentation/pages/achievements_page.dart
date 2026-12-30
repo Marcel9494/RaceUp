@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/consts/layout_consts.dart';
 import '../../../../data/helper_models/achievement/achievement.dart';
 import '../../../../data/helper_models/achievement/achievement_status.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -22,9 +23,9 @@ class AchievementsPage extends StatelessWidget {
       appBar: AppBar(title: Text(t.translate('achievement_title'))),
       body: ListView.separated(
         padding: EdgeInsets.fromLTRB(
+          cardSpacing,
           16.0,
-          16.0,
-          16.0,
+          cardSpacing,
           32.0 + MediaQuery.paddingOf(context).bottom,
         ),
         itemCount: categories.length + 1,
