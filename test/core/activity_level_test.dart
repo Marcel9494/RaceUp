@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/activity_level.dart';
+import 'package:race_up/core/utils/statistics/activity_level.dart';
 
 void main() {
   test('stuft einen Tag nach der Strecke ein', () {

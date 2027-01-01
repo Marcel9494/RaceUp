@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../styles/app_colors.dart';
-import '../utils/distance_formatter.dart';
-import '../utils/run_formatter.dart';
+import '../utils/formatters/distance_formatter.dart';
+import '../utils/formatters/run_formatter.dart';
 
 /// Zeigt Distanz, Zeit und Pace eines Laufs nebeneinander.
 class RunStatsRow extends StatelessWidget {

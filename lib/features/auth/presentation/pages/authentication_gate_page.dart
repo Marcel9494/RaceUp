@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../blocs/session/session_bloc.dart';
 import '../../../../blocs/session/session_state.dart';
 import '../../../../core/consts/animation_consts.dart';
-import '../../../../core/utils/app_snack_bar.dart';
+import '../../../../core/utils/messages/app_snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/dialogs/show_reset_link_expired_dialog.dart';
 import 'register_page.dart';

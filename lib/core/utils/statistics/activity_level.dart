@@ -1,4 +1,4 @@
-import '../consts/distance_consts.dart';
+import '../../consts/distance_consts.dart';
 
 /// Ab diesen Strecken an einem Tag steigt die Stufe um 1.
 const List<double> _levelDistances = [5000.0, 10000.0, halfMarathonInMeters];

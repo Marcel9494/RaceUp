@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/utils/league_scope_name.dart';
+import '../../../../core/utils/league/league_scope_name.dart';
 import '../../../../core/widgets/info_view.dart';
 import '../../../../data/helper_models/home_tab.dart';
 import '../../../../data/helper_models/league/league_preview.dart';

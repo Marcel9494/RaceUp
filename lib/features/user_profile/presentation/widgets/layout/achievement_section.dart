@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/achievement_calculator.dart';
+import '../../../../../core/utils/statistics/achievement_calculator.dart';
 import '../../../../../core/widgets/test_data_badge.dart';
 import '../../../../../data/helper_models/achievement/achievement_status.dart';
 import '../../../../../l10n/app_localizations.dart';

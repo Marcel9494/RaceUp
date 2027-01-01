@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/styles/app_colors.dart';
-import '../../../../core/utils/pace_calculator.dart';
-import '../../../../core/utils/run_formatter.dart';
+import '../../../../core/utils/activity/pace_calculator.dart';
+import '../../../../core/utils/formatters/run_formatter.dart';
 import '../../../../core/widgets/run_stats_row.dart';
 import '../../../../core/widgets/user_tile.dart';
 import '../../../../data/helper_models/activity_link.dart';

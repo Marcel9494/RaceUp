@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/utils/input_validators.dart';
+import '../../../../../core/utils/user/input_validators.dart';
 import '../../../../../l10n/app_localizations.dart';
 
 /// Eingabefeld für ein Passwort, das sich ein- und ausblenden lässt.

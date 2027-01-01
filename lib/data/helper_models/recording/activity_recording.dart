@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../core/utils/route_codec.dart';
+import '../../../core/utils/map/route_codec.dart';
 import '../geo_position.dart';
 import '../sport.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/activity_level.dart';
+import '../../../../../core/utils/statistics/activity_level.dart';
 import '../../../../../data/helper_models/profile/day_statistics.dart';
 import 'activity_heatmap.dart';
 import 'activity_level_color.dart';

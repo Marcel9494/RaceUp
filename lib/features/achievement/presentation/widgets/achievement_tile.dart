@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/styles/app_colors.dart';
-import '../../../../core/utils/date_formatter.dart';
-import '../../../../core/utils/distance_formatter.dart';
+import '../../../../core/utils/formatters/date_formatter.dart';
+import '../../../../core/utils/formatters/distance_formatter.dart';
 import '../../../../core/widgets/achievement_badge.dart';
 import '../../../../data/helper_models/achievement/achievement_status.dart';
 import '../../../../l10n/app_localizations.dart';

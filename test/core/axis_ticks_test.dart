@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/axis_ticks.dart';
+import 'package:race_up/core/utils/statistics/axis_ticks.dart';
 
 void main() {
   test('wählt runde Werte bis über den höchsten Wert', () {

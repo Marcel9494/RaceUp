@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/axis_ticks.dart';
-import '../../../../../core/utils/distance_formatter.dart';
+import '../../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../../core/utils/statistics/axis_ticks.dart';
 import '../../../../../l10n/app_localizations.dart';
 
 enum SeasonChartStyle { bars, line }

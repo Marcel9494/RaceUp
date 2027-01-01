@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/geo_distance.dart';
+import 'package:race_up/core/utils/map/geo_distance.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
 
 void main() {

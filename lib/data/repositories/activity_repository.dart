@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/consts/test_data_consts.dart';
-import '../../core/utils/route_codec.dart';
-import '../../core/utils/season_calculator.dart';
+import '../../core/utils/league/season_calculator.dart';
+import '../../core/utils/map/route_codec.dart';
 import '../helper_models/geo_position.dart';
 import '../helper_models/profile/activity_history.dart';
 import '../helper_models/profile/activity_summary.dart';

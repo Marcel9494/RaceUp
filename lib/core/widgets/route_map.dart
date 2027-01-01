@@ -6,9 +6,9 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../data/helper_models/geo_position.dart';
 import '../styles/app_colors.dart';
 import '../styles/map_style.dart';
-import '../utils/map_camera.dart';
-import '../utils/map_marker_icon.dart';
-import '../utils/map_route.dart';
+import '../utils/map/map_camera.dart';
+import '../utils/map/map_marker_icon.dart';
+import '../utils/map/map_route.dart';
 
 /// Karte mit der Strecke eines Laufs.
 ///

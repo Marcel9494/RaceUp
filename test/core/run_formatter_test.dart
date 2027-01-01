@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/pace_calculator.dart';
-import 'package:race_up/core/utils/run_formatter.dart';
+import 'package:race_up/core/utils/activity/pace_calculator.dart';
+import 'package:race_up/core/utils/formatters/run_formatter.dart';
 
 void main() {
   test('formatiert die Dauer mit und ohne Stunden', () {

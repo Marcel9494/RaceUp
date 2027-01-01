@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/league_goal_calculator.dart';
+import 'package:race_up/core/utils/league/league_goal_calculator.dart';
 import 'package:race_up/data/helper_models/league/league_goal.dart';
 import 'package:race_up/data/helper_models/league/league_standing.dart';
 import 'package:race_up/data/helper_models/league/league_type.dart';

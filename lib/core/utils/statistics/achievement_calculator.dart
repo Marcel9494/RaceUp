@@ -1,11 +1,11 @@
-import '../../data/helper_models/achievement/achievement.dart';
-import '../../data/helper_models/achievement/achievement_status.dart';
-import '../../data/helper_models/league/league_career.dart';
-import '../../data/helper_models/league/league_season.dart';
-import '../../data/helper_models/profile/activity_history.dart';
-import '../../data/helper_models/profile/activity_summary.dart';
-import '../../data/helper_models/profile/club_membership.dart';
-import 'season_calculator.dart';
+import '../../../data/helper_models/achievement/achievement.dart';
+import '../../../data/helper_models/achievement/achievement_status.dart';
+import '../../../data/helper_models/league/league_career.dart';
+import '../../../data/helper_models/league/league_season.dart';
+import '../../../data/helper_models/profile/activity_history.dart';
+import '../../../data/helper_models/profile/activity_summary.dart';
+import '../../../data/helper_models/profile/club_membership.dart';
+import '../league/season_calculator.dart';
 
 /// Wert, den ein Benutzer zu einem Zeitpunkt erreicht hat. Der Zeitpunkt ist
 /// `null`, wenn er nicht bekannt ist.

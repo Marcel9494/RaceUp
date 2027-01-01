@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/date_formatter.dart';
-import '../../../../../core/utils/distance_formatter.dart';
-import '../../../../../core/utils/user_initials.dart';
+import '../../../../../core/utils/formatters/date_formatter.dart';
+import '../../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../../core/utils/user/user_initials.dart';
 import '../../../../../core/widgets/test_data_badge.dart';
 import '../../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../../l10n/app_localizations.dart';

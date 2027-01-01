@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/styles/app_colors.dart';
-import '../../../../core/utils/clock_time_formatter.dart';
-import '../../../../core/utils/date_formatter.dart';
-import '../../../../core/utils/distance_formatter.dart';
-import '../../../../core/utils/pace_calculator.dart';
-import '../../../../core/utils/season_calculator.dart';
+import '../../../../core/utils/activity/pace_calculator.dart';
+import '../../../../core/utils/formatters/clock_time_formatter.dart';
+import '../../../../core/utils/formatters/date_formatter.dart';
+import '../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../core/utils/league/season_calculator.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../../data/helper_models/profile/race_distance.dart';
 import '../../../../data/models/activity.dart';

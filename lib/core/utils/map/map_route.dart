@@ -1,7 +1,7 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import '../../data/helper_models/geo_position.dart';
-import '../styles/app_colors.dart';
+import '../../../data/helper_models/geo_position.dart';
+import '../../styles/app_colors.dart';
 
 LatLng toLatLng(GeoPosition position) =>
     LatLng(position.latitude, position.longitude);

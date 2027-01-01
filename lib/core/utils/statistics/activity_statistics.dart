@@ -1,9 +1,9 @@
-import '../../data/helper_models/profile/activity_summary.dart';
-import '../../data/helper_models/profile/day_statistics.dart';
-import '../../data/helper_models/profile/race_distance.dart';
-import '../../data/helper_models/profile/season_statistics.dart';
-import '../../data/helper_models/profile/user_statistics.dart';
-import 'season_calculator.dart';
+import '../../../data/helper_models/profile/activity_summary.dart';
+import '../../../data/helper_models/profile/day_statistics.dart';
+import '../../../data/helper_models/profile/race_distance.dart';
+import '../../../data/helper_models/profile/season_statistics.dart';
+import '../../../data/helper_models/profile/user_statistics.dart';
+import '../league/season_calculator.dart';
 
 /// Fasst alle Läufe zu Gesamtwerten zusammen.
 UserStatistics calculateUserStatistics(List<ActivitySummary> activities) {

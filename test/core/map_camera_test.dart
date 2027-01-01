@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/map_camera.dart';
+import 'package:race_up/core/utils/map/map_camera.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
 
 void main() {

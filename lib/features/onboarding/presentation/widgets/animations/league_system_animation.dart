@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/league_scope_name.dart';
-import '../../../../../core/utils/locale_code.dart';
+import '../../../../../core/utils/league/league_scope_name.dart';
+import '../../../../../core/utils/user/locale_code.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';

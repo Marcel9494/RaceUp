@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/date_formatter.dart';
+import '../../../../../core/utils/formatters/date_formatter.dart';
 import '../../../../../data/helper_models/profile/chart_period.dart';
 import '../../../../../l10n/app_localizations.dart';
 

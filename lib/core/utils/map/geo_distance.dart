@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../../data/helper_models/geo_position.dart';
+import '../../../data/helper_models/geo_position.dart';
 
 const double _earthRadiusInMeters = 6371000.0;
 

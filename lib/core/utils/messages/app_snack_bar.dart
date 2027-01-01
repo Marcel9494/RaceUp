@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../styles/app_colors.dart';
+import '../../styles/app_colors.dart';
 
 /// Zeigt einen kurzen Hinweis am unteren Bildschirmrand.
 void showAppSnackBar(

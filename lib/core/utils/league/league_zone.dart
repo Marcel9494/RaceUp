@@ -1,4 +1,4 @@
-import '../../data/helper_models/league/league_standing.dart';
+import '../../../data/helper_models/league/league_standing.dart';
 
 /// Was mit dem aktuellen Platz am Ende der Saison passieren würde.
 enum LeagueZone { promotion, stay, relegation }

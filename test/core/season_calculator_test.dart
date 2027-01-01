@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/season_calculator.dart';
+import 'package:race_up/core/utils/league/season_calculator.dart';
 
 void main() {
   test('wechselt die Saison um Mitternacht in mitteleuropäischer Zeit', () {

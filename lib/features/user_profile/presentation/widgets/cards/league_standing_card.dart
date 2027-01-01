@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/consts/route_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/distance_formatter.dart';
-import '../../../../../core/utils/league_goal_calculator.dart';
-import '../../../../../core/utils/league_scope_name.dart';
+import '../../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../../core/utils/league/league_goal_calculator.dart';
+import '../../../../../core/utils/league/league_scope_name.dart';
 import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/league/league_goal.dart';
 import '../../../../../data/helper_models/league/league_preview.dart';

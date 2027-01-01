@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../blocs/auth/auth_bloc.dart';
 import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/auth/auth_state.dart';
-import '../../../../core/utils/app_snack_bar.dart';
+import '../../../../core/utils/messages/app_snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Einstellungen der App.

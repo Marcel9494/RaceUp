@@ -6,7 +6,7 @@ import '../../../../blocs/activity_detail/activity_detail_event.dart';
 import '../../../../blocs/activity_detail/activity_detail_state.dart';
 import '../../../../core/consts/google_maps_consts.dart';
 import '../../../../core/consts/layout_consts.dart';
-import '../../../../core/utils/pace_calculator.dart';
+import '../../../../core/utils/activity/pace_calculator.dart';
 import '../../../../core/widgets/route_map.dart';
 import '../../../../core/widgets/run_stats_row.dart';
 import '../../../../core/widgets/surface_card.dart';

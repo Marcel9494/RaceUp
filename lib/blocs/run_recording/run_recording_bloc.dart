@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/utils/geo_distance.dart';
-import '../../core/utils/location_error_message.dart';
-import '../../core/utils/pace_calculator.dart';
-import '../../core/utils/split_calculator.dart';
+import '../../core/utils/activity/pace_calculator.dart';
+import '../../core/utils/activity/split_calculator.dart';
+import '../../core/utils/map/geo_distance.dart';
+import '../../core/utils/messages/location_error_message.dart';
 import '../../data/helper_models/exceptions/location_request_exception.dart';
 import '../../data/helper_models/geo_position.dart';
 import '../../data/helper_models/recording/activity_recording.dart';

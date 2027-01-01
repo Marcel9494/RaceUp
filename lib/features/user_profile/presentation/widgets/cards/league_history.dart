@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/league_scope_name.dart';
-import '../../../../../core/utils/league_season_grouper.dart';
+import '../../../../../core/utils/league/league_scope_name.dart';
+import '../../../../../core/utils/league/league_season_grouper.dart';
 import '../../../../../data/helper_models/league/league_scope.dart';
 import '../../../../../data/helper_models/league/league_season.dart';
 import '../../../../../data/helper_models/league/league_standing.dart';

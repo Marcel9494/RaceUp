@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/activity_level.dart';
-import '../../../../../core/utils/activity_statistics.dart';
-import '../../../../../core/utils/date_formatter.dart';
-import '../../../../../core/utils/season_calculator.dart';
+import '../../../../../core/utils/formatters/date_formatter.dart';
+import '../../../../../core/utils/league/season_calculator.dart';
+import '../../../../../core/utils/statistics/activity_level.dart';
+import '../../../../../core/utils/statistics/activity_statistics.dart';
 import '../../../../../data/helper_models/profile/activity_summary.dart';
 import '../../../../../data/helper_models/profile/chart_period.dart';
 import '../../../../../data/helper_models/profile/day_statistics.dart';

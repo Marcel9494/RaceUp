@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import '../../data/helper_models/league/league_goal.dart';
-import '../../data/helper_models/league/league_standing.dart';
+import '../../../data/helper_models/league/league_goal.dart';
+import '../../../data/helper_models/league/league_standing.dart';
 import 'league_zone.dart';
 
 const double _roundingStepInMeters = 100.0;

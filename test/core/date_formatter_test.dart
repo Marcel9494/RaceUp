@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:race_up/core/utils/date_formatter.dart';
+import 'package:race_up/core/utils/formatters/date_formatter.dart';
 
 void main() {
   setUpAll(initializeDateFormatting);

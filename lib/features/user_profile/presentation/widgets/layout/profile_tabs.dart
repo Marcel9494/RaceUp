@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/activity_statistics.dart';
+import '../../../../../core/utils/statistics/activity_statistics.dart';
 import '../../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../cards/league_history.dart';

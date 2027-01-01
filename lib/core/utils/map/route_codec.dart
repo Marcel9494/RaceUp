@@ -1,4 +1,4 @@
-import '../../data/helper_models/geo_position.dart';
+import '../../../data/helper_models/geo_position.dart';
 
 // Speichert Strecken als „Encoded Polyline“ von Google. Der Text enthält nur
 // die Abstände zwischen den Punkten und braucht daher wenige Zeichen je Punkt.

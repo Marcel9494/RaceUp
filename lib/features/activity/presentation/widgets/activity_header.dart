@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/styles/app_colors.dart';
-import '../../../../core/utils/date_formatter.dart';
-import '../../../../core/utils/run_formatter.dart';
+import '../../../../core/utils/formatters/date_formatter.dart';
+import '../../../../core/utils/formatters/run_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Kopf der Seite einer Aktivität mit Titel und Datum.

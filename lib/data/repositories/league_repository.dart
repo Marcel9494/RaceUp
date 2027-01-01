@@ -1,4 +1,4 @@
-import '../../core/utils/season_calculator.dart';
+import '../../core/utils/league/season_calculator.dart';
 import '../helper_models/league/league_career.dart';
 import '../helper_models/league/league_scope.dart';
 import '../helper_models/league/league_season.dart';

@@ -1,4 +1,4 @@
-import '../../data/helper_models/activity_split.dart';
+import '../../../data/helper_models/activity_split.dart';
 import 'pace_calculator.dart';
 
 const double _metersPerKilometer = 1000.0;

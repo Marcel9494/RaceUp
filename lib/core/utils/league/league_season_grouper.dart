@@ -1,7 +1,7 @@
-import '../../data/helper_models/league/league_season.dart';
-import '../../data/helper_models/league/league_season_group.dart';
-import '../../data/helper_models/league/league_standing.dart';
-import '../../data/helper_models/profile/season_statistics.dart';
+import '../../../data/helper_models/league/league_season.dart';
+import '../../../data/helper_models/league/league_season_group.dart';
+import '../../../data/helper_models/league/league_standing.dart';
+import '../../../data/helper_models/profile/season_statistics.dart';
 
 /// Erstellt den Eintrag für die laufende Saison.
 LeagueSeason createCurrentSeason(

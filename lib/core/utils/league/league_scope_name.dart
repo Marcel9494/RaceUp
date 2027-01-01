@@ -1,5 +1,5 @@
-import '../../data/helper_models/league/league_scope.dart';
-import '../../l10n/app_localizations.dart';
+import '../../../data/helper_models/league/league_scope.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Bezeichnung für die Reichweite einer Liga.
 ///

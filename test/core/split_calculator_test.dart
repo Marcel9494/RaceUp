@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/split_calculator.dart';
+import 'package:race_up/core/utils/activity/split_calculator.dart';
 import 'package:race_up/data/helper_models/activity_split.dart';
 
 void main() {

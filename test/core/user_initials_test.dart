@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/user_initials.dart';
+import 'package:race_up/core/utils/user/user_initials.dart';
 
 void main() {
   test('nimmt den ersten und letzten Namen', () {

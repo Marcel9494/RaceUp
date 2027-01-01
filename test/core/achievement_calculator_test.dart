@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/achievement_calculator.dart';
+import 'package:race_up/core/utils/statistics/achievement_calculator.dart';
 import 'package:race_up/data/helper_models/achievement/achievement.dart';
 import 'package:race_up/data/helper_models/achievement/achievement_status.dart';
 import 'package:race_up/data/helper_models/club_preview.dart';

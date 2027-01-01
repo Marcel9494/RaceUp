@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/utils/achievement_calculator.dart';
-import '../../core/utils/activity_statistics.dart';
+import '../../core/utils/statistics/achievement_calculator.dart';
+import '../../core/utils/statistics/activity_statistics.dart';
 import '../../data/helper_models/profile/user_profile.dart';
 import '../../data/repositories/activity_repository.dart';
 import '../../data/repositories/club_repository.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/styles/app_colors.dart';
-import '../../../../core/utils/distance_formatter.dart';
-import '../../../../core/utils/run_formatter.dart';
-import '../../../../core/utils/split_calculator.dart';
+import '../../../../core/utils/activity/split_calculator.dart';
+import '../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../core/utils/formatters/run_formatter.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../../data/helper_models/activity_split.dart';
 import '../../../../data/models/activity.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/activity_statistics.dart';
+import 'package:race_up/core/utils/statistics/activity_statistics.dart';
 import 'package:race_up/data/helper_models/profile/activity_summary.dart';
 import 'package:race_up/data/helper_models/profile/race_distance.dart';
 import 'package:race_up/data/helper_models/profile/season_statistics.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/league_season_grouper.dart';
+import 'package:race_up/core/utils/league/league_season_grouper.dart';
 import 'package:race_up/data/helper_models/league/league_season.dart';
 import 'package:race_up/data/helper_models/league/league_standing.dart';
 import 'package:race_up/data/helper_models/league/league_type.dart';

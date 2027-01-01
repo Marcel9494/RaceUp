@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/consts/layout_consts.dart';
-import '../../../../../core/utils/date_formatter.dart';
-import '../../../../../core/utils/distance_formatter.dart';
-import '../../../../../core/utils/pace_calculator.dart';
-import '../../../../../core/utils/run_formatter.dart';
+import '../../../../../core/utils/activity/pace_calculator.dart';
+import '../../../../../core/utils/formatters/date_formatter.dart';
+import '../../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../../core/utils/formatters/run_formatter.dart';
 import '../../../../../data/helper_models/profile/season_statistics.dart';
 import '../../../../../data/helper_models/profile/user_statistics.dart';
 import '../../../../../l10n/app_localizations.dart';

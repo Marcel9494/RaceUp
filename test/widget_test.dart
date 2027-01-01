@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/date_formatter.dart';
-import 'package:race_up/core/utils/season_calculator.dart';
+import 'package:race_up/core/utils/formatters/date_formatter.dart';
+import 'package:race_up/core/utils/league/season_calculator.dart';
 import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/helper_models/exceptions/auth_request_exception.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/date_formatter.dart';
-import '../../../../../core/utils/distance_formatter.dart';
+import '../../../../../core/utils/formatters/date_formatter.dart';
+import '../../../../../core/utils/formatters/distance_formatter.dart';
 import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/league/league_season.dart';
 import '../../../../../data/helper_models/league/league_season_group.dart';

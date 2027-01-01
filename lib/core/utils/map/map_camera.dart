@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '../../data/helper_models/geo_position.dart';
+import '../../../data/helper_models/geo_position.dart';
 
 /// Breite der ganzen Welt bei Zoomstufe 0.
 const double _worldSize = 256.0;
