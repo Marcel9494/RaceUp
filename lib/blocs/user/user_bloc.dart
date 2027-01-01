@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/utils/user/locale_code.dart';
 import '../../data/models/user.dart';
 import '../../data/repositories/user_repository.dart';
 import 'user_event.dart';
@@ -10,6 +13,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
 
   UserBloc({required this.userRepository}) : super(const UserInitial()) {
     on<LoadUser>(_onLoadUser);
+    on<UpdateUserLanguage>(_onUpdateUserLanguage);
     on<CompleteTrackingHint>(_onCompleteTrackingHint);
   }
 
@@ -20,7 +24,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       emit(
         UserLoaded(
           user: user.locale == null
-              ? await _addLocale(user, event.deviceLocale)
+              ? await _saveLocale(user, event.deviceLocale)
               : user,
         ),
       );
@@ -30,8 +34,24 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     }
   }
 
-  /// Schlägt das Speichern fehl, wird es beim nächsten Start erneut versucht.
-  Future<User> _addLocale(User user, String locale) async {
+  /// Das Land bleibt gleich, da es über die nationale Liga entscheidet.
+  Future<void> _onUpdateUserLanguage(
+    UpdateUserLanguage event,
+    Emitter<UserState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is! UserLoaded) {
+      return;
+    }
+    final user = currentState.user;
+    final locale = formatLocaleCode(
+      Locale(event.languageCode, user.countryCode ?? event.deviceCountryCode),
+    );
+    emit(UserLoaded(user: await _saveLocale(user, locale)));
+  }
+
+  /// Gibt das Profil unverändert zurück, wenn das Speichern fehlschlägt.
+  Future<User> _saveLocale(User user, String locale) async {
     try {
       await userRepository.updateLocale(user.id, locale);
       return user.copyWith(locale: locale);

@@ -9,9 +9,7 @@ Duration? calculatePace(Duration duration, double distanceInMeters) {
   if (distanceInMeters <= 0.0) {
     return null;
   }
-  return Duration(
-    seconds: (duration.inSeconds * 1000.0 / distanceInMeters).round(),
-  );
+  return duration * (1000.0 / distanceInMeters);
 }
 
 /// Berechnet die Geschwindigkeit in km/h.

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../blocs/auth/auth_bloc.dart';
 import '../../../../blocs/auth/auth_event.dart';
+import '../../../../blocs/settings/settings_bloc.dart';
 import '../../../../blocs/user/user_bloc.dart';
 import '../../../../blocs/user/user_event.dart';
 import '../../../../blocs/user/user_state.dart';
@@ -35,7 +36,13 @@ class _UserGatePageState extends State<UserGatePage> {
 
   void _loadUser() {
     context.read<UserBloc>().add(
-      LoadUser(userId: widget.userId, deviceLocale: deviceLocaleCode()),
+      LoadUser(
+        userId: widget.userId,
+        deviceLocale: deviceLocaleCode(
+          languageCode:
+              context.read<SettingsBloc>().state.settings.languageCode,
+        ),
+      ),
     );
   }
 

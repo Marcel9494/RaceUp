@@ -5,6 +5,7 @@ import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/formatters/distance_formatter.dart';
 import '../../../../../core/utils/league/league_goal_calculator.dart';
 import '../../../../../core/utils/league/league_scope_name.dart';
+import '../../../../../core/widgets/distance_unit_scope.dart';
 import '../../../../../core/widgets/surface_card.dart';
 import '../../../../../data/helper_models/league/league_goal.dart';
 import '../../../../../data/helper_models/league/league_preview.dart';
@@ -33,7 +34,10 @@ class LeagueStandingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final goal = calculateLeagueGoal(standing);
+    final goal = calculateLeagueGoal(
+      standing,
+      unit: DistanceUnitScope.of(context),
+    );
 
     return SurfaceCard(
       onTap: () => Navigator.of(context).pushNamed(
@@ -126,7 +130,7 @@ class _LeagueGoalLabel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (distance != null) ...[
-          _buildDistance(t, distance),
+          _buildDistance(context, distance),
           const SizedBox(height: 2.0),
         ],
         Text(
@@ -137,17 +141,15 @@ class _LeagueGoalLabel extends StatelessWidget {
     );
   }
 
-  Widget _buildDistance(AppLocalizations t, double distanceInMeters) {
-    final distance = formatDistance(
-      distanceInMeters / 1000.0,
-      t.locale,
-      decimalDigits: 1,
-    );
+  Widget _buildDistance(BuildContext context, double distanceInMeters) {
+    final distance = DistanceFormatter.of(
+      context,
+    ).formatDistance(distanceInMeters);
 
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(
-        t
+        AppLocalizations.of(context)
             .translate(
               goal.type.isLead ? 'league_goal_lead' : 'league_goal_missing',
             )

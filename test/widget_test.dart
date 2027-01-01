@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:race_up/core/utils/formatters/date_formatter.dart';
 import 'package:race_up/core/utils/league/season_calculator.dart';
+import 'package:race_up/data/helper_models/auth_account.dart';
 import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/helper_models/exceptions/auth_request_exception.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
@@ -12,10 +13,13 @@ import 'package:race_up/data/helper_models/sport.dart';
 import 'package:race_up/data/helper_models/user_preview.dart';
 import 'package:race_up/data/models/activity.dart';
 import 'package:race_up/data/repositories/activity_repository.dart';
+import 'package:race_up/data/repositories/app_info_repository.dart';
 import 'package:race_up/data/repositories/auth_repository.dart';
 import 'package:race_up/data/repositories/club_repository.dart';
+import 'package:race_up/data/repositories/feedback_repository.dart';
 import 'package:race_up/data/repositories/league_repository.dart';
 import 'package:race_up/data/repositories/onboarding_repository.dart';
+import 'package:race_up/data/repositories/settings_repository.dart';
 import 'package:race_up/data/repositories/user_repository.dart';
 import 'package:race_up/features/achievement/presentation/pages/achievements_page.dart';
 import 'package:race_up/features/activity/presentation/pages/activity_page.dart';
@@ -31,6 +35,9 @@ import 'package:race_up/features/home/presentation/widgets/home_drawer.dart';
 import 'package:race_up/features/league/presentation/pages/league_detail_page.dart';
 import 'package:race_up/features/league/presentation/pages/league_ranking_page.dart';
 import 'package:race_up/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:race_up/features/settings/presentation/pages/about_page.dart';
+import 'package:race_up/features/settings/presentation/pages/change_email_page.dart';
+import 'package:race_up/features/settings/presentation/pages/feedback_page.dart';
 import 'package:race_up/features/settings/presentation/pages/settings_page.dart';
 import 'package:race_up/features/user_profile/presentation/pages/user_profile_page.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/achievement_row.dart';
@@ -50,7 +57,9 @@ import 'package:race_up/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes/fake_activity_repository.dart';
+import 'fakes/fake_app_info_repository.dart';
 import 'fakes/fake_auth_repository.dart';
+import 'fakes/fake_feedback_repository.dart';
 import 'fakes/fake_user_repository.dart';
 
 void main() {
@@ -59,11 +68,13 @@ void main() {
   late FakeAuthRepository authRepository;
   late FakeUserRepository userRepository;
   late FakeActivityRepository activityRepository;
+  late FakeFeedbackRepository feedbackRepository;
 
   setUp(() {
     authRepository = FakeAuthRepository();
     userRepository = FakeUserRepository();
     activityRepository = FakeActivityRepository();
+    feedbackRepository = FakeFeedbackRepository();
   });
 
   /// Die Onboarding-Animationen laufen in Dauerschleife, daher würde
@@ -92,6 +103,7 @@ void main() {
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider(create: (context) => OnboardingRepository()),
+          RepositoryProvider(create: (context) => SettingsRepository()),
           RepositoryProvider<AuthRepository>(
             create: (context) => authRepository,
           ),
@@ -103,11 +115,24 @@ void main() {
           ),
           RepositoryProvider(create: (context) => LeagueRepository()),
           RepositoryProvider(create: (context) => ClubRepository()),
+          RepositoryProvider<AppInfoRepository>(
+            create: (context) => FakeAppInfoRepository(),
+          ),
+          RepositoryProvider<FeedbackRepository>(
+            create: (context) => feedbackRepository,
+          ),
         ],
         child: const RaceUpApp(),
       ),
     );
     await pumpTransition(tester);
+  }
+
+  /// Startet die App mit einem angemeldeten Benutzer.
+  Future<void> pumpHomePage(WidgetTester tester) async {
+    authRepository.currentUserId = FakeAuthRepository.userId;
+    userRepository.hasTrackingHintSeen = true;
+    await pumpApp(tester);
   }
 
   Future<void> tapText(WidgetTester tester, String key) async {
@@ -284,12 +309,6 @@ void main() {
   });
 
   group('Startseite', () {
-    Future<void> pumpHomePage(WidgetTester tester) async {
-      authRepository.currentUserId = FakeAuthRepository.userId;
-      userRepository.hasTrackingHintSeen = true;
-      await pumpApp(tester);
-    }
-
     testWidgets('beginnt mit der Karte und wechselt über die untere Leiste', (
       tester,
     ) async {
@@ -579,13 +598,23 @@ void main() {
       await pumpTransition(tester);
       expect(find.byType(WorldMapPage), findsOneWidget);
     });
+  });
 
-    testWidgets('meldet in den Einstellungen ab', (tester) async {
+  group('Einstellungen', () {
+    Future<void> pumpSettingsPage(WidgetTester tester) async {
       await pumpHomePage(tester);
       await openDrawer(tester);
       await tapEntry(tester, HomeDrawer, 'settings_title');
       expect(find.byType(SettingsPage), findsOneWidget);
+    }
 
+    Future<void> goBack(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await pumpTransition(tester);
+    }
+
+    testWidgets('meldet den Benutzer ab', (tester) async {
+      await pumpSettingsPage(tester);
       authRepository.nextError = AuthErrorType.noConnection;
       await tapText(tester, 'auth_sign_out');
       expect(
@@ -597,6 +626,133 @@ void main() {
       await tapText(tester, 'auth_sign_out');
       expect(find.byType(SettingsPage), findsNothing);
       expect(find.byType(RegisterPage), findsOneWidget);
+    });
+
+    testWidgets('wechselt die Sprache und behält das Land', (tester) async {
+      userRepository.locale = 'de_AT';
+      await pumpSettingsPage(tester);
+      await tapText(tester, 'settings_language');
+      await tapText(tester, 'settings_language_en');
+
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Einstellungen'), findsNothing);
+      expect(userRepository.locale, 'en_AT');
+    });
+
+    testWidgets('zeigt Strecken in Meilen an', (tester) async {
+      activityRepository.activityHistory = ActivityHistory(
+        activities: [
+          ActivitySummary(
+            id: 'activity-1',
+            startedAt: DateTime.now(),
+            duration: const Duration(minutes: 50),
+            distanceInMeters: 8240.0,
+          ),
+        ],
+      );
+      await pumpSettingsPage(tester);
+      await tapText(tester, 'settings_distance_unit');
+      await tapText(tester, 'distance_unit_miles');
+      expect(find.text('Meilen'), findsOneWidget);
+
+      await goBack(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+      Finder inHeader(String text) => find.descendant(
+        of: find.byType(ProfileHeader),
+        matching: find.text(text),
+      );
+      expect(inHeader('Saison-Meilen'), findsOneWidget);
+      expect(inHeader('5,1 mi'), findsOneWidget);
+    });
+
+    testWidgets('fordert eine neue E-Mail-Adresse an', (tester) async {
+      await pumpSettingsPage(tester);
+      await tapText(tester, 'settings_change_email');
+      expect(find.byType(ChangeEmailPage), findsOneWidget);
+      expect(find.text('lena@example.com'), findsOneWidget);
+
+      await enterText(tester, 'change_email_new', 'lena@example.com');
+      await tapText(tester, 'change_email_button');
+      expect(
+        find.text(t.translate('change_email_same_email_error')),
+        findsOneWidget,
+      );
+
+      await enterText(tester, 'change_email_new', 'neu@example.com');
+      await tapText(tester, 'change_email_button');
+      expect(find.text(t.translate('change_email_sent')), findsOneWidget);
+      expect(
+        find.text(t.translate('change_email_pending_title')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('bietet Gästen keine neue E-Mail-Adresse an', (tester) async {
+      authRepository.account = const AuthAccount();
+      await pumpSettingsPage(tester);
+      expect(
+        find.text(t.translate('settings_change_email')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('zeigt die Version der App', (tester) async {
+      await pumpSettingsPage(tester);
+      await tapText(tester, 'settings_about');
+      expect(find.byType(AboutPage), findsOneWidget);
+      expect(find.text('1.2.3 (4)'), findsOneWidget);
+    });
+
+    testWidgets('sendet eine Bug-Meldung', (tester) async {
+      await pumpSettingsPage(tester);
+      await tapText(tester, 'settings_bug_report');
+      expect(find.byType(FeedbackPage), findsOneWidget);
+
+      await tapText(tester, 'feedback_send');
+      expect(
+        find.text(t.translate('feedback_empty_subject_error')),
+        findsOneWidget,
+      );
+
+      await enterText(tester, 'feedback_subject', 'Karte leer');
+      await enterText(tester, 'feedback_message', 'Sie bleibt grau.');
+      await tapText(tester, 'feedback_send');
+      expect(find.byType(FeedbackPage), findsNothing);
+      expect(
+        find.text(t.translate('feedback_bug_report_sent')),
+        findsOneWidget,
+      );
+      expect(feedbackRepository.sentFeedback.single.title, 'Karte leer');
+    });
+
+    testWidgets('löscht das Konto erst nach der Bestätigung', (tester) async {
+      await pumpSettingsPage(tester);
+      await tapText(tester, 'settings_delete_account');
+      // Ohne das Wort ist der Button gesperrt.
+      await tapText(tester, 'settings_delete_account_button');
+      expect(authRepository.isAccountDeleted, isFalse);
+
+      await tester.enterText(find.byType(TextField), 'löschen');
+      await tester.pump();
+      await tapText(tester, 'settings_delete_account_button');
+      expect(authRepository.isAccountDeleted, isTrue);
+      expect(find.byType(SettingsPage), findsNothing);
+      expect(find.byType(RegisterPage), findsOneWidget);
+    });
+
+    testWidgets('kennzeichnet geplante Funktionen', (tester) async {
+      await pumpSettingsPage(tester);
+      for (final key in [
+        'settings_connect',
+        'settings_change_name',
+        'settings_homepage',
+        'settings_subscription',
+        'settings_imprint',
+      ]) {
+        final tile = find.widgetWithText(ListTile, t.translate(key));
+        expect(tester.widget<ListTile>(tile).onTap, isNull);
+      }
     });
   });
 }

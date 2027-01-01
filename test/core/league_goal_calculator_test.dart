@@ -3,6 +3,7 @@ import 'package:race_up/core/utils/league/league_goal_calculator.dart';
 import 'package:race_up/data/helper_models/league/league_goal.dart';
 import 'package:race_up/data/helper_models/league/league_standing.dart';
 import 'package:race_up/data/helper_models/league/league_type.dart';
+import 'package:race_up/data/helper_models/settings/distance_unit.dart';
 
 void main() {
   LeagueGoal goalAt(
@@ -11,6 +12,7 @@ void main() {
     int level = 3,
     double? promotionBorder = 100000.0,
     double? relegationBorder = 20000.0,
+    DistanceUnit unit = DistanceUnit.kilometers,
   }) {
     return calculateLeagueGoal(
       LeagueStanding(
@@ -22,6 +24,7 @@ void main() {
         promotionBorderInMeters: promotionBorder,
         relegationBorderInMeters: relegationBorder,
       ),
+      unit: unit,
     );
   }
 
@@ -75,6 +78,12 @@ void main() {
     expect(goalAt(8, distance: 112390.0).distanceInMeters, 12300.0);
     // Bei gleicher Strecke fehlt noch etwas zum Überholen.
     expect(goalAt(11, distance: 100000.0).distanceInMeters, 100.0);
+  });
+
+  test('rundet in Meilen auf ganze Zehntelmeilen', () {
+    final goal = goalAt(14, distance: 95000.0, unit: DistanceUnit.miles);
+    // 5 km sind 3,11 Meilen, aufgerundet 3,2.
+    expect(goal.distanceInMeters, closeTo(3.2 * 1609.344, 0.001));
   });
 
   test('kommt ohne Gegner hinter der Grenze zurecht', () {

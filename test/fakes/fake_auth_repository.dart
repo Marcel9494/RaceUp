@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:race_up/data/helper_models/auth_account.dart';
 import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/helper_models/exceptions/auth_request_exception.dart';
 import 'package:race_up/data/repositories/auth_repository.dart';
@@ -12,6 +13,13 @@ class FakeAuthRepository implements AuthRepository {
   AuthErrorType? nextError;
 
   bool isPasswordResetLink = true;
+
+  /// Konto des Benutzers, sobald er angemeldet ist.
+  AuthAccount account = const AuthAccount(
+    email: 'lena@example.com',
+    hasEmailLogin: true,
+  );
+  bool isAccountDeleted = false;
 
   final StreamController<AuthSession> sessions =
       StreamController<AuthSession>.broadcast();
@@ -44,6 +52,30 @@ class FakeAuthRepository implements AuthRepository {
       userId: currentUserId,
     );
     yield* sessions.stream;
+  }
+
+  @override
+  Stream<AuthAccount?> watchAccount() async* {
+    yield currentUserId == null ? null : account;
+    yield* sessions.stream.map(
+      (session) => session.userId == null ? null : account,
+    );
+  }
+
+  @override
+  Future<AuthAccount> updateEmail(String email) async {
+    await _respond();
+    return account = AuthAccount(
+      email: account.email,
+      pendingEmail: email,
+      hasEmailLogin: account.hasEmailLogin,
+    );
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await _respond(AuthSessionStatus.signedOut);
+    isAccountDeleted = true;
   }
 
   @override

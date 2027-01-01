@@ -6,14 +6,14 @@ import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/auth/auth_state.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/messages/app_snack_bar.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../widgets/buttons/auth_button.dart';
 import '../widgets/buttons/auth_switch_prompt.dart';
 import '../widgets/buttons/google_sign_in_button.dart';
 import '../widgets/cards/auth_form_card.dart';
 import '../widgets/deco/divider_with_text.dart';
-import '../widgets/input_fields/auth_text_field.dart';
 import '../widgets/input_fields/password_field.dart';
 import '../widgets/layout/auth_scaffold.dart';
 
@@ -88,7 +88,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          AuthTextField.email(
+                          AppTextField.email(
                             controller: _emailController,
                             label: t.translate('auth_email'),
                           ),
@@ -109,7 +109,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                           const SizedBox(height: 8.0),
-                          AuthButton(
+                          AppButton(
                             text: t.translate('auth_login_button'),
                             isLoading:
                                 state == const AuthLoading(AuthAction.login),

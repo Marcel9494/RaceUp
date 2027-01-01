@@ -6,9 +6,9 @@ import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/auth/auth_state.dart';
 import '../../../../core/utils/messages/app_snack_bar.dart';
 import '../../../../core/utils/user/input_validators.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../widgets/buttons/auth_button.dart';
 import '../widgets/cards/auth_form_card.dart';
 import '../widgets/input_fields/password_field.dart';
 import '../widgets/layout/auth_scaffold.dart';
@@ -117,7 +117,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                             onSubmitted: _savePassword,
                           ),
                           const SizedBox(height: 16.0),
-                          AuthButton(
+                          AppButton(
                             text: t.translate('auth_save_password'),
                             isLoading:
                                 state ==

@@ -77,11 +77,6 @@ class _SeasonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final distance = formatDistance(
-      season.distanceInMeters / 1000.0,
-      t.locale,
-      decimalDigits: 1,
-    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
@@ -116,9 +111,9 @@ class _SeasonRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                t
-                    .translate('run_distance')
-                    .replaceAll('{distance}', distance),
+                DistanceFormatter.of(
+                  context,
+                ).formatDistance(season.distanceInMeters),
                 style: _valueStyle,
               ),
               Text(

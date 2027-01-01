@@ -13,12 +13,10 @@ void main() {
 
   test('berechnet die Pace pro Kilometer', () {
     expect(
-      formatPace(
-        calculatePace(const Duration(minutes: 26, seconds: 24), 4800.0),
-      ),
-      '5:30',
+      calculatePace(const Duration(minutes: 26, seconds: 24), 4800.0),
+      const Duration(minutes: 5, seconds: 30),
     );
-    expect(formatPace(calculatePace(const Duration(minutes: 5), 0.0)), '-');
+    expect(calculatePace(const Duration(minutes: 5), 0.0), isNull);
   });
 
   test('berechnet die Geschwindigkeit', () {

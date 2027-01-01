@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../../core/utils/formatters/number_formatter.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';
 import 'world_land_points.dart';
@@ -68,7 +68,7 @@ class WorldMapAnimation extends StatelessWidget {
                       .translate('onboarding_run_distance')
                       .replaceAll(
                         '{distance}',
-                        formatDistance(
+                        formatNumber(
                           _runDistance,
                           t.locale,
                           decimalDigits: 1,

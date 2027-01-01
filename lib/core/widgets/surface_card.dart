@@ -8,9 +8,15 @@ class SurfaceCard extends StatelessWidget {
 
   /// Macht die ganze Fläche antippbar, wenn gesetzt.
   final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
   final Widget child;
 
-  const SurfaceCard({super.key, this.onTap, required this.child});
+  const SurfaceCard({
+    super.key,
+    this.onTap,
+    this.padding = const EdgeInsets.all(16.0),
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +29,7 @@ class SurfaceCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
-        child: Padding(padding: const EdgeInsets.all(16.0), child: child),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }

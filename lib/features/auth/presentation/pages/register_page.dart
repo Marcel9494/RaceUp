@@ -4,18 +4,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../blocs/auth/auth_bloc.dart';
 import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/auth/auth_state.dart';
+import '../../../../blocs/settings/settings_bloc.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/messages/app_snack_bar.dart';
 import '../../../../core/utils/user/input_validators.dart';
 import '../../../../core/utils/user/locale_code.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../widgets/buttons/auth_button.dart';
 import '../widgets/buttons/auth_switch_prompt.dart';
 import '../widgets/buttons/google_sign_in_button.dart';
 import '../widgets/cards/auth_form_card.dart';
 import '../widgets/deco/divider_with_text.dart';
-import '../widgets/input_fields/auth_text_field.dart';
 import '../widgets/input_fields/password_field.dart';
 import '../widgets/layout/auth_scaffold.dart';
 
@@ -40,6 +41,11 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
+  /// Sprache der App und Land des Geräts.
+  String get _localeCode => deviceLocaleCode(
+    languageCode: context.read<SettingsBloc>().state.settings.languageCode,
+  );
+
   void _register() {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
@@ -50,7 +56,7 @@ class _RegisterPageState extends State<RegisterPage> {
         name: _nameController.text,
         email: _emailController.text,
         password: _passwordController.text,
-        locale: deviceLocaleCode(),
+        locale: _localeCode,
       ),
     );
   }
@@ -58,7 +64,7 @@ class _RegisterPageState extends State<RegisterPage> {
   void _continueAsGuest() {
     FocusScope.of(context).unfocus();
     context.read<AuthBloc>().add(
-      AuthGuestSignInRequested(locale: deviceLocaleCode()),
+      AuthGuestSignInRequested(locale: _localeCode),
     );
   }
 
@@ -109,12 +115,12 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AuthTextField.name(
+                      AppTextField.name(
                         controller: _nameController,
                         label: t.translate('auth_name'),
                       ),
                       const SizedBox(height: 16.0),
-                      AuthTextField.email(
+                      AppTextField.email(
                         controller: _emailController,
                         label: t.translate('auth_email'),
                       ),
@@ -129,7 +135,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         onSubmitted: _register,
                       ),
                       const SizedBox(height: 16.0),
-                      AuthButton(
+                      AppButton(
                         text: t.translate('auth_register_button'),
                         isLoading:
                             state == const AuthLoading(AuthAction.register),
@@ -142,7 +148,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         text: t.translate('auth_register_with_google'),
                       ),
                       const SizedBox(height: 10.0),
-                      AuthButton(
+                      AppButton(
                         text: t.translate('auth_continue_as_guest'),
                         isPrimary: false,
                         isLoading:

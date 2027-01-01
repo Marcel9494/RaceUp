@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../../core/utils/formatters/number_formatter.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';
 
@@ -72,7 +72,7 @@ class ClubAnimation extends StatelessWidget {
                         .translate('onboarding_club_distance')
                         .replaceAll(
                           '{distance}',
-                          formatDistance(_totalDistance * collected, t.locale),
+                          formatNumber(_totalDistance * collected, t.locale),
                         ),
                     style: const TextStyle(
                       fontSize: 17.0,

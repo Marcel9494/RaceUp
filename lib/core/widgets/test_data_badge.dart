@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../styles/app_colors.dart';
+import 'text_badge.dart';
 
 /// Kennzeichnet erfundene Werte, solange es noch keine echten gibt.
 class TestDataBadge extends StatelessWidget {
@@ -9,16 +9,8 @@ class TestDataBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(color: AppColors.outline),
-      ),
-      child: Text(
-        AppLocalizations.of(context).translate('app_test_data'),
-        style: const TextStyle(fontSize: 11.0, color: AppColors.mutedText),
-      ),
+    return TextBadge(
+      text: AppLocalizations.of(context).translate('app_test_data'),
     );
   }
 }

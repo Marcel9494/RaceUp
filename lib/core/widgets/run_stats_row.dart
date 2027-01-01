@@ -23,19 +23,13 @@ class RunStatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final distance = formatDistance(
-      distanceInMeters / 1000.0,
-      t.locale,
-      decimalDigits: 2,
-    );
+    final formatter = DistanceFormatter.of(context);
 
     return Row(
       children: [
         _RunValue(
           label: t.translate('run_distance_label'),
-          value: t
-              .translate('run_distance')
-              .replaceAll('{distance}', distance),
+          value: formatter.formatDistance(distanceInMeters, decimalDigits: 2),
           fontSize: valueFontSize,
         ),
         const SizedBox(width: 12.0),
@@ -47,9 +41,7 @@ class RunStatsRow extends StatelessWidget {
         const SizedBox(width: 12.0),
         _RunValue(
           label: t.translate('run_pace_label'),
-          value: t
-              .translate('run_pace')
-              .replaceAll('{pace}', formatPace(pace)),
+          value: formatter.formatPace(pace),
           fontSize: valueFontSize,
         ),
       ],

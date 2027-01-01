@@ -7,9 +7,12 @@ String? deviceCountryCode() =>
     WidgetsBinding.instance.platformDispatcher.locale.countryCode;
 
 /// Sprache und Land aus den Geräteeinstellungen, z. B. `de_AT`.
-String deviceLocaleCode() {
+///
+/// Eine in der App gewählte Sprache [languageCode] hat Vorrang.
+String deviceLocaleCode({String? languageCode}) {
+  final locale = WidgetsBinding.instance.platformDispatcher.locale;
   return formatLocaleCode(
-    WidgetsBinding.instance.platformDispatcher.locale,
+    Locale(languageCode ?? locale.languageCode, locale.countryCode),
   );
 }
 

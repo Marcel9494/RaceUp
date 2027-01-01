@@ -4,7 +4,7 @@ import '../../../../../core/styles/app_colors.dart';
 import '../../../../../core/utils/formatters/distance_formatter.dart';
 import '../../../../../l10n/app_localizations.dart';
 
-/// Kilometer des ausgewählten Zeitraums über einem Diagramm.
+/// Strecke des ausgewählten Zeitraums über einem Diagramm.
 class ChartValue extends StatelessWidget {
   final double distanceInMeters;
 
@@ -31,16 +31,7 @@ class ChartValue extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          t
-              .translate('run_distance')
-              .replaceAll(
-                '{distance}',
-                formatDistance(
-                  distanceInMeters / 1000.0,
-                  t.locale,
-                  decimalDigits: 1,
-                ),
-              ),
+          DistanceFormatter.of(context).formatDistance(distanceInMeters),
           style: const TextStyle(fontSize: 24.0, fontWeight: FontWeight.w800),
         ),
         Text(

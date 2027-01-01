@@ -36,7 +36,7 @@ class ProfileHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSeason(t),
+              _buildSeason(context),
               const SizedBox(height: 10.0),
               Text(
                 profile == null
@@ -59,7 +59,9 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildSeason(AppLocalizations t) {
+  Widget _buildSeason(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final formatter = DistanceFormatter.of(context);
     final season = profile?.currentSeason;
 
     return Wrap(
@@ -68,19 +70,12 @@ class ProfileHeader extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _SeasonValue(
-          label: t.translate('user_profile_season_distance'),
+          label: t
+              .translate('user_profile_season_distance')
+              .replaceAll('{unit}', formatter.unitName),
           value: season == null
               ? '-'
-              : t
-                    .translate('run_distance')
-                    .replaceAll(
-                      '{distance}',
-                      formatDistance(
-                        season.distanceInMeters / 1000.0,
-                        t.locale,
-                        decimalDigits: 1,
-                      ),
-                    ),
+              : formatter.formatDistance(season.distanceInMeters),
         ),
         _SeasonValue(
           label: t.translate('user_profile_season_runs'),

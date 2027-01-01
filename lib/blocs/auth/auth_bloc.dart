@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/utils/messages/auth_error_message.dart';
 import '../../data/helper_models/exceptions/auth_request_exception.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'auth_event.dart';
@@ -78,25 +79,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await request();
       emit(AuthSuccess(action));
     } on AuthRequestException catch (exception) {
-      emit(AuthFailure(action, _messageKeyFor(exception.type)));
+      emit(AuthFailure(action, authErrorMessageKey(exception.type)));
     } catch (error, stackTrace) {
       addError(error, stackTrace);
-      emit(AuthFailure(action, _messageKeyFor(AuthErrorType.unknown)));
+      emit(AuthFailure(action, authErrorMessageKey(AuthErrorType.unknown)));
     }
-  }
-
-  String _messageKeyFor(AuthErrorType type) {
-    return switch (type) {
-      AuthErrorType.invalidCredentials => 'auth_invalid_credentials_error',
-      AuthErrorType.emailNotConfirmed => 'auth_email_not_confirmed_error',
-      AuthErrorType.invalidEmail => 'auth_invalid_email_error',
-      AuthErrorType.userAlreadyExists => 'auth_user_already_exists_error',
-      AuthErrorType.weakPassword => 'auth_weak_password_error',
-      AuthErrorType.samePassword => 'auth_same_password_error',
-      AuthErrorType.rateLimited => 'auth_rate_limited_error',
-      AuthErrorType.noConnection => 'auth_no_connection_error',
-      AuthErrorType.linkExpired ||
-      AuthErrorType.unknown => 'auth_unknown_error',
-    };
   }
 }

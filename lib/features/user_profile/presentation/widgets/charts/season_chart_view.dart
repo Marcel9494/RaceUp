@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../../../core/utils/formatters/date_formatter.dart';
 import '../../../../../core/utils/league/season_calculator.dart';
 import '../../../../../core/utils/statistics/activity_statistics.dart';
+import '../../../../../core/widgets/distance_unit_scope.dart';
 import '../../../../../data/helper_models/profile/activity_summary.dart';
 import '../../../../../data/helper_models/profile/chart_period.dart';
 import '../../../../../data/helper_models/profile/season_statistics.dart';
+import '../../../../../data/helper_models/settings/distance_unit.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'chart_value.dart';
 import 'season_chart.dart';
@@ -19,7 +21,7 @@ typedef _ChartEntry = ({DateTime date, int runCount, double distanceInMeters});
 class SeasonChartView extends StatefulWidget {
   final ChartPeriod period;
 
-  /// Ob die Kilometer aufsummiert werden.
+  /// Ob die Strecken aufsummiert werden.
   final bool isTotal;
   final List<SeasonStatistics> seasons;
   final List<ActivitySummary> runs;
@@ -76,15 +78,18 @@ class _SeasonChartViewState extends State<SeasonChartView> {
     ];
   }
 
-  /// Kilometer je Eintrag, in der Gesamtansicht aufsummiert.
-  List<double?> _createValues(List<_ChartEntry?> entries) {
+  /// Strecke je Eintrag in [unit], in der Gesamtansicht aufsummiert.
+  List<double?> _createValues(
+    List<_ChartEntry?> entries,
+    DistanceUnit unit,
+  ) {
     var total = 0.0;
-    // Im Jahr zählen die Kilometer aller Jahre davor mit. Ein Monat beginnt
+    // Im Jahr zählen die Strecken aller Jahre davor mit. Ein Monat beginnt
     // wie die Saison bei 0.
     if (!_period.isMonth) {
       for (final season in widget.seasons) {
         if (season.seasonStart.year < _period.year) {
-          total += season.distanceInMeters / 1000.0;
+          total += unit.fromMeters(season.distanceInMeters);
         }
       }
     }
@@ -95,9 +100,9 @@ class _SeasonChartViewState extends State<SeasonChartView> {
         values.add(null);
         continue;
       }
-      final kilometers = entry.distanceInMeters / 1000.0;
-      total += kilometers;
-      values.add(widget.isTotal ? total : kilometers);
+      final distance = unit.fromMeters(entry.distanceInMeters);
+      total += distance;
+      values.add(widget.isTotal ? total : distance);
     }
     return values;
   }
@@ -131,8 +136,9 @@ class _SeasonChartViewState extends State<SeasonChartView> {
   @override
   Widget build(BuildContext context) {
     final locale = AppLocalizations.of(context).locale;
+    final unit = DistanceUnitScope.of(context);
     final entries = _createEntries();
-    final values = _createValues(entries);
+    final values = _createValues(entries, unit);
     final index = _selectedIndex ?? _findDefaultIndex(entries);
     final entry = entries[index]!;
 
@@ -140,7 +146,7 @@ class _SeasonChartViewState extends State<SeasonChartView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ChartValue(
-          distanceInMeters: values[index]! * 1000.0,
+          distanceInMeters: unit.toMeters(values[index]!),
           date: _period.isMonth
               ? formatDay(entry.date, locale)
               : formatMonth(entry.date, locale),

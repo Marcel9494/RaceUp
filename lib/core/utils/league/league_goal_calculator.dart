@@ -2,13 +2,17 @@ import 'dart:math' as math;
 
 import '../../../data/helper_models/league/league_goal.dart';
 import '../../../data/helper_models/league/league_standing.dart';
+import '../../../data/helper_models/settings/distance_unit.dart';
 import 'league_zone.dart';
-
-const double _roundingStepInMeters = 100.0;
 
 /// Berechnet, wie viele Kilometer bis zum Aufstieg oder Klassenerhalt fehlen
 /// oder wie groß der Vorsprung ist.
-LeagueGoal calculateLeagueGoal(LeagueStanding standing) {
+///
+/// Das Ergebnis ist auf eine Nachkommastelle in [unit] gerundet.
+LeagueGoal calculateLeagueGoal(
+  LeagueStanding standing, {
+  DistanceUnit unit = DistanceUnit.kilometers,
+}) {
   final type = switch (calculateLeagueZone(standing)) {
     LeagueZone.promotion => LeagueGoalType.keepPromotion,
     LeagueZone.relegation => LeagueGoalType.leaveRelegation,
@@ -36,7 +40,11 @@ LeagueGoal calculateLeagueGoal(LeagueStanding standing) {
   final distance = (border - standing.distanceInMeters).abs();
   return LeagueGoal(
     type: type,
-    distanceInMeters: _roundDistance(distance, isLead: type.isLead),
+    distanceInMeters: _roundDistance(
+      distance,
+      step: unit.toMeters(0.1),
+      isLead: type.isLead,
+    ),
     relativeDistance: _calculateRelativeDistance(
       distance,
       // Ohne zweite Grenze zählt die Strecke ab 0 Kilometern.
@@ -47,10 +55,13 @@ LeagueGoal calculateLeagueGoal(LeagueStanding standing) {
 
 /// Rundet so, dass die fehlenden Kilometer sicher reichen und ein Vorsprung
 /// nie zu groß erscheint.
-double _roundDistance(double distance, {required bool isLead}) {
-  final steps = distance / _roundingStepInMeters;
-  return (isLead ? steps.floor() : math.max(1, steps.ceil())) *
-      _roundingStepInMeters;
+double _roundDistance(
+  double distance, {
+  required double step,
+  required bool isLead,
+}) {
+  final steps = distance / step;
+  return (isLead ? steps.floor() : math.max(1, steps.ceil())) * step;
 }
 
 double _calculateRelativeDistance(double distance, double range) {

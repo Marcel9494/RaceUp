@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/utils/user/input_validators.dart';
-import '../../../../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations.dart';
+import '../utils/user/input_validators.dart';
 
-/// Eingabefeld für Name und E-Mail-Adresse.
-class AuthTextField extends StatelessWidget {
+/// Einzeiliges Eingabefeld mit Icon, z. B. für Name und E-Mail-Adresse.
+class AppTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final IconData icon;
@@ -18,7 +18,20 @@ class AuthTextField extends StatelessWidget {
   final int? maxLength;
   final VoidCallback? onSubmitted;
 
-  const AuthTextField.name({
+  const AppTextField({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.icon,
+    required this.validator,
+    this.maxLength,
+  }) : autofillHints = const [],
+       keyboardType = TextInputType.text,
+       textCapitalization = TextCapitalization.sentences,
+       textInputAction = TextInputAction.next,
+       onSubmitted = null;
+
+  const AppTextField.name({
     super.key,
     required this.controller,
     required this.label,
@@ -31,14 +44,14 @@ class AuthTextField extends StatelessWidget {
        maxLength = maxNameLength,
        onSubmitted = null;
 
-  const AuthTextField.email({
+  const AppTextField.email({
     super.key,
     required this.controller,
     required this.label,
+    this.validator = validateEmailInput,
     this.textInputAction = TextInputAction.next,
     this.onSubmitted,
   }) : icon = Icons.email_rounded,
-       validator = validateEmailInput,
        autofillHints = const [AutofillHints.email],
        keyboardType = TextInputType.emailAddress,
        textCapitalization = TextCapitalization.none,

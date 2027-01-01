@@ -38,12 +38,7 @@ class ActivityDetailsCard extends StatelessWidget {
       (
         icon: Icons.speed_rounded,
         label: t.translate('activity_average_speed'),
-        value: t
-            .translate('activity_speed')
-            .replaceAll(
-              '{speed}',
-              formatDistance(speed, t.locale, decimalDigits: 1),
-            ),
+        value: DistanceFormatter.of(context).formatSpeed(speed),
       ),
       (
         icon: Icons.emoji_events_rounded,

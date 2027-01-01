@@ -32,4 +32,27 @@ void main() {
     expect(await loadLocale(), 'de_CH');
     expect(repository.locale, 'de_CH');
   });
+
+  group('Sprache wechseln', () {
+    Future<String?> changeLanguage() async {
+      bloc.add(
+        const UpdateUserLanguage(languageCode: 'en', deviceCountryCode: 'DE'),
+      );
+      final state = await bloc.stream.first;
+      return (state as UserLoaded).user.locale;
+    }
+
+    test('behält das Land des Profils', () async {
+      repository.locale = 'de_AT';
+      await loadLocale();
+      expect(await changeLanguage(), 'en_AT');
+      expect(repository.locale, 'en_AT');
+    });
+
+    test('ergänzt ein fehlendes Land aus den Geräteeinstellungen', () async {
+      repository.locale = 'de';
+      await loadLocale();
+      expect(await changeLanguage(), 'en_DE');
+    });
+  });
 }

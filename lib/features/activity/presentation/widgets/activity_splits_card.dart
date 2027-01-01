@@ -9,9 +9,9 @@ import '../../../../data/helper_models/activity_split.dart';
 import '../../../../data/models/activity.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Zwischenzeiten einer Aktivität, eine Zeile je Kilometer.
+/// Zwischenzeiten einer Aktivität, eine Zeile je Kilometer oder Meile.
 ///
-/// Je länger der Balken, desto schneller war der Kilometer.
+/// Je länger der Balken, desto schneller war der Abschnitt.
 class ActivitySplitsCard extends StatelessWidget {
   final Activity activity;
 
@@ -20,12 +20,14 @@ class ActivitySplitsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final formatter = DistanceFormatter.of(context);
     final splits = calculateSplits(
       kilometerTimes: activity.kilometerTimes,
       duration: activity.duration,
       distanceInMeters: activity.distanceInMeters,
+      unit: formatter.unit,
     );
-    final fastest = findFastestKilometer(splits);
+    final fastest = findFastestSplit(splits);
 
     return SurfaceCard(
       child: Column(
@@ -46,8 +48,9 @@ class ActivitySplitsCard extends StatelessWidget {
               Text(
                 t
                     .translate('activity_splits_fastest')
-                    .replaceAll('{pace}', formatPace(fastest.pace))
-                    .replaceAll('{kilometer}', _formatEnd(t, fastest)),
+                    .replaceAll('{pace}', formatter.formatPace(fastest.pace))
+                    .replaceAll('{unit}', formatter.unitSymbol)
+                    .replaceAll('{distance}', _formatEnd(formatter, fastest)),
                 style: const TextStyle(
                   fontSize: 13.0,
                   color: AppColors.mutedText,
@@ -72,7 +75,7 @@ class _SplitTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final formatter = DistanceFormatter.of(context);
     final shortestPace = splits
         .map((split) => split.pace)
         .reduce((shortest, pace) => pace < shortest ? pace : shortest);
@@ -88,23 +91,30 @@ class _SplitTable extends StatelessWidget {
       children: [
         TableRow(
           children: [
-            _HeaderCell(text: t.translate('activity_splits_kilometer')),
+            _HeaderCell(text: formatter.unitSymbol),
             const SizedBox.shrink(),
-            _HeaderCell(text: t.translate('activity_splits_pace')),
-            _HeaderCell(text: t.translate('activity_splits_time')),
+            _HeaderCell(text: formatter.paceUnit),
+            _HeaderCell(
+              text: AppLocalizations.of(
+                context,
+              ).translate('activity_splits_time'),
+            ),
           ],
         ),
         for (final split in splits)
           TableRow(
             children: [
-              _ValueCell(text: _formatEnd(t, split)),
+              _ValueCell(text: _formatEnd(formatter, split)),
               _SplitBar(
                 fraction: split.pace <= Duration.zero
                     ? 1.0
-                    : shortestPace.inSeconds / split.pace.inSeconds,
+                    : shortestPace.inMilliseconds / split.pace.inMilliseconds,
                 isHighlighted: split == fastest,
               ),
-              _ValueCell(text: formatPace(split.pace), isBold: true),
+              _ValueCell(
+                text: formatter.formatPaceValue(split.pace),
+                isBold: true,
+              ),
               _ValueCell(text: formatDuration(split.elapsed)),
             ],
           ),
@@ -188,11 +198,10 @@ class _ValueCell extends StatelessWidget {
   }
 }
 
-/// Kilometer, an dem ein Abschnitt endet, z. B. 4 oder 4,80.
-String _formatEnd(AppLocalizations t, ActivitySplit split) {
-  return formatDistance(
-    split.endDistanceInMeters / 1000.0,
-    t.locale,
-    decimalDigits: split.isFullKilometer ? 0 : 2,
+/// Kilometer oder Meile, an der ein Abschnitt endet, z. B. 4 oder 4,80.
+String _formatEnd(DistanceFormatter formatter, ActivitySplit split) {
+  return formatter.formatValue(
+    split.endDistanceInMeters,
+    decimalDigits: split.isFullUnit ? 0 : 2,
   );
 }

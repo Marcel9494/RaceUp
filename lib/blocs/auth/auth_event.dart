@@ -22,7 +22,7 @@ final class AuthRegisterRequested extends AuthEvent {
   final String email;
   final String password;
 
-  /// Sprache und Land aus den Geräteeinstellungen, z. B. `de_AT`.
+  /// Sprache der App und Land des Geräts, z. B. `de_AT`.
   final String locale;
 
   const AuthRegisterRequested({
@@ -42,7 +42,7 @@ final class AuthGoogleSignInRequested extends AuthEvent {
 
 /// Nutzt die App als Gast, ohne sich zu registrieren.
 final class AuthGuestSignInRequested extends AuthEvent {
-  /// Sprache und Land aus den Geräteeinstellungen, z. B. `de_AT`.
+  /// Sprache der App und Land des Geräts, z. B. `de_AT`.
   final String locale;
 
   const AuthGuestSignInRequested({required this.locale});

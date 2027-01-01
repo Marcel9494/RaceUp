@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../core/utils/formatters/date_formatter.dart';
 import '../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../core/utils/formatters/number_formatter.dart';
 import '../../../../core/widgets/achievement_badge.dart';
 import '../../../../data/helper_models/achievement/achievement_status.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ class AchievementTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final formatter = DistanceFormatter.of(context);
     final achievement = status.achievement;
 
     return Padding(
@@ -47,7 +49,7 @@ class AchievementTile extends StatelessWidget {
                 Text(
                   t
                       .translate(achievement.descriptionKey)
-                      .replaceAll('{target}', _formatTarget(t)),
+                      .replaceAll('{target}', _formatTarget(formatter)),
                   style: const TextStyle(
                     fontSize: 13.0,
                     color: AppColors.mutedText,
@@ -57,7 +59,7 @@ class AchievementTile extends StatelessWidget {
                 if (status.isUnlocked)
                   _buildUnlockedLabel(t)
                 else if (achievement.target > 1.0)
-                  _buildProgress(t),
+                  _buildProgress(t, formatter),
               ],
             ),
           ),
@@ -94,7 +96,7 @@ class AchievementTile extends StatelessWidget {
     );
   }
 
-  Widget _buildProgress(AppLocalizations t) {
+  Widget _buildProgress(AppLocalizations t, DistanceFormatter formatter) {
     return Row(
       children: [
         Expanded(
@@ -109,40 +111,38 @@ class AchievementTile extends StatelessWidget {
         const SizedBox(width: 12.0),
         Text(
           t
-              .translate(
-                status.achievement.metric.isDistance
-                    ? 'achievement_distance_progress'
-                    : 'achievement_count_progress',
-              )
-              .replaceAll('{current}', _formatCurrentValue(t))
-              .replaceAll('{target}', _formatTarget(t)),
+              .translate('achievement_progress')
+              .replaceAll('{current}', _formatCurrentValue(formatter))
+              .replaceAll('{target}', _formatTarget(formatter)),
           style: const TextStyle(fontSize: 12.0, color: AppColors.mutedText),
         ),
       ],
     );
   }
 
-  String _formatTarget(AppLocalizations t) {
+  /// Ziel mit Einheit, wenn es eine Strecke ist, z. B. 50 km.
+  String _formatTarget(DistanceFormatter formatter) {
     final target = status.achievement.target;
     if (!status.achievement.metric.isDistance) {
-      return formatDistance(target, t.locale);
+      return formatNumber(target, formatter.t.locale);
     }
-    final kilometers = target / 1000.0;
-    return formatDistance(
-      kilometers,
-      t.locale,
-      decimalDigits: kilometers == kilometers.roundToDouble() ? 0 : 1,
+    final distance = formatter.unit.fromMeters(target);
+    return formatter.formatDistance(
+      target,
+      decimalDigits: distance == distance.roundToDouble() ? 0 : 1,
     );
   }
 
-  String _formatCurrentValue(AppLocalizations t) {
+  String _formatCurrentValue(DistanceFormatter formatter) {
+    final locale = formatter.t.locale;
     if (!status.achievement.metric.isDistance) {
-      return formatDistance(status.currentValue, t.locale);
+      return formatNumber(status.currentValue, locale);
     }
     // Abgerundet, damit es nicht schon vor dem Ziel wie erreicht aussieht.
-    return formatDistance(
-      (status.currentValue / 100.0).floor() / 10.0,
-      t.locale,
+    final distance = formatter.unit.fromMeters(status.currentValue);
+    return formatNumber(
+      (distance * 10.0).floor() / 10.0,
+      locale,
       decimalDigits: 1,
     );
   }

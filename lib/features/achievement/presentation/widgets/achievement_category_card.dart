@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/consts/layout_consts.dart';
 import '../../../../core/styles/app_colors.dart';
+import '../../../../core/utils/formatters/distance_formatter.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../../core/widgets/test_data_badge.dart';
 import '../../../../data/helper_models/achievement/achievement.dart';
@@ -35,7 +36,12 @@ class AchievementCategoryCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).translate(category.titleKey),
+                  AppLocalizations.of(context)
+                      .translate(category.titleKey)
+                      .replaceAll(
+                        '{unit}',
+                        DistanceFormatter.of(context).unitName,
+                      ),
                   style: const TextStyle(
                     fontSize: 18.0,
                     fontWeight: FontWeight.w800,

@@ -8,9 +8,6 @@ String formatDuration(Duration duration) {
       : '$hours:${_twoDigits(minutes)}:$seconds';
 }
 
-/// Formatiert die Zeit pro Kilometer, z. B. 5:30.
-String formatPace(Duration? pace) => pace == null ? '-' : formatDuration(pace);
-
 /// Übersetzungsschlüssel für den Titel eines Laufs, je nach Tageszeit.
 String runTitleKey(DateTime startedAt) {
   return switch (startedAt.hour) {

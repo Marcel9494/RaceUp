@@ -1,6 +1,9 @@
 const String loginRoute = 'login';
 const String forgotPasswordRoute = 'forgot_password';
 const String settingsRoute = 'settings';
+const String changeEmailRoute = 'change_email';
+const String aboutRoute = 'about';
+const String feedbackRoute = 'feedback';
 const String userProfileRoute = 'user_profile';
 const String runRecordingRoute = 'run_recording';
 const String activityRoute = 'activity';

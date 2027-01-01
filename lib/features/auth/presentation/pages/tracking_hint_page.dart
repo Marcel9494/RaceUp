@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../blocs/user/user_bloc.dart';
 import '../../../../blocs/user/user_event.dart';
 import '../../../../core/styles/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../widgets/buttons/auth_button.dart';
 import '../widgets/layout/auth_scaffold.dart';
 
 /// Letzter Schritt der Registrierung: Hinweis, dass sich RaceUp mit einer App
@@ -39,7 +39,7 @@ class TrackingHintPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24.0),
-          AuthButton(
+          AppButton(
             text: t.translate('auth_tracking_hint_button'),
             onPressed: () =>
                 context.read<UserBloc>().add(const CompleteTrackingHint()),

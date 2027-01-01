@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../blocs/auth/auth_bloc.dart';
 import '../../../../../blocs/auth/auth_state.dart';
+import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/icon_header.dart';
 import '../../../../../l10n/app_localizations.dart';
-import '../buttons/auth_button.dart';
 import '../buttons/auth_switch_prompt.dart';
 
 /// Hinweis nach dem Versand einer E-Mail, die sich erneut anfordern lässt.
@@ -37,7 +37,7 @@ class EmailSentView extends StatelessWidget {
           subtitle: description,
         ),
         const SizedBox(height: 24.0),
-        AuthButton(
+        AppButton(
           text: t.translate('auth_back_to_login'),
           onPressed: onBackToLogin,
         ),

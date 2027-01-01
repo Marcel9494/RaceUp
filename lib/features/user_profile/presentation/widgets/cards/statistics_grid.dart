@@ -4,6 +4,7 @@ import '../../../../../core/consts/layout_consts.dart';
 import '../../../../../core/utils/activity/pace_calculator.dart';
 import '../../../../../core/utils/formatters/date_formatter.dart';
 import '../../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../../core/utils/formatters/number_formatter.dart';
 import '../../../../../core/utils/formatters/run_formatter.dart';
 import '../../../../../data/helper_models/profile/season_statistics.dart';
 import '../../../../../data/helper_models/profile/user_statistics.dart';
@@ -26,6 +27,7 @@ class StatisticsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final formatter = DistanceFormatter.of(context);
     final duration = statistics.totalDuration;
     final firstRunAt = statistics.firstRunAt?.toLocal();
     final longestRunAt = statistics.longestRunAt?.toLocal();
@@ -36,8 +38,13 @@ class StatisticsGrid extends StatelessWidget {
         _buildRow(
           StatisticCard(
             icon: Icons.route_rounded,
-            title: t.translate('user_profile_total_distance'),
-            value: _formatKilometers(t, statistics.totalDistanceInMeters),
+            title: t
+                .translate('user_profile_total_distance')
+                .replaceAll('{unit}', formatter.unitName),
+            value: formatter.formatDistance(
+              statistics.totalDistanceInMeters,
+              decimalDigits: 0,
+            ),
             subtitle: firstRunAt == null
                 ? t.translate('user_profile_total_distance_subtitle')
                 : t
@@ -50,14 +57,10 @@ class StatisticsGrid extends StatelessWidget {
           StatisticCard(
             icon: Icons.directions_run_rounded,
             title: t.translate('user_profile_run_count'),
-            value: formatDistance(statistics.runCount, t.locale),
+            value: formatNumber(statistics.runCount, t.locale),
             subtitle: _formatAverage(
               t,
-              _formatKilometers(
-                t,
-                statistics.averageDistanceInMeters,
-                decimalDigits: 1,
-              ),
+              formatter.formatDistance(statistics.averageDistanceInMeters),
             ),
           ),
         ),
@@ -77,14 +80,9 @@ class StatisticsGrid extends StatelessWidget {
           StatisticCard(
             icon: Icons.speed_rounded,
             title: t.translate('user_profile_average_pace'),
-            value: t
-                .translate('run_pace')
-                .replaceAll(
-                  '{pace}',
-                  formatPace(
-                    calculatePace(duration, statistics.totalDistanceInMeters),
-                  ),
-                ),
+            value: formatter.formatPace(
+              calculatePace(duration, statistics.totalDistanceInMeters),
+            ),
             subtitle: t.translate('user_profile_average_pace_subtitle'),
           ),
         ),
@@ -92,11 +90,7 @@ class StatisticsGrid extends StatelessWidget {
           StatisticCard(
             icon: Icons.straighten_rounded,
             title: t.translate('user_profile_longest_run'),
-            value: _formatKilometers(
-              t,
-              statistics.longestDistanceInMeters,
-              decimalDigits: 1,
-            ),
+            value: formatter.formatDistance(statistics.longestDistanceInMeters),
             subtitle: longestRunAt == null
                 ? '-'
                 : formatDay(longestRunAt, t.locale),
@@ -104,11 +98,7 @@ class StatisticsGrid extends StatelessWidget {
           StatisticCard(
             icon: Icons.emoji_events_rounded,
             title: t.translate('user_profile_best_season'),
-            value: _formatKilometers(
-              t,
-              bestSeason.distanceInMeters,
-              decimalDigits: 1,
-            ),
+            value: formatter.formatDistance(bestSeason.distanceInMeters),
             subtitle: formatMonth(bestSeason.seasonStart, t.locale),
           ),
         ),
@@ -133,22 +123,5 @@ class StatisticsGrid extends StatelessWidget {
     return t
         .translate('user_profile_average_per_run')
         .replaceAll('{value}', value);
-  }
-
-  String _formatKilometers(
-    AppLocalizations t,
-    double distanceInMeters, {
-    int decimalDigits = 0,
-  }) {
-    return t
-        .translate('run_distance')
-        .replaceAll(
-          '{distance}',
-          formatDistance(
-            distanceInMeters / 1000.0,
-            t.locale,
-            decimalDigits: decimalDigits,
-          ),
-        );
   }
 }

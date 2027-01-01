@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:app_links/app_links.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/consts/deep_link_consts.dart';
+import '../helper_models/auth_account.dart';
 import '../helper_models/auth_session.dart';
 import '../helper_models/exceptions/auth_request_exception.dart';
 
@@ -25,6 +27,16 @@ class AuthRepository {
             sink.addError(_mapError(error), stackTrace),
       ),
     );
+  }
+
+  /// Meldet jede Änderung am Konto, beginnend mit dem aktuellen Stand.
+  ///
+  /// `null`, wenn niemand angemeldet ist.
+  Stream<AuthAccount?> watchAccount() {
+    return _auth.onAuthStateChange.map((authState) {
+      final user = authState.session?.user;
+      return user == null ? null : _mapAccount(user);
+    });
   }
 
   Future<void> signInWithPassword({
@@ -86,6 +98,28 @@ class AuthRepository {
     await _guard(() => _auth.updateUser(UserAttributes(password: password)));
   }
 
+  /// Sendet die Bestätigungsmails für eine neue E-Mail-Adresse.
+  ///
+  /// Bis zur Bestätigung steht sie in [AuthAccount.pendingEmail].
+  Future<AuthAccount> updateEmail(String email) async {
+    final response = await _guard(
+      () => _auth.updateUser(
+        UserAttributes(email: email),
+        emailRedirectTo: loginRedirectUrl,
+      ),
+    );
+    return _mapAccount(response.user!);
+  }
+
+  /// Löscht das Konto mit allen Daten in der Datenbank und meldet den Benutzer
+  /// danach ab.
+  Future<void> deleteAccount() async {
+    await _guard(
+      () => Supabase.instance.client.rpc<void>('delete_own_account'),
+    );
+    await signOut();
+  }
+
   Future<void> signOut() async {
     await _guard(() => _auth.signOut());
   }
@@ -122,6 +156,20 @@ class AuthRepository {
     );
   }
 
+  AuthAccount _mapAccount(User user) {
+    final providers = user.appMetadata['providers'];
+    return AuthAccount(
+      email: _nullIfEmpty(user.email),
+      pendingEmail: _nullIfEmpty(user.newEmail),
+      hasEmailLogin: providers is List && providers.contains('email'),
+    );
+  }
+
+  /// Supabase gibt bei Gästen eine leere E-Mail-Adresse zurück.
+  String? _nullIfEmpty(String? text) {
+    return text == null || text.isEmpty ? null : text;
+  }
+
   Future<T> _guard<T>(Future<T> Function() request) async {
     try {
       return await request();
@@ -131,7 +179,7 @@ class AuthRepository {
   }
 
   AuthRequestException _mapError(Object error) {
-    if (error is AuthRetryableFetchException) {
+    if (error is AuthRetryableFetchException || error is SocketException) {
       return const AuthRequestException(AuthErrorType.noConnection);
     }
     if (error is! AuthException) {

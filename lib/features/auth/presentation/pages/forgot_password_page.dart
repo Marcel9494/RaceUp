@@ -7,12 +7,12 @@ import '../../../../blocs/auth/auth_state.dart';
 import '../../../../core/consts/animation_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/messages/app_snack_bar.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../widgets/buttons/auth_button.dart';
 import '../widgets/buttons/auth_switch_prompt.dart';
 import '../widgets/cards/auth_form_card.dart';
-import '../widgets/input_fields/auth_text_field.dart';
 import '../widgets/layout/auth_scaffold.dart';
 import '../widgets/layout/email_sent_view.dart';
 
@@ -128,14 +128,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AuthTextField.email(
+                    AppTextField.email(
                       controller: _emailController,
                       label: t.translate('auth_email'),
                       textInputAction: TextInputAction.done,
                       onSubmitted: _submit,
                     ),
                     const SizedBox(height: 16.0),
-                    AuthButton(
+                    AppButton(
                       text: t.translate('auth_send_link'),
                       isLoading:
                           state == const AuthLoading(AuthAction.passwordReset),

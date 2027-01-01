@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/formatters/distance_formatter.dart';
+import '../../../../../core/utils/formatters/number_formatter.dart';
 import '../../../../../core/utils/statistics/axis_ticks.dart';
 import '../../../../../l10n/app_localizations.dart';
 
@@ -75,7 +75,7 @@ class SeasonChart extends StatelessWidget {
                 ticks: ticks,
                 tickLabels: [
                   for (final tick in ticks)
-                    formatDistance(
+                    formatNumber(
                       tick,
                       locale,
                       decimalDigits: ticks[1] < 1.0 ? 1 : 0,

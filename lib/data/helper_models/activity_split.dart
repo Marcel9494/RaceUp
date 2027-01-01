@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Abschnitt eines Laufs, in der Regel ein ganzer Kilometer.
+/// Abschnitt eines Laufs, in der Regel ein ganzer Kilometer oder eine Meile.
 class ActivitySplit extends Equatable {
   /// Strecke vom Start bis zum Ende des Abschnitts.
   final double endDistanceInMeters;
@@ -11,14 +11,15 @@ class ActivitySplit extends Equatable {
   /// Zeit pro Kilometer in diesem Abschnitt.
   final Duration pace;
 
-  /// `false` für die restliche Strecke nach dem letzten vollen Kilometer.
-  final bool isFullKilometer;
+  /// `false` für die restliche Strecke nach dem letzten ganzen Kilometer oder
+  /// der letzten ganzen Meile.
+  final bool isFullUnit;
 
   const ActivitySplit({
     required this.endDistanceInMeters,
     required this.elapsed,
     required this.pace,
-    this.isFullKilometer = true,
+    this.isFullUnit = true,
   });
 
   @override
@@ -26,6 +27,6 @@ class ActivitySplit extends Equatable {
     endDistanceInMeters,
     elapsed,
     pace,
-    isFullKilometer,
+    isFullUnit,
   ];
 }

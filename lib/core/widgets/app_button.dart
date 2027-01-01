@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/styles/app_colors.dart';
+import '../styles/app_colors.dart';
 
-/// Button der Authentifizierungsseiten.
+/// Button für Formulare und einzelne Aktionen.
 ///
 /// [isPrimary] hebt die Hauptaktion in der Signalfarbe hervor, alle weiteren
 /// Aktionen sind zurückhaltender dargestellt.
 /// Zeigt während einer Anfrage einen Ladekreis statt des Textes.
-class AuthButton extends StatelessWidget {
+class AppButton extends StatelessWidget {
   final String text;
   final VoidCallback onPressed;
   final bool isLoading;
   final bool isPrimary;
 
-  const AuthButton({
+  const AppButton({
     super.key,
     required this.text,
     required this.onPressed,
