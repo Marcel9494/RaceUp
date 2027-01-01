@@ -7,7 +7,6 @@ import '../../../../blocs/user_profile/user_profile_state.dart';
 import '../../../../core/consts/layout_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/styles/app_colors.dart';
-import '../../../../core/widgets/accent_glow_background.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../../data/helper_models/league/league_type.dart';
 import '../../../../data/helper_models/profile/user_profile.dart';
@@ -16,6 +15,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../widgets/cards/club_card.dart';
 import '../widgets/cards/league_standing_row.dart';
 import '../widgets/layout/achievement_section.dart';
+import '../widgets/layout/profile_background.dart';
 import '../widgets/layout/profile_header.dart';
 import '../widgets/layout/profile_section.dart';
 import '../widgets/layout/profile_tabs.dart';
@@ -31,10 +31,18 @@ class UserProfilePage extends StatefulWidget {
 }
 
 class _UserProfilePageState extends State<UserProfilePage> {
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
     _loadProfile();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _loadProfile() {
@@ -74,12 +82,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
       ),
       body: Stack(
         children: [
-          const AccentGlowBackground(),
+          ProfileBackground(scrollController: _scrollController),
           SafeArea(
             bottom: false,
             child: BlocBuilder<UserProfileBloc, UserProfileState>(
               builder: (context, state) => switch (state) {
                 UserProfileLoaded(:final profile) => ProfileTabs(
+                  scrollController: _scrollController,
                   profile: profile,
                   header: _buildHeader(
                     profile: profile,

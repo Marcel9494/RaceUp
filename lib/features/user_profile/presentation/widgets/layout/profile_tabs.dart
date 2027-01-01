@@ -29,10 +29,16 @@ enum _ProfileTab {
 class ProfileTabs extends StatelessWidget {
   static const double _tabBarHeight = 48.0;
 
+  final ScrollController scrollController;
   final UserProfile profile;
   final Widget header;
 
-  const ProfileTabs({super.key, required this.profile, required this.header});
+  const ProfileTabs({
+    super.key,
+    required this.scrollController,
+    required this.profile,
+    required this.header,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +47,7 @@ class ProfileTabs extends StatelessWidget {
     return DefaultTabController(
       length: _ProfileTab.values.length,
       child: NestedScrollView(
+        controller: scrollController,
         headerSliverBuilder: (context, isInnerScrolled) => [
           SliverToBoxAdapter(child: header),
           // Sorgt dafür, dass der Inhalt erst unter der Leiste beginnt.
