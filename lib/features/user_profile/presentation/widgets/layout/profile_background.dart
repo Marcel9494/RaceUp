@@ -17,10 +17,7 @@ class ProfileBackground extends StatelessWidget {
     return Positioned.fill(
       child: IgnorePointer(
         child: CustomPaint(
-          painter: _ProfileBackgroundPainter(
-            scrollController: scrollController,
-            topPadding: MediaQuery.paddingOf(context).top,
-          ),
+          painter: _ProfileBackgroundPainter(scrollController: scrollController, topPadding: MediaQuery.paddingOf(context).top),
         ),
       ),
     );
@@ -29,8 +26,8 @@ class ProfileBackground extends StatelessWidget {
 
 class _ProfileBackgroundPainter extends CustomPainter {
   static final List<Color> _colors = [
-    AppColors.accent.withValues(alpha: 0.08),
-    AppColors.accent.withValues(alpha: 0.05),
+    AppColors.accent.withValues(alpha: 0.06),
+    AppColors.accent.withValues(alpha: 0.03),
     AppColors.accent.withValues(alpha: 0.0),
   ];
   static const List<double> _stops = [0.0, 0.7, 1.0];
@@ -40,30 +37,20 @@ class _ProfileBackgroundPainter extends CustomPainter {
   /// Höhe der Statusleiste und der AppBar über dem Inhalt.
   final double topPadding;
 
-  _ProfileBackgroundPainter({
-    required this.scrollController,
-    required this.topPadding,
-  }) : super(repaint: scrollController);
+  _ProfileBackgroundPainter({required this.scrollController, required this.topPadding}) : super(repaint: scrollController);
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Rect.fromLTWH(0.0, 0.0, size.width, _findTabBarTop(size));
     canvas.drawRect(
       rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: _colors,
-          stops: _stops,
-        ).createShader(rect),
+      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _colors, stops: _stops).createShader(rect),
     );
   }
 
   /// Die Leiste steht unter dem Kopf, bis er ganz weggescrollt ist.
   double _findTabBarTop(Size size) {
-    if (!scrollController.hasClients ||
-        !scrollController.position.hasContentDimensions) {
+    if (!scrollController.hasClients || !scrollController.position.hasContentDimensions) {
       // Solange das Profil noch lädt, gibt es keine Leiste.
       return size.height;
     }
@@ -74,6 +61,5 @@ class _ProfileBackgroundPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ProfileBackgroundPainter oldDelegate) =>
-      oldDelegate.scrollController != scrollController ||
-      oldDelegate.topPadding != topPadding;
+      oldDelegate.scrollController != scrollController || oldDelegate.topPadding != topPadding;
 }
