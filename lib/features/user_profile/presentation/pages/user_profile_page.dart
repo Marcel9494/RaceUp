@@ -6,13 +6,12 @@ import '../../../../blocs/user_profile/user_profile_event.dart';
 import '../../../../blocs/user_profile/user_profile_state.dart';
 import '../../../../core/consts/layout_consts.dart';
 import '../../../../core/consts/route_consts.dart';
-import '../../../../core/utils/achievement_calculator.dart';
 import '../../../../core/widgets/accent_glow_background.dart';
 import '../../../../data/helper_models/league/league_type.dart';
 import '../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../data/helper_models/user_preview.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../widgets/cards/achievement_row.dart';
+import '../widgets/cards/achievement_card.dart';
 import '../widgets/cards/club_card.dart';
 import '../widgets/cards/league_standing_row.dart';
 import '../widgets/layout/profile_header.dart';
@@ -51,11 +50,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final name = widget.user.name;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(t.translate('user_profile_title')),
+        title: Text(name.isEmpty ? t.translate('user_guest_name') : name),
         // Der Farbverlauf scheint hinter der Leiste durch.
         backgroundColor: Colors.transparent,
         actions: [
@@ -103,7 +103,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
     );
   }
 
-  /// Name und Avatar sind schon zu sehen, während das Profil noch lädt.
+  /// Der Avatar ist schon zu sehen, während das Profil noch lädt.
   Widget _buildHeader({
     UserProfile? profile,
     required List<Widget> children,
@@ -115,7 +115,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: contentPadding),
+            padding: const EdgeInsets.symmetric(horizontal: cardMargin),
             child: ProfileHeader(name: widget.user.name, profile: profile),
           ),
           ...children,
@@ -127,17 +127,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
   List<Widget> _buildSections(AppLocalizations t, UserProfile profile) {
     final leagueCareer = profile.leagueCareer;
     final membership = profile.club;
-    final unlockedAchievements = findUnlockedAchievements(profile.achievements);
 
     return [
-      ProfileSection(
-        title: t
-            .translate('user_profile_achievements')
-            .replaceAll('{count}', '${unlockedAchievements.length}')
-            .replaceAll('{total}', '${profile.achievements.length}'),
-        isTestData: unlockedAchievements.any((status) => status.isTestData),
-        child: AchievementRow(
-          achievements: unlockedAchievements,
+      const SizedBox(height: cardSpacing),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: cardMargin),
+        child: AchievementCard(
+          achievements: profile.achievements,
           onPressed: () => _openAchievements(profile),
         ),
       ),

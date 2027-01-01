@@ -9,6 +9,10 @@ class UserStatistics extends Equatable {
   final Duration totalDuration;
   final double longestDistanceInMeters;
 
+  /// Zeitpunkt des längsten und des ersten Laufs. `null` ohne Läufe.
+  final DateTime? longestRunAt;
+  final DateTime? firstRunAt;
+
   /// Anzahl der Läufe je Wettkampfdistanz. Jeder Lauf zählt nur bei der
   /// längsten Distanz, die er erreicht.
   final Map<RaceDistance, int> raceCounts;
@@ -18,6 +22,8 @@ class UserStatistics extends Equatable {
     required this.totalDistanceInMeters,
     required this.totalDuration,
     required this.longestDistanceInMeters,
+    required this.longestRunAt,
+    required this.firstRunAt,
     required this.raceCounts,
   });
 
@@ -33,6 +39,8 @@ class UserStatistics extends Equatable {
     totalDistanceInMeters,
     totalDuration,
     longestDistanceInMeters,
+    longestRunAt,
+    firstRunAt,
     raceCounts,
   ];
 }

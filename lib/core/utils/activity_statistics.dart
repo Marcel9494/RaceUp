@@ -10,6 +10,8 @@ UserStatistics calculateUserStatistics(List<ActivitySummary> activities) {
   var totalDistance = 0.0;
   var totalDuration = Duration.zero;
   var longestDistance = 0.0;
+  DateTime? longestRunAt;
+  DateTime? firstRunAt;
   final raceCounts = {for (final race in RaceDistance.values) race: 0};
 
   for (final activity in activities) {
@@ -18,6 +20,10 @@ UserStatistics calculateUserStatistics(List<ActivitySummary> activities) {
     totalDuration += activity.duration;
     if (distance > longestDistance) {
       longestDistance = distance;
+      longestRunAt = activity.startedAt;
+    }
+    if (firstRunAt == null || activity.startedAt.isBefore(firstRunAt)) {
+      firstRunAt = activity.startedAt;
     }
     final race = RaceDistance.longestWithin(distance);
     if (race != null) {
@@ -29,6 +35,8 @@ UserStatistics calculateUserStatistics(List<ActivitySummary> activities) {
     totalDistanceInMeters: totalDistance,
     totalDuration: totalDuration,
     longestDistanceInMeters: longestDistance,
+    longestRunAt: longestRunAt,
+    firstRunAt: firstRunAt,
     raceCounts: raceCounts,
   );
 }
@@ -103,12 +111,13 @@ List<SeasonStatistics?> seasonsOfYear(
   ];
 }
 
-/// Gibt die Werte für jeden Tag einer Saison zurück.
+/// Berechnet die Werte für jeden Tag von [start] bis vor [end].
 ///
 /// Tage ohne Lauf haben 0 Kilometer, Tage nach [today] sind `null`.
-List<DayStatistics?> daysOfSeason(
+List<DayStatistics?> calculateDayStatistics(
   List<ActivitySummary> activities, {
-  required DateTime seasonStart,
+  required DateTime start,
+  required DateTime end,
   required DateTime today,
 }) {
   final activitiesByDay = <DateTime, List<ActivitySummary>>{};
@@ -119,9 +128,8 @@ List<DayStatistics?> daysOfSeason(
   }
 
   final days = <DayStatistics?>[];
-  final end = nextSeasonStart(seasonStart);
   for (
-    var day = seasonStart;
+    var day = start;
     day.isBefore(end);
     day = day.add(const Duration(days: 1))
   ) {

@@ -39,10 +39,22 @@ void main() {
     });
   });
 
+  test('merkt sich den ersten und den längsten Lauf', () {
+    final statistics = calculateUserStatistics([
+      run(DateTime.utc(2026, 12, 10), 5000.0),
+      run(DateTime.utc(2026, 11, 20), 12000.0),
+      run(DateTime.utc(2026, 10, 3), 8000.0),
+    ]);
+    expect(statistics.longestRunAt, DateTime.utc(2026, 11, 20));
+    expect(statistics.firstRunAt, DateTime.utc(2026, 10, 3));
+  });
+
   test('kommt ohne Läufe zurecht', () {
     final statistics = calculateUserStatistics(const []);
     expect(statistics.averageDistanceInMeters, 0.0);
     expect(statistics.averageDuration, Duration.zero);
+    expect(statistics.longestRunAt, isNull);
+    expect(statistics.firstRunAt, isNull);
   });
 
   test('füllt Saisons ohne Lauf bis zur aktuellen auf', () {
@@ -111,7 +123,7 @@ void main() {
   });
 
   test('zeigt jeden Tag einer Saison', () {
-    final days = daysOfSeason(
+    final days = calculateDayStatistics(
       [
         run(DateTime.utc(2026, 11, 30, 12), 9000.0),
         run(DateTime.utc(2026, 12, 3, 7), 5000.0),
@@ -119,7 +131,8 @@ void main() {
         // In mitteleuropäischer Zeit ist das schon der 6. Dezember.
         run(DateTime.utc(2026, 12, 5, 23, 30), 6000.0),
       ],
-      seasonStart: DateTime.utc(2026, 12),
+      start: DateTime.utc(2026, 12),
+      end: DateTime.utc(2027),
       today: DateTime.utc(2026, 12, 10),
     );
 
@@ -135,10 +148,13 @@ void main() {
     expect(days.last, isNull);
   });
 
-  test('kennt die Länge jedes Monats', () {
-    int countDays(int year, int month) => daysOfSeason(
+  test('kennt die Länge von Monaten und Jahren', () {
+    int countDays(int year, [int? month]) => calculateDayStatistics(
       const [],
-      seasonStart: DateTime.utc(year, month),
+      start: DateTime.utc(year, month ?? 1),
+      end: month == null
+          ? DateTime.utc(year + 1)
+          : DateTime.utc(year, month + 1),
       today: DateTime.utc(2030),
     ).length;
 
@@ -147,6 +163,8 @@ void main() {
     expect(countDays(2026, 3), 31);
     expect(countDays(2026, 10), 31);
     expect(countDays(2026, 11), 30);
+    expect(countDays(2026), 365);
+    expect(countDays(2028), 366);
   });
 
   test('enthält ohne Läufe nur die aktuelle Saison', () {

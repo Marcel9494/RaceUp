@@ -39,6 +39,8 @@ import 'package:race_up/features/user_profile/presentation/widgets/cards/league_
 import 'package:race_up/features/user_profile/presentation/widgets/cards/league_standing_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/profile_run_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_grid.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/charts/activity_calendar.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/charts/activity_heatmap.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/charts/chart_period_selector.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/charts/season_chart_card.dart';
 import 'package:race_up/features/user_profile/presentation/widgets/layout/profile_header.dart';
@@ -323,7 +325,8 @@ void main() {
       await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
 
       expect(find.byType(UserProfilePage), findsOneWidget);
-      expect(find.text('Lena'), findsOneWidget);
+      // Der Name steht in der Leiste.
+      expect(find.widgetWithText(AppBar, 'Lena'), findsOneWidget);
       expect(find.text('Registriert seit 24. Dezember 2026'), findsOneWidget);
     });
 
@@ -408,6 +411,37 @@ void main() {
       await pumpTransition(tester);
       expect(inSelector(formatMonth(season, locale)), findsOneWidget);
       expect(find.text(t.translate('user_profile_chart_day')), findsOneWidget);
+    });
+
+    testWidgets('zeigt den Verlauf als Raster', (tester) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      final gridButton = find.byTooltip(t.translate('user_profile_view_grid'));
+      await tester.ensureVisible(gridButton);
+      await tester.pump();
+      await tester.tap(gridButton);
+      await pumpTransition(tester);
+      // Ein Raster je Halbjahr.
+      expect(find.byType(ActivityHeatmap), findsNWidgets(2));
+
+      final season = seasonStartOf(DateTime.now());
+      final selector = find.byType(ChartPeriodSelector);
+      await tester.ensureVisible(selector);
+      await tester.pump();
+      await tester.tap(
+        find.descendant(
+          of: selector,
+          matching: find.text('${season.year}'),
+        ),
+      );
+      await pumpTransition(tester);
+      await tester.tap(
+        find.text(formatShortMonth(season, const Locale('de'))),
+      );
+      await pumpTransition(tester);
+      expect(find.byType(ActivityCalendar), findsOneWidget);
     });
 
     testWidgets('führt vom Profil zu allen Achievements', (tester) async {

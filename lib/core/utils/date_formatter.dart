@@ -18,6 +18,10 @@ String formatShortMonth(DateTime date, Locale locale) {
 String formatDay(DateTime date, Locale locale) =>
     DateFormat.yMMMMd(locale.languageCode).format(date);
 
+/// Formatiert das Datum kurz, z. B. 24.12.2026.
+String formatNumericDay(DateTime date, Locale locale) =>
+    DateFormat.yMd(locale.languageCode).format(date);
+
 /// Formatiert das genaue Datum mit Wochentag, z. B. Donnerstag, 24. Dezember
 /// 2026.
 String formatDayWithWeekday(DateTime date, Locale locale) =>

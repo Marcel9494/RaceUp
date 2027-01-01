@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
 
-/// Überschrift in einer Karte der Statistik.
+/// Überschrift mit Icon in einer Karte.
 class CardHeader extends StatelessWidget {
   final IconData icon;
   final String title;

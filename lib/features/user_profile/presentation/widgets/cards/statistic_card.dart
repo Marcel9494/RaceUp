@@ -43,7 +43,7 @@ class StatisticCard extends StatelessWidget {
           const SizedBox(height: 4.0),
           Text(
             subtitle,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 12.0, color: AppColors.mutedText),
           ),

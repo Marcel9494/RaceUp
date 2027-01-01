@@ -5,7 +5,6 @@ import '../../../../../core/utils/date_formatter.dart';
 import '../../../../../core/utils/distance_formatter.dart';
 import '../../../../../core/utils/pace_calculator.dart';
 import '../../../../../core/utils/run_formatter.dart';
-import '../../../../../data/helper_models/profile/race_distance.dart';
 import '../../../../../data/helper_models/profile/season_statistics.dart';
 import '../../../../../data/helper_models/profile/user_statistics.dart';
 import '../../../../../l10n/app_localizations.dart';
@@ -28,8 +27,8 @@ class StatisticsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final duration = statistics.totalDuration;
-    final longestDistance = statistics.longestDistanceInMeters;
-    final longestRace = RaceDistance.longestWithin(longestDistance);
+    final firstRunAt = statistics.firstRunAt?.toLocal();
+    final longestRunAt = statistics.longestRunAt?.toLocal();
 
     return Column(
       spacing: cardSpacing,
@@ -39,7 +38,14 @@ class StatisticsGrid extends StatelessWidget {
             icon: Icons.route_rounded,
             title: t.translate('user_profile_total_distance'),
             value: _formatKilometers(t, statistics.totalDistanceInMeters),
-            subtitle: t.translate('user_profile_total_distance_subtitle'),
+            subtitle: firstRunAt == null
+                ? t.translate('user_profile_total_distance_subtitle')
+                : t
+                      .translate('user_profile_total_distance_since')
+                      .replaceAll(
+                        '{date}',
+                        formatNumericDay(firstRunAt, t.locale),
+                      ),
           ),
           StatisticCard(
             icon: Icons.directions_run_rounded,
@@ -86,10 +92,14 @@ class StatisticsGrid extends StatelessWidget {
           StatisticCard(
             icon: Icons.straighten_rounded,
             title: t.translate('user_profile_longest_run'),
-            value: _formatKilometers(t, longestDistance, decimalDigits: 1),
-            subtitle: t.translate(
-              longestRace?.titleKey ?? 'race_distance_none',
+            value: _formatKilometers(
+              t,
+              statistics.longestDistanceInMeters,
+              decimalDigits: 1,
             ),
+            subtitle: longestRunAt == null
+                ? '-'
+                : formatDay(longestRunAt, t.locale),
           ),
           StatisticCard(
             icon: Icons.emoji_events_rounded,
@@ -107,12 +117,15 @@ class StatisticsGrid extends StatelessWidget {
   }
 
   Widget _buildRow(Widget first, Widget second) {
-    return Row(
-      spacing: cardSpacing,
-      children: [
-        Expanded(child: first),
-        Expanded(child: second),
-      ],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: cardSpacing,
+        children: [
+          Expanded(child: first),
+          Expanded(child: second),
+        ],
+      ),
     );
   }
 

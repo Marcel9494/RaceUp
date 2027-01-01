@@ -7,13 +7,16 @@ import '../../../../../core/utils/user_initials.dart';
 import '../../../../../core/widgets/test_data_badge.dart';
 import '../../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../../l10n/app_localizations.dart';
+import 'highlight_card.dart';
 
-/// Kopf der Profilseite: links der Avatar, rechts daneben der Name, die Werte
-/// der aktuellen Saison und das Datum der Registrierung.
+/// Übersicht der Profilseite: links der Avatar, rechts daneben die Werte der
+/// aktuellen Saison und das Datum der Registrierung.
+///
+/// Der Name steht in der Leiste darüber.
 class ProfileHeader extends StatelessWidget {
   static const double _avatarSize = 84.0;
 
-  /// Leer bei Gästen.
+  /// Für die Initialen im Avatar. Leer bei Gästen.
   final String name;
 
   /// `null`, solange das Profil noch lädt.
@@ -26,45 +29,39 @@ class ProfileHeader extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final profile = this.profile;
 
-    return Row(
-      children: [
-        _buildAvatar(),
-        const SizedBox(width: 18.0),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name.isEmpty ? t.translate('user_guest_name') : name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 24.0,
-                  height: 1.2,
-                  fontWeight: FontWeight.w800,
+    return HighlightCard(
+      child: Row(
+        children: [
+          _buildAvatar(),
+          const SizedBox(width: 18.0),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSeason(t),
+                const SizedBox(height: 10.0),
+                Text(
+                  profile == null
+                      ? ''
+                      : t
+                            .translate('user_profile_registered_since')
+                            .replaceAll(
+                              '{date}',
+                              formatDay(
+                                profile.registeredAt.toLocal(),
+                                t.locale,
+                              ),
+                            ),
+                  style: const TextStyle(
+                    fontSize: 13.0,
+                    color: AppColors.mutedText,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8.0),
-              _buildSeason(t),
-              const SizedBox(height: 8.0),
-              Text(
-                profile == null
-                    ? ''
-                    : t
-                          .translate('user_profile_registered_since')
-                          .replaceAll(
-                            '{date}',
-                            formatDay(profile.registeredAt.toLocal(), t.locale),
-                          ),
-                style: const TextStyle(
-                  fontSize: 13.0,
-                  color: AppColors.mutedText,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -159,9 +156,9 @@ class _SeasonValue extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            fontSize: 17.0,
+            fontSize: 20.0,
             height: 1.3,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ],
