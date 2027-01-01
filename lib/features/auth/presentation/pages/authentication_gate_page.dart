@@ -36,8 +36,14 @@ class _AuthenticationGatePageState extends State<AuthenticationGatePage> {
   }
 
   void _onSessionChanged(BuildContext context, SessionState state) {
-    // Schließt Seiten wie den Login, die über dieser Seite liegen.
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      // Ein alter Hinweis wäre beim Wechsel auf beiden Seiten zugleich zu
+      // sehen. Das führt zu einem Fehler in der Animation von Flutter.
+      ScaffoldMessenger.of(context).removeCurrentSnackBar();
+      // Schließt Seiten wie den Login, die über dieser Seite liegen.
+      navigator.popUntil((route) => route.isFirst);
+    }
     _reportExpiredLink(state);
   }
 
