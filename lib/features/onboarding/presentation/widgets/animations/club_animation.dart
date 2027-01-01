@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/styles/app_colors.dart';
-import '../../../../../core/utils/distance_formatter.dart';
+import '../../../../../core/utils/formatters/distance_formatter.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_animation_loop.dart';
 

@@ -1,27 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:race_up/core/utils/formatters/date_formatter.dart';
+import 'package:race_up/core/utils/league/season_calculator.dart';
 import 'package:race_up/data/helper_models/auth_session.dart';
 import 'package:race_up/data/helper_models/exceptions/auth_request_exception.dart';
+import 'package:race_up/data/helper_models/geo_position.dart';
+import 'package:race_up/data/helper_models/profile/activity_history.dart';
+import 'package:race_up/data/helper_models/profile/activity_summary.dart';
+import 'package:race_up/data/helper_models/sport.dart';
+import 'package:race_up/data/helper_models/user_preview.dart';
+import 'package:race_up/data/models/activity.dart';
+import 'package:race_up/data/repositories/activity_repository.dart';
 import 'package:race_up/data/repositories/auth_repository.dart';
+import 'package:race_up/data/repositories/club_repository.dart';
+import 'package:race_up/data/repositories/league_repository.dart';
 import 'package:race_up/data/repositories/onboarding_repository.dart';
 import 'package:race_up/data/repositories/user_repository.dart';
+import 'package:race_up/features/achievement/presentation/pages/achievements_page.dart';
+import 'package:race_up/features/activity/presentation/pages/activity_page.dart';
 import 'package:race_up/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:race_up/features/auth/presentation/pages/login_page.dart';
 import 'package:race_up/features/auth/presentation/pages/register_page.dart';
 import 'package:race_up/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:race_up/features/auth/presentation/pages/tracking_hint_page.dart';
+import 'package:race_up/features/club/presentation/pages/club_detail_page.dart';
 import 'package:race_up/features/club/presentation/pages/club_page.dart';
 import 'package:race_up/features/home/presentation/widgets/home_bottom_bar.dart';
 import 'package:race_up/features/home/presentation/widgets/home_drawer.dart';
+import 'package:race_up/features/league/presentation/pages/league_detail_page.dart';
 import 'package:race_up/features/league/presentation/pages/league_ranking_page.dart';
 import 'package:race_up/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:race_up/features/settings/presentation/pages/settings_page.dart';
+import 'package:race_up/features/user_profile/presentation/pages/user_profile_page.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/achievement_row.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/club_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/league_history.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/league_standing_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/profile_run_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/cards/statistics_grid.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/charts/activity_calendar.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/charts/activity_heatmap.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/charts/chart_period_selector.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/charts/season_chart_card.dart';
+import 'package:race_up/features/user_profile/presentation/widgets/layout/profile_header.dart';
 import 'package:race_up/features/world_map/presentation/pages/world_map_page.dart';
 import 'package:race_up/l10n/app_localizations.dart';
 import 'package:race_up/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fakes/fake_activity_repository.dart';
 import 'fakes/fake_auth_repository.dart';
 import 'fakes/fake_user_repository.dart';
 
@@ -30,10 +58,12 @@ void main() {
 
   late FakeAuthRepository authRepository;
   late FakeUserRepository userRepository;
+  late FakeActivityRepository activityRepository;
 
   setUp(() {
     authRepository = FakeAuthRepository();
     userRepository = FakeUserRepository();
+    activityRepository = FakeActivityRepository();
   });
 
   /// Die Onboarding-Animationen laufen in Dauerschleife, daher würde
@@ -49,7 +79,7 @@ void main() {
     bool isOnboardingCompleted = true,
   }) async {
     // Hoher Bildschirm, damit alle Buttons ohne Scrollen erreichbar sind.
-    tester.view.physicalSize = const Size(420.0, 1000.0);
+    tester.view.physicalSize = const Size(420.0, 1700.0);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
@@ -68,6 +98,11 @@ void main() {
           RepositoryProvider<UserRepository>(
             create: (context) => userRepository,
           ),
+          RepositoryProvider<ActivityRepository>(
+            create: (context) => activityRepository,
+          ),
+          RepositoryProvider(create: (context) => LeagueRepository()),
+          RepositoryProvider(create: (context) => ClubRepository()),
         ],
         child: const RaceUpApp(),
       ),
@@ -282,6 +317,252 @@ void main() {
 
       expect(find.byType(HomeDrawer), findsNothing);
       expect(find.byType(ClubPage), findsOneWidget);
+    });
+
+    testWidgets('öffnet das eigene Profil über die Sidebar', (tester) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      expect(find.byType(UserProfilePage), findsOneWidget);
+      // Der Name steht in der Leiste.
+      expect(find.widgetWithText(AppBar, 'Lena'), findsOneWidget);
+      expect(find.text('Registriert seit 24. Dezember 2026'), findsOneWidget);
+    });
+
+    testWidgets('wechselt im Profil per Wischen und Antippen den Tab', (
+      tester,
+    ) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+      // Der Verlauf steht mit im Tab der Statistik.
+      expect(find.byType(StatisticsGrid), findsOneWidget);
+      expect(find.byType(SeasonChartCard), findsOneWidget);
+
+      await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1000);
+      await pumpTransition(tester);
+      expect(find.byType(StatisticsGrid), findsNothing);
+      expect(find.byType(LeagueHistory), findsOneWidget);
+      expect(
+        find.text(t.translate('league_current_season')),
+        findsOneWidget,
+      );
+      // Auf- und Abstiege stehen zwischen den Ligen.
+      expect(find.text('Aufstieg in die 3. Liga'), findsOneWidget);
+      expect(find.text('Aufstieg in die 4. Liga'), findsOneWidget);
+      expect(find.text('Abstieg in die 5. Liga'), findsOneWidget);
+      expect(find.text('96,4 km'), findsOneWidget);
+      expect(find.text('13 Läufe'), findsOneWidget);
+
+      await tester.tap(
+        find.widgetWithText(Tab, t.translate('user_profile_runs_tab')),
+      );
+      await pumpTransition(tester);
+      expect(find.text(t.translate('user_profile_no_runs')), findsOneWidget);
+    });
+
+    testWidgets('zeigt im Profil die Werte der aktuellen Saison', (
+      tester,
+    ) async {
+      activityRepository.activityHistory = ActivityHistory(
+        activities: [
+          ActivitySummary(
+            id: 'activity-1',
+            startedAt: DateTime.now(),
+            duration: const Duration(minutes: 50),
+            distanceInMeters: 8240.0,
+          ),
+        ],
+      );
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      Finder inHeader(String text) => find.descendant(
+        of: find.byType(ProfileHeader),
+        matching: find.text(text),
+      );
+      expect(inHeader('8,2 km'), findsOneWidget);
+      expect(inHeader('1'), findsOneWidget);
+    });
+
+    testWidgets('zeigt im Verlauf einen ausgewählten Monat', (tester) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      final season = seasonStartOf(DateTime.now());
+      const locale = Locale('de');
+      Finder inSelector(String text) => find.descendant(
+        of: find.byType(ChartPeriodSelector),
+        matching: find.text(text),
+      );
+      await tester.ensureVisible(find.byType(ChartPeriodSelector));
+      await tester.pump();
+      await tester.tap(inSelector('${season.year}'));
+      await pumpTransition(tester);
+      expect(
+        find.text(t.translate('user_profile_whole_year')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(formatShortMonth(season, locale)));
+      await pumpTransition(tester);
+      expect(inSelector(formatMonth(season, locale)), findsOneWidget);
+      expect(find.text(t.translate('user_profile_chart_day')), findsOneWidget);
+    });
+
+    testWidgets('zeigt den Verlauf als Raster', (tester) async {
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      final gridButton = find.byTooltip(t.translate('user_profile_view_grid'));
+      await tester.ensureVisible(gridButton);
+      await tester.pump();
+      await tester.tap(gridButton);
+      await pumpTransition(tester);
+      // Ein Raster je Halbjahr.
+      expect(find.byType(ActivityHeatmap), findsNWidgets(2));
+
+      final season = seasonStartOf(DateTime.now());
+      final selector = find.byType(ChartPeriodSelector);
+      await tester.ensureVisible(selector);
+      await tester.pump();
+      await tester.tap(
+        find.descendant(
+          of: selector,
+          matching: find.text('${season.year}'),
+        ),
+      );
+      await pumpTransition(tester);
+      await tester.tap(
+        find.text(formatShortMonth(season, const Locale('de'))),
+      );
+      await pumpTransition(tester);
+      expect(find.byType(ActivityCalendar), findsOneWidget);
+    });
+
+    testWidgets('führt vom Profil zu allen Achievements', (tester) async {
+      activityRepository.activityHistory = ActivityHistory(
+        activities: [
+          ActivitySummary(
+            id: 'activity-1',
+            startedAt: DateTime.utc(2026, 12, 27, 10),
+            duration: const Duration(minutes: 40),
+            distanceInMeters: 7650.0,
+          ),
+        ],
+      );
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      Finder inRow(String key) => find.descendant(
+        of: find.byType(AchievementRow),
+        matching: find.text(t.translate(key)),
+      );
+      expect(inRow('achievement_first_run'), findsOneWidget);
+      expect(inRow('achievement_total_distance_100'), findsNothing);
+      // Die Achievements stehen über der Sololiga.
+      expect(
+        tester.getTopLeft(find.byType(AchievementRow)).dy,
+        lessThan(tester.getTopLeft(find.byType(LeagueStandingCard).first).dy),
+      );
+
+      await tester.tap(find.byTooltip(t.translate('achievement_title')));
+      await pumpTransition(tester);
+      expect(find.byType(AchievementsPage), findsOneWidget);
+      expect(find.text('Laufe 10 km in einem einzigen Lauf.'), findsOneWidget);
+      expect(find.text('7,6 / 10 km'), findsOneWidget);
+    });
+
+    testWidgets('führt im Profil zum Club und zu den Ligen', (tester) async {
+      userRepository.locale = 'de_AT';
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+
+      await tester.tap(find.byType(ClubCard));
+      await pumpTransition(tester);
+      expect(find.byType(ClubDetailPage), findsOneWidget);
+      expect(find.text('Testclub'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await pumpTransition(tester);
+      // Fehlende Kilometer und Vorsprung.
+      expect(find.text('Noch 26,8 km'), findsOneWidget);
+      expect(find.text('Noch 16,3 km'), findsOneWidget);
+      expect(find.text('+36,4 km'), findsOneWidget);
+
+      // Die Sololiga steht über der Clubliga.
+      expect(find.byType(LeagueStandingCard), findsNWidgets(4));
+      await tester.tap(find.byType(LeagueStandingCard).first);
+      await pumpTransition(tester);
+      expect(find.byType(LeagueDetailPage), findsOneWidget);
+      expect(find.text('Sololiga'), findsOneWidget);
+      expect(find.text('3. Liga · Österreich'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await pumpTransition(tester);
+      await tester.tap(find.byType(LeagueStandingCard).last);
+      await pumpTransition(tester);
+      expect(find.text('Clubliga'), findsOneWidget);
+      expect(find.text('7. Liga · International'), findsOneWidget);
+    });
+
+    testWidgets('öffnet aus dem Profil einen einzelnen Lauf', (tester) async {
+      final startedAt = DateTime(2026, 12, 27, 10, 30);
+      const duration = Duration(minutes: 50);
+      const distanceInMeters = 10000.0;
+      activityRepository
+        ..activityHistory = ActivityHistory(
+          activities: [
+            ActivitySummary(
+              id: 'activity-1',
+              startedAt: startedAt,
+              duration: duration,
+              distanceInMeters: distanceInMeters,
+            ),
+          ],
+        )
+        ..activities = [
+          Activity(
+            id: 'activity-1',
+            user: const UserPreview(id: 'user-1', name: 'Lena'),
+            sport: Sport.run,
+            startedAt: startedAt,
+            duration: duration,
+            distanceInMeters: distanceInMeters,
+            route: const [GeoPosition(latitude: 48.4, longitude: 10.0)],
+            kilometerTimes: [
+              for (var kilometer = 1; kilometer <= 10; kilometer++)
+                Duration(minutes: 5 * kilometer),
+            ],
+          ),
+        ];
+      await pumpHomePage(tester);
+      await openDrawer(tester);
+      await tapEntry(tester, HomeDrawer, 'user_profile_own_title');
+      await tester.tap(
+        find.widgetWithText(Tab, t.translate('user_profile_runs_tab')),
+      );
+      await pumpTransition(tester);
+      // Hinter dem Datum steht die Startzeit.
+      expect(find.text('27. Dez. 2026 · 10:30 Uhr'), findsOneWidget);
+      await tester.tap(find.byType(ProfileRunCard));
+      await pumpTransition(tester);
+
+      expect(find.byType(ActivityPage), findsOneWidget);
+      expect(find.text('Sonntag, 27. Dezember 2026'), findsOneWidget);
+      expect(find.text('10,00 km'), findsOneWidget);
+      expect(find.text('5:00 min/km'), findsOneWidget);
+      expect(find.text('12,0 km/h'), findsOneWidget);
+      expect(find.text('10:30'), findsOneWidget);
+      expect(find.text('11:20'), findsOneWidget);
+      expect(find.text('Zwischenzeiten'), findsOneWidget);
+      expect(find.text('45:00'), findsOneWidget);
     });
 
     testWidgets('führt mit der Zurück-Taste zur Karte', (tester) async {

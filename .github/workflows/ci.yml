@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Ein neuer Commit im selben Pull Request bricht den alten Lauf ab.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Analyse und Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code laden
+        uses: actions/checkout@v6
+
+      - name: Flutter einrichten
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Dieselbe Version wie bei der Entwicklung.
+          flutter-version: 3.35.7
+          cache: true
+
+      - name: Pakete laden
+        run: flutter pub get
+
+      - name: Code analysieren
+        run: flutter analyze
+
+      # Läuft auch dann, wenn die Analyse etwas findet.
+      - name: Tests ausführen
+        if: ${{ !cancelled() }}
+        run: flutter test

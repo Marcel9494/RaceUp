@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../data/helper_models/home_tab.dart';
+import '../../../../data/models/user.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../club/presentation/pages/club_page.dart';
 import '../../../league/presentation/pages/league_ranking_page.dart';
@@ -13,9 +14,9 @@ import '../widgets/home_drawer.dart';
 /// Beginnt mit der Weltkarte. Über die untere Leiste und die Sidebar wechselt
 /// der Benutzer zu den Ranglisten und zu seinem Club.
 class HomePage extends StatefulWidget {
-  final String name;
+  final User user;
 
-  const HomePage({super.key, required this.name});
+  const HomePage({super.key, required this.user});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -52,7 +53,7 @@ class _HomePageState extends State<HomePage> {
       child: Scaffold(
         appBar: AppBar(title: Text(t.translate(_selectedTab.titleKey))),
         drawer: HomeDrawer(
-          name: widget.name,
+          user: widget.user,
           selectedTab: _selectedTab,
           onTabSelected: _selectTab,
         ),

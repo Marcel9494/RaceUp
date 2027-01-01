@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:race_up/core/utils/route_codec.dart';
+import 'package:race_up/core/utils/map/route_codec.dart';
 import 'package:race_up/data/helper_models/geo_position.dart';
 
 void main() {

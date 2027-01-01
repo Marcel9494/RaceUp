@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../core/utils/route_codec.dart';
+import '../../../core/utils/map/route_codec.dart';
 import '../geo_position.dart';
 import '../sport.dart';
 
@@ -12,12 +12,16 @@ class ActivityRecording extends Equatable {
   final double distanceInMeters;
   final List<GeoPosition> route;
 
+  /// Zeit seit dem Start bei jedem vollen Kilometer.
+  final List<Duration> kilometerTimes;
+
   const ActivityRecording({
     required this.sport,
     required this.startedAt,
     required this.duration,
     required this.distanceInMeters,
     required this.route,
+    required this.kilometerTimes,
   });
 
   /// Den Benutzer ergänzt die Datenbank.
@@ -28,6 +32,7 @@ class ActivityRecording extends Equatable {
       'duration_seconds': duration.inSeconds,
       'distance_meters': distanceInMeters.round(),
       'route': encodeRoute(route),
+      'kilometer_times': [for (final time in kilometerTimes) time.inSeconds],
     };
   }
 
@@ -38,5 +43,6 @@ class ActivityRecording extends Equatable {
     duration,
     distanceInMeters,
     route,
+    kilometerTimes,
   ];
 }

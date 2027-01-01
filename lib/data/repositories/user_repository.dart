@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 
+import '../../core/consts/test_data_consts.dart';
 import '../models/user.dart';
 
 /// Lädt und bearbeitet die Profile der Benutzer.
@@ -8,9 +9,20 @@ import '../models/user.dart';
 class UserRepository {
   static const String _table = 'users';
 
+  static final User _testUser = User(
+    id: testUserId,
+    name: testUserName,
+    locale: 'de_DE',
+    hasTrackingHintSeen: true,
+    createdAt: DateTime.utc(2026, 3, 14),
+  );
+
   SupabaseClient get _client => Supabase.instance.client;
 
   Future<User> loadUser(String userId) async {
+    if (userId == testUserId) {
+      return _testUser;
+    }
     final json = await _client.from(_table).select().eq('id', userId).single();
     return User.fromJson(json);
   }

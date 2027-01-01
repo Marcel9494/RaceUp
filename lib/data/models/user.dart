@@ -31,6 +31,12 @@ class User extends Equatable {
     );
   }
 
+  /// Land (ISO 3166-1) aus [locale] oder `null`, wenn es unbekannt ist.
+  String? get countryCode {
+    final parts = locale?.split('_') ?? const [];
+    return parts.length == 2 ? parts.last : null;
+  }
+
   User copyWith({String? locale, bool? hasTrackingHintSeen}) {
     return User(
       id: id,

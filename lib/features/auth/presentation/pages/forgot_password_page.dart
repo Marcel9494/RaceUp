@@ -6,7 +6,7 @@ import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/auth/auth_state.dart';
 import '../../../../core/consts/animation_consts.dart';
 import '../../../../core/consts/route_consts.dart';
-import '../../../../core/utils/app_snack_bar.dart';
+import '../../../../core/utils/messages/app_snack_bar.dart';
 import '../../../../core/widgets/icon_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/buttons/auth_button.dart';

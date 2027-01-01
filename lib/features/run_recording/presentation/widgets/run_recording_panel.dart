@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../blocs/run_recording/run_recording_state.dart';
 import '../../../../core/styles/app_colors.dart';
-import '../../../../core/utils/pace_calculator.dart';
+import '../../../../core/utils/activity/pace_calculator.dart';
 import '../../../../core/widgets/run_stats_row.dart';
 import '../../../../l10n/app_localizations.dart';
 
