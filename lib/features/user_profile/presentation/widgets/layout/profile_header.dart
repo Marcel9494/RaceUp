@@ -7,7 +7,6 @@ import '../../../../../core/utils/user_initials.dart';
 import '../../../../../core/widgets/test_data_badge.dart';
 import '../../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../../l10n/app_localizations.dart';
-import 'highlight_card.dart';
 
 /// Übersicht der Profilseite: links der Avatar, rechts daneben die Werte der
 /// aktuellen Saison und das Datum der Registrierung.
@@ -29,39 +28,34 @@ class ProfileHeader extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final profile = this.profile;
 
-    return HighlightCard(
-      child: Row(
-        children: [
-          _buildAvatar(),
-          const SizedBox(width: 18.0),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSeason(t),
-                const SizedBox(height: 10.0),
-                Text(
-                  profile == null
-                      ? ''
-                      : t
-                            .translate('user_profile_registered_since')
-                            .replaceAll(
-                              '{date}',
-                              formatDay(
-                                profile.registeredAt.toLocal(),
-                                t.locale,
-                              ),
-                            ),
-                  style: const TextStyle(
-                    fontSize: 13.0,
-                    color: AppColors.mutedText,
-                  ),
+    return Row(
+      children: [
+        _buildAvatar(),
+        const SizedBox(width: 18.0),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSeason(t),
+              const SizedBox(height: 10.0),
+              Text(
+                profile == null
+                    ? ''
+                    : t
+                          .translate('user_profile_registered_since')
+                          .replaceAll(
+                            '{date}',
+                            formatDay(profile.registeredAt.toLocal(), t.locale),
+                          ),
+                style: const TextStyle(
+                  fontSize: 13.0,
+                  color: AppColors.mutedText,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

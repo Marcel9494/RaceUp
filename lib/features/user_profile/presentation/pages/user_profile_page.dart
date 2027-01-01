@@ -6,14 +6,16 @@ import '../../../../blocs/user_profile/user_profile_event.dart';
 import '../../../../blocs/user_profile/user_profile_state.dart';
 import '../../../../core/consts/layout_consts.dart';
 import '../../../../core/consts/route_consts.dart';
+import '../../../../core/styles/app_colors.dart';
 import '../../../../core/widgets/accent_glow_background.dart';
+import '../../../../core/widgets/surface_card.dart';
 import '../../../../data/helper_models/league/league_type.dart';
 import '../../../../data/helper_models/profile/user_profile.dart';
 import '../../../../data/helper_models/user_preview.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../widgets/cards/achievement_card.dart';
 import '../widgets/cards/club_card.dart';
 import '../widgets/cards/league_standing_row.dart';
+import '../widgets/layout/achievement_section.dart';
 import '../widgets/layout/profile_header.dart';
 import '../widgets/layout/profile_section.dart';
 import '../widgets/layout/profile_tabs.dart';
@@ -116,7 +118,21 @@ class _UserProfilePageState extends State<UserProfilePage> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: cardMargin),
-            child: ProfileHeader(name: widget.user.name, profile: profile),
+            child: SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ProfileHeader(name: widget.user.name, profile: profile),
+                  if (profile != null) ...[
+                    const Divider(height: 28.0, color: AppColors.outline),
+                    AchievementSection(
+                      achievements: profile.achievements,
+                      onPressed: () => _openAchievements(profile),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
           ...children,
         ],
@@ -129,14 +145,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
     final membership = profile.club;
 
     return [
-      const SizedBox(height: cardSpacing),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: cardMargin),
-        child: AchievementCard(
-          achievements: profile.achievements,
-          onPressed: () => _openAchievements(profile),
-        ),
-      ),
       ProfileSection(
         title: t.translate(LeagueType.solo.titleKey),
         isTestData: leagueCareer.isTestData,
