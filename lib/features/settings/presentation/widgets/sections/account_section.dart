@@ -1,3 +1,4 @@
+import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,25 +13,38 @@ import '../../../../../core/consts/route_consts.dart';
 import '../../../../../core/utils/user/locale_code.dart';
 import '../../../../../data/helper_models/settings/distance_unit.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../bottom_sheets/show_selection_bottom_sheet.dart';
 import '../cards/settings_section_card.dart';
 import '../cards/settings_tile.dart';
-import '../dialogs/show_selection_dialog.dart';
+import '../deco/distance_unit_symbol.dart';
 
 /// Sprache, Einheit und die Angaben zum Konto.
 class AccountSection extends StatelessWidget {
+  /// Größe der Flaggen und Einheiten in der Auswahl.
+  static const Size _optionSize = Size(46.0, 32.0);
+
   const AccountSection({super.key});
 
   Future<void> _selectLanguage(BuildContext context) async {
     final t = AppLocalizations.of(context);
-    final languageCode = await showSelectionDialog(
+    final languageCode = await showSelectionBottomSheet(
       context,
-      title: t.translate('settings_language'),
-      options: {
+      title: t.translate('settings_change_language'),
+      options: [
         for (final locale in AppLocalizations.supportedLocales)
-          locale.languageCode: t.translate(
-            'settings_language_${locale.languageCode}',
+          (
+            value: locale.languageCode,
+            title: t.translate('settings_language_${locale.languageCode}'),
+            leading: CountryFlag.fromCountryCode(
+              locale.countryCode!,
+              theme: ImageTheme(
+                width: _optionSize.width,
+                height: _optionSize.height,
+                shape: const RoundedRectangle(6.0),
+              ),
+            ),
           ),
-      },
+      ],
       selected: t.locale.languageCode,
     );
     if (languageCode == null || !context.mounted) {
@@ -52,12 +66,17 @@ class AccountSection extends StatelessWidget {
     DistanceUnit currentUnit,
   ) async {
     final t = AppLocalizations.of(context);
-    final unit = await showSelectionDialog(
+    final unit = await showSelectionBottomSheet(
       context,
-      title: t.translate('settings_distance_unit'),
-      options: {
-        for (final unit in DistanceUnit.values) unit: t.translate(unit.nameKey),
-      },
+      title: t.translate('settings_change_distance_unit'),
+      options: [
+        for (final unit in DistanceUnit.values)
+          (
+            value: unit,
+            title: t.translate(unit.nameKey),
+            leading: DistanceUnitSymbol(unit: unit, size: _optionSize),
+          ),
+      ],
       selected: currentUnit,
     );
     if (unit != null && context.mounted) {
@@ -78,7 +97,14 @@ class AccountSection extends StatelessWidget {
             title: t.translate('settings_account_section'),
             tiles: [
               SettingsTile(
-                icon: Icons.translate_rounded,
+                leading: CountryFlag.fromCountryCode(
+                  t.locale.countryCode!,
+                  theme: const ImageTheme(
+                    width: SettingsTile.iconSize,
+                    height: SettingsTile.iconSize,
+                    shape: Circle(),
+                  ),
+                ),
                 title: t.translate('settings_language'),
                 value: t.translate(
                   'settings_language_${t.locale.languageCode}',

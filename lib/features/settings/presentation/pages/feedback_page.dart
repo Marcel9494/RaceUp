@@ -135,16 +135,16 @@ class _FeedbackPageState extends State<FeedbackPage> {
   /// Nur für Gäste. Bei allen anderen ist die Adresse über das Konto bekannt.
   Widget _buildEmailField(AppLocalizations t) {
     return BlocBuilder<AccountBloc, AccountState>(
-      builder: (context, state) => state.account?.email != null
-          ? const SizedBox.shrink()
-          : Padding(
+      builder: (context, state) => state.account?.isGuest ?? false
+          ? Padding(
               padding: const EdgeInsets.only(bottom: 12.0),
               child: AppTextField.email(
                 controller: _emailController,
                 label: t.translate('feedback_email'),
                 validator: validateOptionalEmailInput,
               ),
-            ),
+            )
+          : const SizedBox.shrink(),
     );
   }
 

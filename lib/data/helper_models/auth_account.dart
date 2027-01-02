@@ -18,6 +18,9 @@ class AuthAccount extends Equatable {
     this.hasEmailLogin = false,
   });
 
+  /// Gäste kommen nach dem Abmelden nicht mehr an ihr Konto.
+  bool get isGuest => email == null;
+
   @override
   List<Object?> get props => [email, pendingEmail, hasEmailLogin];
 }

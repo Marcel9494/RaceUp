@@ -1,3 +1,4 @@
+import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -608,6 +609,14 @@ void main() {
       expect(find.byType(SettingsPage), findsOneWidget);
     }
 
+    /// Der Eintrag in den Einstellungen heißt genauso wie der Button.
+    Future<void> confirmSignOut(WidgetTester tester) async {
+      await tester.tap(
+        find.widgetWithText(TextButton, t.translate('auth_sign_out')),
+      );
+      await pumpTransition(tester);
+    }
+
     Future<void> goBack(WidgetTester tester) async {
       await tester.binding.handlePopRoute();
       await pumpTransition(tester);
@@ -615,8 +624,17 @@ void main() {
 
     testWidgets('meldet den Benutzer ab', (tester) async {
       await pumpSettingsPage(tester);
+      await tapText(tester, 'auth_sign_out');
+      expect(
+        find.text(t.translate('auth_sign_out_description')),
+        findsOneWidget,
+      );
+      await tapText(tester, 'auth_cancel');
+      expect(find.byType(SettingsPage), findsOneWidget);
+
       authRepository.nextError = AuthErrorType.noConnection;
       await tapText(tester, 'auth_sign_out');
+      await confirmSignOut(tester);
       expect(
         find.text(t.translate('auth_no_connection_error')),
         findsOneWidget,
@@ -624,15 +642,30 @@ void main() {
       expect(find.byType(SettingsPage), findsOneWidget);
 
       await tapText(tester, 'auth_sign_out');
+      await confirmSignOut(tester);
       expect(find.byType(SettingsPage), findsNothing);
       expect(find.byType(RegisterPage), findsOneWidget);
+    });
+
+    testWidgets('warnt Gäste vor dem Abmelden', (tester) async {
+      authRepository.account = const AuthAccount();
+      await pumpSettingsPage(tester);
+      await tapText(tester, 'auth_sign_out');
+      expect(
+        find.text(t.translate('auth_sign_out_guest_description')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('wechselt die Sprache und behält das Land', (tester) async {
       userRepository.locale = 'de_AT';
       await pumpSettingsPage(tester);
       await tapText(tester, 'settings_language');
+      expect(find.byType(BottomSheet), findsOneWidget);
+      // Eine Flagge je Sprache und die der aktuellen in den Einstellungen.
+      expect(find.byType(CountryFlag), findsNWidgets(3));
       await tapText(tester, 'settings_language_en');
+      expect(find.byType(BottomSheet), findsNothing);
 
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Einstellungen'), findsNothing);
@@ -652,6 +685,7 @@ void main() {
       );
       await pumpSettingsPage(tester);
       await tapText(tester, 'settings_distance_unit');
+      expect(find.byType(BottomSheet), findsOneWidget);
       await tapText(tester, 'distance_unit_miles');
       expect(find.text('Meilen'), findsOneWidget);
 

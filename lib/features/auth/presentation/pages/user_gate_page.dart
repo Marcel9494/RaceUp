@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../blocs/account/account_bloc.dart';
 import '../../../../blocs/auth/auth_bloc.dart';
 import '../../../../blocs/auth/auth_event.dart';
 import '../../../../blocs/settings/settings_bloc.dart';
@@ -9,6 +10,7 @@ import '../../../../blocs/user/user_event.dart';
 import '../../../../blocs/user/user_state.dart';
 import '../../../../core/consts/animation_consts.dart';
 import '../../../../core/utils/user/locale_code.dart';
+import '../../../../core/widgets/sign_out_dialog.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/presentation/pages/home_page.dart';
 import '../widgets/layout/auth_scaffold.dart';
@@ -44,6 +46,16 @@ class _UserGatePageState extends State<UserGatePage> {
         ),
       ),
     );
+  }
+
+  Future<void> _signOut() async {
+    final isConfirmed = await showSignOutDialog(
+      context,
+      isGuest: context.read<AccountBloc>().state.account?.isGuest ?? false,
+    );
+    if (isConfirmed && mounted) {
+      context.read<AuthBloc>().add(const AuthSignOutRequested());
+    }
   }
 
   @override
@@ -84,8 +96,7 @@ class _UserGatePageState extends State<UserGatePage> {
           ),
           const SizedBox(height: 8.0),
           TextButton(
-            onPressed: () =>
-                context.read<AuthBloc>().add(const AuthSignOutRequested()),
+            onPressed: _signOut,
             child: Text(t.translate('auth_sign_out')),
           ),
         ],

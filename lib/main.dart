@@ -123,6 +123,8 @@ class RaceUpApp extends StatelessWidget {
               AuthBloc(authRepository: context.read<AuthRepository>()),
         ),
         BlocProvider(
+          // Sofort starten, damit das Konto auf jeder Seite bekannt ist.
+          lazy: false,
           create: (context) =>
               AccountBloc(authRepository: context.read<AuthRepository>())
                 ..add(const WatchAccount()),

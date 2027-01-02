@@ -51,6 +51,9 @@ dependencies:
   # SVG-Bilder
   flutter_svg: ^2.0.10
 
+  # Flaggen in der Sprachauswahl
+  country_flags: ^4.1.0
+
   # Zahlenformate je Sprache
   intl: ^0.20.2
 

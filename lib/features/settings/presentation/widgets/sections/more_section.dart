@@ -5,6 +5,7 @@ import '../../../../../blocs/account/account_bloc.dart';
 import '../../../../../blocs/account/account_event.dart';
 import '../../../../../blocs/auth/auth_bloc.dart';
 import '../../../../../blocs/auth/auth_event.dart';
+import '../../../../../core/widgets/sign_out_dialog.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../cards/settings_section_card.dart';
 import '../cards/settings_tile.dart';
@@ -23,6 +24,16 @@ class MoreSection extends StatelessWidget {
     required this.isSigningOut,
     required this.isDeletingAccount,
   });
+
+  Future<void> _signOut(BuildContext context) async {
+    final isConfirmed = await showSignOutDialog(
+      context,
+      isGuest: context.read<AccountBloc>().state.account?.isGuest ?? false,
+    );
+    if (isConfirmed && context.mounted) {
+      context.read<AuthBloc>().add(const AuthSignOutRequested());
+    }
+  }
 
   Future<void> _deleteAccount(BuildContext context) async {
     final isConfirmed = await showDialog<bool>(
@@ -45,8 +56,7 @@ class MoreSection extends StatelessWidget {
           icon: Icons.logout_rounded,
           title: t.translate('auth_sign_out'),
           isLoading: isSigningOut,
-          onTap: () =>
-              context.read<AuthBloc>().add(const AuthSignOutRequested()),
+          onTap: () => _signOut(context),
         ),
         SettingsTile(
           icon: Icons.delete_forever_rounded,

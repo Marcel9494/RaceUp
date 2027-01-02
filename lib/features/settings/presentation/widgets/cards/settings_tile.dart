@@ -6,9 +6,13 @@ import '../../../../../l10n/app_localizations.dart';
 
 /// Eintrag in den Einstellungen.
 class SettingsTile extends StatelessWidget {
+  static const double iconSize = 22.0;
   static const double _comingSoonOpacity = 0.5;
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Wird statt [icon] angezeigt, z. B. die Flagge der Sprache.
+  final Widget? leading;
   final String title;
 
   /// Aktuelle Auswahl, z. B. die Sprache.
@@ -25,20 +29,25 @@ class SettingsTile extends StatelessWidget {
 
   const SettingsTile({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     this.value,
     this.isDestructive = false,
     this.isLoading = false,
     required VoidCallback this.onTap,
-  });
+  }) : assert(
+         (icon == null) != (leading == null),
+         'Entweder icon oder leading angeben.',
+       );
 
   /// Platzhalter für eine geplante Funktion. Lässt sich nicht antippen.
   const SettingsTile.comingSoon({
     super.key,
-    required this.icon,
+    required IconData this.icon,
     required this.title,
-  }) : value = null,
+  }) : leading = null,
+       value = null,
        isDestructive = false,
        isLoading = false,
        onTap = null;
@@ -53,7 +62,9 @@ class SettingsTile extends StatelessWidget {
     return ListTile(
       leading: Opacity(
         opacity: opacity,
-        child: Icon(icon, size: 22.0, color: color ?? AppColors.accent),
+        child:
+            leading ??
+            Icon(icon, size: iconSize, color: color ?? AppColors.accent),
       ),
       title: Opacity(
         opacity: opacity,

@@ -74,6 +74,14 @@ abstract final class AppTheme {
         selectionHandleColor: AppColors.accent,
       ),
       dialogTheme: const DialogThemeData(backgroundColor: AppColors.surface),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        showDragHandle: true,
+        dragHandleColor: AppColors.mutedText,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28.0)),
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: AppColors.accent),
       ),
