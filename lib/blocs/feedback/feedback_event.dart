@@ -15,16 +15,12 @@ final class SendFeedback extends FeedbackEvent {
   final String title;
   final String message;
 
-  /// Adresse für Rückfragen, leer ohne Angabe.
-  final String email;
-
   const SendFeedback({
     required this.type,
     required this.title,
     required this.message,
-    this.email = '',
   });
 
   @override
-  List<Object?> get props => [type, title, message, email];
+  List<Object?> get props => [type, title, message];
 }

@@ -6,7 +6,6 @@ class FakeAppInfoRepository implements AppInfoRepository {
   static const AppInfo appInfo = AppInfo(
     version: '1.2.3',
     buildNumber: '4',
-    operatingSystem: 'android 16',
   );
 
   @override

@@ -12,15 +12,6 @@ void main() {
     expect(validate(''), 'auth_empty_email_error');
   });
 
-  test('erlaubt eine leere Adresse für Rückfragen', () {
-    expect(validateOptionalEmailInput(' '), isNull);
-    expect(validateOptionalEmailInput('lena@example.com'), isNull);
-    expect(
-      validateOptionalEmailInput('keine-adresse'),
-      'auth_invalid_email_error',
-    );
-  });
-
   test('verlangt beim Feedback Titel und Beschreibung', () {
     expect(validateFeedbackTitleInput(' '), 'feedback_empty_subject_error');
     expect(validateFeedbackTitleInput('Idee'), isNull);

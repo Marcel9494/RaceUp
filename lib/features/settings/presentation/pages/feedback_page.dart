@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../blocs/account/account_bloc.dart';
-import '../../../../blocs/account/account_state.dart';
 import '../../../../blocs/feedback/feedback_bloc.dart';
 import '../../../../blocs/feedback/feedback_event.dart';
 import '../../../../blocs/feedback/feedback_state.dart';
@@ -29,13 +27,11 @@ class FeedbackPage extends StatefulWidget {
 class _FeedbackPageState extends State<FeedbackPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
 
   @override
   void dispose() {
     _titleController.dispose();
-    _emailController.dispose();
     _messageController.dispose();
     super.dispose();
   }
@@ -48,7 +44,6 @@ class _FeedbackPageState extends State<FeedbackPage> {
           type: widget.type,
           title: _titleController.text,
           message: _messageController.text,
-          email: _emailController.text,
         ),
       );
     }
@@ -98,11 +93,6 @@ class _FeedbackPageState extends State<FeedbackPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          t.translate(widget.type.descriptionKey),
-          style: const TextStyle(fontSize: 14.0, height: 1.4),
-        ),
-        const SizedBox(height: 16.0),
         AppTextField(
           controller: _titleController,
           label: t.translate('feedback_subject'),
@@ -110,12 +100,11 @@ class _FeedbackPageState extends State<FeedbackPage> {
           validator: validateFeedbackTitleInput,
           maxLength: maxFeedbackTitleLength,
         ),
-        const SizedBox(height: 12.0),
-        _buildEmailField(t),
+        const SizedBox(height: 16.0),
         _buildMessageField(t),
         const SizedBox(height: 4.0),
         Text(
-          t.translate('feedback_device_info'),
+          t.translate('feedback_public_notice'),
           style: const TextStyle(
             fontSize: 12.0,
             height: 1.4,
@@ -132,22 +121,6 @@ class _FeedbackPageState extends State<FeedbackPage> {
     );
   }
 
-  /// Nur für Gäste. Bei allen anderen ist die Adresse über das Konto bekannt.
-  Widget _buildEmailField(AppLocalizations t) {
-    return BlocBuilder<AccountBloc, AccountState>(
-      builder: (context, state) => state.account?.isGuest ?? false
-          ? Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: AppTextField.email(
-                controller: _emailController,
-                label: t.translate('feedback_email'),
-                validator: validateOptionalEmailInput,
-              ),
-            )
-          : const SizedBox.shrink(),
-    );
-  }
-
   Widget _buildMessageField(AppLocalizations t) {
     return TextFormField(
       controller: _messageController,
@@ -161,8 +134,11 @@ class _FeedbackPageState extends State<FeedbackPage> {
         return errorKey == null ? null : t.translate(errorKey);
       },
       decoration: InputDecoration(
-        labelText: t.translate('feedback_message'),
-        alignLabelWithHint: true,
+        labelText: t.translate(widget.type.messageLabelKey),
+        hintText: t.translate(widget.type.messageHintKey),
+        hintMaxLines: 6,
+        // Sonst wäre der Hinweis erst beim Antippen zu sehen.
+        floatingLabelBehavior: FloatingLabelBehavior.always,
       ),
     );
   }

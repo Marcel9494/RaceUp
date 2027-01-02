@@ -750,7 +750,11 @@ void main() {
       );
 
       await enterText(tester, 'feedback_subject', 'Karte leer');
-      await enterText(tester, 'feedback_message', 'Sie bleibt grau.');
+      await enterText(
+        tester,
+        'feedback_bug_report_message',
+        'Sie bleibt grau.',
+      );
       await tapText(tester, 'feedback_send');
       expect(find.byType(FeedbackPage), findsNothing);
       expect(

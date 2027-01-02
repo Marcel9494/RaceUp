@@ -39,9 +39,7 @@ void main() {
       'type': 'bug_report',
       'title': 'Karte leer',
       'message': 'Die Karte bleibt grau.',
-      'email': null,
       'app_version': '1.2.3+4',
-      'operating_system': 'android 16',
     });
   });
 

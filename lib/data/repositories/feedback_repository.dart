@@ -2,13 +2,17 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/user_feedback.dart';
 
-/// Sendet Feedback und Bug-Meldungen an die Entwickler.
+/// Legt Feedback und Bug-Meldungen als Issue in GitHub an.
 ///
-/// Benutzer dürfen nur neue Nachrichten anlegen und keine lesen.
+/// Das übernimmt eine Edge Function, damit der GitHub-Token nicht in der App
+/// steckt. In der Datenbank wird nichts gespeichert.
 class FeedbackRepository {
-  static const String _table = 'user_feedback';
+  static const String _function = 'create-github-issue';
 
   Future<void> sendFeedback(UserFeedback feedback) async {
-    await Supabase.instance.client.from(_table).insert(feedback.toJson());
+    await Supabase.instance.client.functions.invoke(
+      _function,
+      body: feedback.toJson(),
+    );
   }
 }

@@ -24,13 +24,11 @@ class FeedbackBloc extends Bloc<FeedbackEvent, FeedbackState> {
   ) async {
     emit(const FeedbackLoading());
     try {
-      final email = event.email.trim();
       await feedbackRepository.sendFeedback(
         UserFeedback(
           type: event.type,
           title: event.title.trim(),
           message: event.message.trim(),
-          email: email.isEmpty ? null : email,
           appInfo: await appInfoRepository.loadAppInfo(),
         ),
       );

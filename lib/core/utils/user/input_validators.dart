@@ -3,7 +3,7 @@ import 'package:email_validator/email_validator.dart';
 const int minPasswordLength = 6;
 const int maxNameLength = 50;
 
-// Müssen zu den Grenzen in der Tabelle `user_feedback` passen.
+// Müssen zu den Grenzen in der Edge Function create-github-issue passen.
 const int maxFeedbackTitleLength = 100;
 const int maxFeedbackMessageLength = 2000;
 
@@ -30,11 +30,6 @@ String? validateNewEmailInput(String? input, {required String? currentEmail}) {
   return email.isNotEmpty && email.toLowerCase() == currentEmail?.toLowerCase()
       ? 'change_email_same_email_error'
       : validateEmailInput(input);
-}
-
-/// Prüft eine E-Mail-Adresse, die auch leer bleiben darf.
-String? validateOptionalEmailInput(String? input) {
-  return (input ?? '').trim().isEmpty ? null : validateEmailInput(input);
 }
 
 String? validateFeedbackTitleInput(String? input) {

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../helper_models/app_info.dart';
@@ -11,8 +9,6 @@ class AppInfoRepository {
     return AppInfo(
       version: packageInfo.version,
       buildNumber: packageInfo.buildNumber,
-      operatingSystem:
-          '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
     );
   }
 }
