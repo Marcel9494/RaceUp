@@ -5,8 +5,8 @@ import '../../../../blocs/feedback/feedback_bloc.dart';
 import '../../../../blocs/feedback/feedback_event.dart';
 import '../../../../blocs/feedback/feedback_state.dart';
 import '../../../../core/consts/layout_consts.dart';
-import '../../../../core/styles/app_colors.dart';
 import '../../../../core/utils/messages/app_snack_bar.dart';
+import '../../../../core/utils/messages/success_message.dart';
 import '../../../../core/utils/user/input_validators.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -54,10 +54,9 @@ class _FeedbackPageState extends State<FeedbackPage> {
     if (state is FeedbackFailure) {
       showAppSnackBar(context, message: t.translate('feedback_send_error'));
     } else if (state is FeedbackSuccess) {
-      showAppSnackBar(
+      showSuccessMessage(
         context,
         message: t.translate(widget.type.sentMessageKey),
-        isError: false,
       );
       Navigator.of(context).pop();
     }
@@ -102,16 +101,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
         ),
         const SizedBox(height: 16.0),
         _buildMessageField(t),
-        const SizedBox(height: 4.0),
-        Text(
-          t.translate('feedback_public_notice'),
-          style: const TextStyle(
-            fontSize: 12.0,
-            height: 1.4,
-            color: AppColors.mutedText,
-          ),
-        ),
-        const SizedBox(height: 16.0),
+        const SizedBox(height: 12.0),
         AppButton(
           text: t.translate('feedback_send'),
           isLoading: isLoading,

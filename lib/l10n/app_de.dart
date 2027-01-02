@@ -358,7 +358,6 @@ const Map<String, String> de = {
   'feedback_bug_report_message_hint': 'Fehler gefunden? Bitte beschreibe den Fehler möglichst genau, damit ich ihn schnell untersuchen und beheben kann. Vielen Dank.',
   'feedback_subject': 'Titel',
   'feedback_message': 'Feedback',
-  'feedback_public_notice': 'Deine Nachricht ist öffentlich auf GitHub zu sehen, zusammen mit der App-Version und deiner Benutzer-ID. Schreib deshalb bitte keine persönlichen Daten hinein.',
   'feedback_send': 'Senden',
   'feedback_sent': 'Vielen Dank für dein Feedback.',
   'feedback_bug_report_sent': 'Vielen Dank für deine Meldung.',

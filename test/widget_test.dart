@@ -757,10 +757,13 @@ void main() {
       );
       await tapText(tester, 'feedback_send');
       expect(find.byType(FeedbackPage), findsNothing);
-      expect(
-        find.text(t.translate('feedback_bug_report_sent')),
-        findsOneWidget,
-      );
+      final message = find.text(t.translate('feedback_bug_report_sent'));
+      expect(message, findsOneWidget);
+      // Die Meldung steht oben und verschwindet von selbst.
+      expect(tester.getCenter(message).dy, lessThan(150.0));
+      await pumpTransition(tester);
+      await pumpTransition(tester);
+      expect(message, findsNothing);
       expect(feedbackRepository.sentFeedback.single.title, 'Karte leer');
     });
 

@@ -17,5 +17,8 @@ abstract final class AppColors {
 
   /// Nur für den Aufstieg in der Liga.
   static const Color promotion = Colors.green;
+
+  /// Nur für Erfolgsmeldungen.
+  static const Color success = Colors.greenAccent;
   static const Color error = Colors.redAccent;
 }
